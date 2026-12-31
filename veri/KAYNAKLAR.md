@@ -38,3 +38,8 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Kafe masa takımı ve klima dış ünitesi: Poly Haven, CC0 (`outdoor_table_chair_set_01`, `exterior_aircon_unit`), `arac/varlik.mjs` ile sadeleştirildi. Yerleri temsilî.
 - Ön bahçe duvarı, çit ve bina çevresindeki parke: yol ile bina arasında gerçekten boşluk olan yerlere kurallarla kurulur; hangi binada olduğu doğrulanmadı.
 - İncelenen projeler: streets.gl (MIT), osm2streets (Apache-2.0), threejs-game-skills (MIT), awesome-gamedev-agent-skills (Apache-2.0). Kodları kopyalanmadı; yöntemlerinden yararlanıldı.
+- Yaya üst geçitleri: yeri, boyu ve haritada bulunan merdivenleri OSM (ODbL). Tabla yüksekliği (yol üstü 5,4 m, tramvay üstü 6 m), genişlik ve korkuluk biçimi tahmin; haritada merdiveni olmayan uçlardaki merdivenler temsilî. Üstlerine yürüyerek çıkılamaz.
+
+## İlçe fabrikası
+- `ilce/<ilçe>.json`: ilçenin sınırı, renkleri ve kuralları. `npm run fabrika -- <ilçe>` haritayı üretir, denetler, oyunu derler; `--indir` OSM verisini yeniler, `--test` oyun testlerini de yapar.
+- `veri/rapor/<ilçe>.json`: son kontrolün sonucu ve sorunlu yerler. Atakum'un doğu sınırı şimdilik düz bir boylam çizgisidir (36,302), resmî ilçe sınırı değildir.

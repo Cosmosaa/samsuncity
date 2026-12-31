@@ -6,19 +6,20 @@ import { surus } from "./araba.js";
 import { canliKur } from "./canli.js";
 import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
+import { goruntuKur } from "./goruntu.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 const azami = Math.min(devicePixelRatio, 1.5);
-let oran = azami;
+const oran = azami; // çözünürlük hız için düşürülmez
 renderer.setPixelRatio(oran);
 // Ekran kartı belleği biterse oyun aynı yerde yeniden açılır (dakikada en çok bir kez)
 renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const s = +sessionStorage.getItem("kayip") || 0; if (Date.now() - s < 60000) return duyur("Ekran kartı belleği yetmedi. Sayfayı yenile."); sessionStorage.setItem("kayip", Date.now()); const o = yaya ? ben : sur; location.search = `?x=${Math.round(o.x)}&z=${Math.round(o.z)}`; });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.82;
+renderer.toneMappingExposure = 0.88;
 $("sahne").append(renderer.domElement);
 
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.4, 16000);
@@ -46,14 +47,14 @@ gok.frustumCulled = false; gok.renderOrder = 4;
 scene.add(gok);
 const gunYon = new THREE.Vector3(-0.62, 0.56, 0.5).normalize(); // öğleden sonra, güneybatı
 gok.material.uniforms.gunes.value.copy(gunYon);
-const gunes = new THREE.DirectionalLight("#ffe3bb", 3.7);
+const gunes = new THREE.DirectionalLight("#ffe0b4", 4.1);
 gunes.castShadow = true;
-gunes.shadow.mapSize.set(2048, 2048);
+gunes.shadow.mapSize.set(4096, 4096);
 Object.assign(gunes.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 700 });
 gunes.shadow.bias = -0.00012; // 700 m derinlikte 8 cm: gölge nesnenin dibinden başlar
-gunes.shadow.normalBias = 0.05; renderer.shadowMap.autoUpdate = false; // dururken gölge iki karede bir yenilenir
-scene.add(gunes, gunes.target, new THREE.HemisphereLight("#c9d8e8", "#8f8268", 0.72));
-new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.62;
+gunes.shadow.normalBias = 0.05; const goruntu = goruntuKur(renderer); renderer.info.autoReset = false;
+scene.add(gunes, gunes.target, new THREE.HemisphereLight("#c9d8e8", "#8f8268", 0.42));
+new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.55;
   { const { width: w, height: hh, data } = t.image; let en = -1, ei = 0; for (let i = 0; i < w * hh; i++) if (data[i * 4] > en) { en = data[i * 4]; ei = i; } const u = gok.material.uniforms, ug = ((ei % w) + 0.5) / w; // fotoğraftaki güneş, oyundaki güneşin yönüne döndürülür
     t.mapping = THREE.UVMapping; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; u.foto.value = t; u.don.value = ug - (Math.atan2(gunYon.z, gunYon.x) / (2 * Math.PI) + 0.5); u.var_.value = 1; console.info("gök", w, hh, "güneş", ug.toFixed(3), (Math.floor(ei / w) / hh).toFixed(3)); } p.dispose(); });
 
@@ -234,21 +235,17 @@ function hud(t) {
 
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
-// Yavaş ekranda çözünürlük kademeli iner
 let kare = 0, kareAt = performance.now(), fps = 0;
 function ayarla() {
   kare++;
   const g = performance.now() - kareAt;
   if (g < 2000) return;
   fps = (kare * 1000) / g; kare = 0; kareAt = performance.now();
-  if (window.sabit || bekle) return;
-  const y = THREE.MathUtils.clamp(oran + (fps < 34 ? -0.12 : fps > 56 ? 0.1 : 0), Math.min(0.7, azami), azami);
-  if (y !== oran) renderer.setPixelRatio((oran = y));
 }
 
 const saat = new THREE.Clock();
 { const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === "Atakum Sahil"); par.has("x") ? git(+par.get("x"), +par.get("z")) : git(m.x, m.z, m.ad); }
-let guvenli = 0, golgeSira = 0;
+let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());
   const kus = !!gel?.kus, o = yaya ? ben : sur, mk = kus && !bekle ? gel.mrk : o, kamR = kus ? gel.kamera : camera; // kuş bakışında harita merkezi çevresi yüklenir
@@ -279,8 +276,7 @@ renderer.setAnimationLoop((t) => {
   hud(t);
   ayarla(); // tuvali sildiği için çizimden önce
   if (window.sc?.sabit) { const k = window.sc.sabit; camera.position.set(k[0], sehir.yer(k[0], k[1]) + k[2], k[1]); camera.lookAt(k[3], sehir.yer(k[3], k[4]) + k[5], k[4]); } // sınama kamerası
-  golgeSira ^= 1; if (golgeSira || kus || Math.abs(o.hiz) > 3) renderer.shadowMap.needsUpdate = true;
-  renderer.render(scene, kamR);
+  renderer.info.reset(); kus ? renderer.render(scene, kamR) : goruntu.ciz(scene, kamR);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
 window.sc = { scene, renderer, bellek: () => { let g = 0, d = 0; const v = new Set(); scene.traverse((o) => { if (o.geometry && !v.has(o.geometry)) { v.add(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.count * a.itemSize * (a.array?.BYTES_PER_ELEMENT || 1); } const m = o.material?.map; if (m?.image && !v.has(m)) { v.add(m); d += (m.image.width || 0) * (m.image.height || 0) * 5.3; } }); return { geoMB: Math.round(g / 1e6), dokuMB: Math.round(d / 1e6), kayip: renderer.getContext().isContextLost() }; }, canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };

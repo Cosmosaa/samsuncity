@@ -1,0 +1,24 @@
+{
+  "ad": "Atakum",
+  "durum": "yapiliyor",
+  "sinir": { "dogu": 36.302 },
+  "osm": { "kutu": [41.305, 36.17, 41.39, 36.302], "dosya": "atakum-genis.json" },
+  "gorunum": {
+    "siva": [[0.97, 0.93, 0.84], [0.93, 0.88, 0.78], [0.88, 0.82, 0.72], [0.86, 0.87, 0.88], [0.93, 0.93, 0.92], [0.98, 0.98, 0.97], [0.74, 0.75, 0.77], [0.95, 0.86, 0.74], [0.84, 0.88, 0.93], [0.98, 0.97, 0.94]],
+    "sus": [[0.95, 0.94, 0.91], [0.62, 0.27, 0.22], [0.36, 0.45, 0.68], [0.36, 0.37, 0.4], [0.52, 0.38, 0.29], [0.95, 0.94, 0.91], [0.72, 0.36, 0.28], [0.55, 0.57, 0.6]],
+    "klasikCephe": 0.14,
+    "silme": 0.6,
+    "klima": 0.16,
+    "gunesEnerjisi": 0.34,
+    "cekmeKat": 0.6,
+    "girisKapisi": true,
+    "binaEtegi": true,
+    "onBahce": true
+  },
+  "yapi": {
+    "buyukBinaSanayi": false,
+    "kiyiKat": [{ "uzak": 1100, "taban": 4, "oynama": 2.6 }, { "uzak": 1500, "taban": 5, "oynama": 3 }],
+    "caddeParke": true,
+    "kafeMasasi": true
+  }
+}
