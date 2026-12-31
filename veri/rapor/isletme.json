@@ -1,20 +1,20 @@
 {
  "overtureSurumu": "2026-12-16",
  "osmAni": "2026-12-31T19:34:50Z",
- "toplam": 8832,
- "atakum": 3266,
+ "toplam": 8828,
+ "atakum": 3264,
  "kaynak": {
-  "resmi": 488,
-  "osm": 788,
-  "ov": 7556
+  "resmi": 491,
+  "osm": 786,
+  "ov": 7551
  },
  "tur": {
-  "elektronik": 311,
-  "market": 899,
-  "banka-otel-akaryakıt": 408,
-  "genel dükkân": 2681,
-  "ev-mobilya": 743,
-  "giyim": 578,
+  "elektronik": 324,
+  "market": 898,
+  "banka-otel-akaryakıt": 404,
+  "genel dükkân": 2678,
+  "ev-mobilya": 732,
+  "giyim": 580,
   "lokanta": 1313,
   "kafe": 816,
   "fırın-pastane": 205,
@@ -23,13 +23,13 @@
  },
  "atilan": {
   "güveni düşük": 5929,
-  "işletme değil ya da kişi adı": 1790,
-  "vitrini olmayan iş": 4156,
-  "adı okunaksız": 171,
+  "işletme değil ya da kişi adı": 1789,
+  "vitrini olmayan iş": 4155,
+  "adı okunaksız": 169,
   "ATM": 233,
   "artık olmayan marka": 6,
   "eski OSM kaydı, ikinci kaynakta yok": 111,
-  "tekrar": 605,
+  "tekrar": 613,
   "resmî şube listesinde yok": 21
  },
  "not": "Kaynaklarda kapanış bilgisi neredeyse yok; bir işletmenin bugün açık olduğu tek tek doğrulanmadı."

@@ -26,7 +26,10 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Pergola (3 m), sahne örtüsü (7 m), iskele tablası (1,2 m) ve sahil büfesi (3,4 m) yükseklikleri tahmindir.
 - `yeni-yapi-adaylari.json`: 2016 ile 2026 arasında yeşilden yapılaşmaya dönmüş, haritada binası olmayan yerler. Oyunda çizilmez.
 - İşletmeler: ad ve yer gerçektir, ama kaynaklarda kapanış bilgisi neredeyse yoktur; bugün açık oldukları tek tek doğrulanmadı. A101, ŞOK, Ekomini, Vodafone, Gratis ve QNB markanın kendi şube listesiyle karşılaştırıldı. 2022 öncesinden kalan OSM kayıtları ikinci kaynakta yoksa atıldı. Sayılar: `rapor/isletme.json`.
-- Tabela rengi yalnız bilinen zincirlerde markanın rengidir; diğerlerinde ve bütün vitrin içlerinde temsilîdir. Logo kullanılmaz.
+- Tabela rengi yalnız bilinen zincirlerde markanın rengidir; diğerlerinde ve bütün vitrin içlerinde temsilîdir.
+- Zincirlerin tabelasında gerçek logo vardır (`public/varlik/logo.webp`). Kaynak sayfası ve lisansı tek tek `logo.json` içindedir: dosyaların çoğu kamu malı ya da CC, dokuzu Wikipedia'da "adil kullanım" ile duran dosyalardır (Koçtaş, Mudo, Starbucks, Turkcell, Yapı Kredi, PTT, TEB, Petrol Ofisi, Doğtaş); bunlar için markadan izin alınmadı. Logolar ve adlar marka sahiplerinindir, oyunun bu markalarla bir bağı yoktur.
+- Logosu bulunamayan zincirler (CarrefourSA, Ekomini, Vatan Bilgisayar, Tekzen, ING, Shell) marka renginde yazıyla gösterilir. Tabela zemini ve çıkma kutu tabela biçimi göz kararıdır, şubenin fotoğrafından alınmadı.
+- Yerel dükkânların kendi tabelası bilinmiyor; `logo-yerel/` klasörüne görsel konunca oyunda o kullanılır.
 - Balkon korkuluğu türü, klima ve yağmur borusu yerleri temsilîdir.
 - Kat sayısı bilinmeyen binaların yüksekliği çevre yoğunluğundan tahmin edilir.
 

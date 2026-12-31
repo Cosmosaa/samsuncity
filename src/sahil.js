@@ -1,7 +1,7 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { tabelaRenk } from "./isyeri.js";
+import { tabelaRenk, logoYukle, logoCiz, logoVar } from "./isyeri.js";
 import { palmiyeKur, citKur } from "./palmiye.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
@@ -73,7 +73,7 @@ export async function sahilKur(scene, sehir) {
     s.fragmentShader = s.fragmentShader.replace("void main() {", "varying float vCam; varying vec3 vYer; float hs(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); } float gr(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hs(i), hs(i + vec3(1, 0, 0)), f.x), mix(hs(i + vec3(0, 1, 0)), hs(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hs(i + vec3(0, 0, 1)), hs(i + vec3(1, 0, 1)), f.x), mix(hs(i + vec3(0, 1, 1)), hs(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nvoid main() {")
       .replace("#include <color_fragment>", "#include <color_fragment>\n float yk = 1. - smoothstep(8., 40., length(vViewPosition)); diffuseColor.rgb *= vCam > .5 ? vec3(.55) : vec3(.86 + .16 * gr(vYer * vec3(1.1, .5, 1.1)) + (gr(vYer * 38.) - .5) * .1 * yk);").replace("#include <roughnessmap_fragment>", "float roughnessFactor = vCam > .5 ? .07 : roughness;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCam > .5 ? .55 : 0.;"); };
   // [geometri, malzeme, en çok, görünme uzaklığı, zemin payı]
-  const mMasa = await model("masa");
+  const [mMasa] = await Promise.all([model("masa"), logoYukle()]);
   const cokla = (l, n) => { const im = l.map((q) => { const m = new THREE.InstancedMesh(q.geo, q.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); for (const m of im.slice(1)) m.instanceMatrix = im[0].instanceMatrix; return im; };
   const KLIMA = cokla([{ geo: klimaG(), mat: boya }], 220);
   // Renk belleği baştan açılır: sonradan, gölgesiz bir karede açılırsa three.js onu karta bağlamıyor ve boyalı yüzler siyah kalıyor
@@ -141,14 +141,22 @@ export async function sahilKur(scene, sehir) {
   function tabela(t) {
     const l = t.veri.s; if (!l?.length) return;
     // Hücreler 384x56, dört sütun: bir parçada 140 tabelaya kadar yazı net kalır
-    const c = document.createElement("canvas"), n = l.length, K = Math.min(4, n), CW = n > 150 ? 256 : 384, S = CW === 384 ? 60 : 40, KT = CW / 256; c.width = K * CW; c.height = Math.ceil(n / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
+    const c = document.createElement("canvas"), n = l.length, cikma = l.map((q, i) => i).filter((i) => logoVar(sehir.M.adlar[l[i][5]])), nc = n + cikma.length, K = Math.min(4, nc), CW = n > 150 ? 256 : 384, S = CW === 384 ? 60 : 40, KT = CW / 256; c.width = K * CW; c.height = Math.ceil(nc / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
     l.forEach(([x, z, nx, nz, en, ad, tur, ust], i) => {
       const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; const [zm, yz, mr] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
-      g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53);
+      if (logoCiz(g, ist, x0, y0, CW, S)) {} else { g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53); }
       const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.22, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
       kos.forEach(([a, b], k) => { p.push(x + rx * a + nx * d, y + b, z + rz * a + nz * d); no.push(nx, 0, nz); uv.push(k === 1 || k === 2 ? u1 : u0, k > 1 ? v1 : v0); });
       kos.forEach(([a, b]) => { p.push(x + rx * a, y + b, z + rz * a); no.push(0, 1, 0); uv.push(u0, v0); });
       ix.push(q, q + 1, q + 2, q, q + 2, q + 3); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; ix.push(q + k, q + 4 + k, q + 4 + m, q + k, q + 4 + m, q + m); }
+      for (const [ax, az, bx, bz, h0, h1] of l[i].serit || []) { const s = p.length / 3, uz = (x0 + 3) / c.width; for (const [X, Z, H, V] of [[ax, az, h0, v0], [bx, bz, h0, v0], [bx, bz, h1, v1], [ax, az, h1, v1]]) { p.push(X + nx * 0.17, H, Z + nz * 0.17); no.push(nx, 0, nz); uv.push(uz, V); } const ters = (bx - ax) * rx + (bz - az) * rz < 0; ix.push(...(ters ? [s, s + 2, s + 1, s, s + 3, s + 2] : [s, s + 1, s + 2, s, s + 2, s + 3])); }
+    });
+    cikma.forEach((li, ci) => {
+      const [x, z, nx, nz, en, ad, tur, ust] = l[li], ist = sehir.M.adlar[ad], i = n + ci, x0 = (i % K) * CW, y0 = Math.floor(i / K) * S, w2 = S * 2, [zm] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); logoCiz(g, ist, x0, y0, w2, S, 0.8); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, w2 - 2, S - 2);
+      const rx = nz, rz = -nx, ox = x + rx * (en / 2 - 0.1), oz = z + rz * (en / 2 - 0.1), y1 = ust + 2.66, y2 = y1 + 0.56, a = 0.26, b = 1.38, u0 = (x0 + 1) / c.width, u1 = (x0 + w2 - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height, um = (x0 + w2 + 12) / c.width, vm = 1 - (y0 + S / 2) / c.height;
+      const yuz = (P, N, UV) => { const q = p.length / 3; P.forEach((k, j) => { p.push(...k); no.push(...N); uv.push(...UV[j]); }); ix.push(q, q + 1, q + 2, q, q + 2, q + 3); }, nk = (d, t, h) => [ox + nx * d + rx * t, h, oz + nz * d + rz * t], T = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], D = Array(4).fill([um, vm]);
+      yuz([nk(b, 0.09, y1), nk(a, 0.09, y1), nk(a, 0.09, y2), nk(b, 0.09, y2)], [rx, 0, rz], T); yuz([nk(a, -0.09, y1), nk(b, -0.09, y1), nk(b, -0.09, y2), nk(a, -0.09, y2)], [-rx, 0, -rz], T);
+      yuz([nk(b, -0.09, y1), nk(b, 0.09, y1), nk(b, 0.09, y2), nk(b, -0.09, y2)], [nx, 0, nz], D); yuz([nk(a, -0.09, y1), nk(a, 0.09, y1), nk(b, 0.09, y1), nk(b, -0.09, y1)], [0, -1, 0], D); yuz([nk(0, -0.03, y1 + 0.24), nk(a, -0.03, y1 + 0.24), nk(a, 0.03, y1 + 0.3), nk(0, 0.03, y1 + 0.3)], [0, 1, 0], D);
     });
     const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); ge.setAttribute("normal", new THREE.Float32BufferAttribute(no, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(ix);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; tx.onUpdate = () => { c.width = c.height = 1; tx.onUpdate = null; }; const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = true; t.kok.add(m); m.updateMatrixWorld(true); t.tabela = m;

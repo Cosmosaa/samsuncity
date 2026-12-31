@@ -1,0 +1,2 @@
+Buraya bir dükkânın tabela görselini koy; dosya adı oyundaki dükkân adıyla aynı olsun (örnek: Kamalı Eczanesi.png).
+Sonra vite 4401 açıkken arac/logo.mjs çalıştırılınca oyundaki tabela o görsel olur.
