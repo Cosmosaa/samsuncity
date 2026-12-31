@@ -1,5 +1,5 @@
 // Sokak seviyesi: Atatürk Bulvarı, Adnan Menderes (bisiklet yolu), Atakent Bulvarı, ara sokak; .indir/gel/z*.png
-const N = [["Atatürk", 41.3335, 36.2790], ["Adnan Menderes", 41.3458, 36.2540], ["Atakent", 41.3560, 36.2290], ["sokak", 41.3440, 36.2540]];
+const N = [["Adnan Menderes", 41.3391, 36.26865], ["Adnan Menderes", 41.3421, 36.2620]];
 export default async ({ send, js, shot, sleep }) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: "http://localhost:4400/" }); for (let i = 0; i < 110 && !(await js("!!window.hazir&&!!sc.gel")); i++) await sleep(250);

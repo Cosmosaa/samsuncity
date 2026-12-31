@@ -79,13 +79,14 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     scene.add(m);
   }
 
+  matYol.color.setScalar(2);
   // ---- Kaba ağ biriktirici ----
   const ag = () => ({ p: [], n: [], d: [], k: [], c: [], ix: [] });
   function bitir(o, mat) {
-    const g = new THREE.BufferGeometry();
+    const g = new THREE.BufferGeometry(), kat2 = mat === matYol ? 2 : 1; // açık renk kaplama için yol tonları 2'ye kadar
     // Köşe başına 48 yerine 32 bayt; ekran kartına geçince ana bellekteki kopya bırakılır
     const n = o.k.length, N = new Int8Array(n * 4), C = new Uint8Array(n * 4), K = new Uint8Array(n * 4);
-    for (let i = 0; i < n; i++) { K[i * 4] = o.k[i]; for (let k = 0; k < 3; k++) { N[i * 4 + k] = Math.round(Math.max(-1, Math.min(1, o.n[i * 3 + k])) * 127); C[i * 4 + k] = Math.round(Math.max(0, Math.min(1, o.c[i * 3 + k])) * 255); } C[i * 4 + 3] = 255; }
+    for (let i = 0; i < n; i++) { K[i * 4] = o.k[i]; for (let k = 0; k < 3; k++) { N[i * 4 + k] = Math.round(Math.max(-1, Math.min(1, o.n[i * 3 + k])) * 127); C[i * 4 + k] = Math.round(Math.max(0, Math.min(1, o.c[i * 3 + k] / kat2)) * 255); } C[i * 4 + 3] = 255; }
     const birak = function () { this.array = null; };
     for (const [ad, d, b, nor] of [["position", new Float32Array(o.p), 3], ["normal", N, 4, true], ["doku", new Float32Array(o.d), 2], ["kat", K, 4], ["color", C, 4, true]]) { const q = new THREE.BufferAttribute(d, b, !!nor); if (ad === "position") g.setAttribute(ad, q); else g.setAttribute(ad, q.onUpload(birak)); }
     g.setIndex(o.ix);
@@ -170,14 +171,14 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   }
 
   // ---- Yollar: zemine oturan şeritler, uçları yuvarlak ki kavşaklar kapansın ----
-  const YAMA = 0.3;
+  const YAMA = 0.3, KAPLAMA = [0, [1.85, 1.62, 1.25], [0.72, 0.84, 0.88], [1.15, 0.78, 0.68]]; // krem, mavimsi gri, kırmızımsı parke
   function serit(o, y, X, Z, en, kalk, kat, ton, uc) {
     const p = y.p, N = p.length / 2, c = Array.isArray(ton) ? ton : [ton, ton, ton], pts = [];
     for (let i = 0; i < N; i++) { // 7 metrede bir nokta: yokuşta yol zemine gömülmez
       if (i) { const ax = p[i * 2 - 2], az = p[i * 2 - 1], bx = p[i * 2], bz = p[i * 2 + 1], L = Math.hypot(bx - ax, bz - az), k = Math.ceil(L / 5); for (let s = 1; s < k; s++) pts.push([ax + ((bx - ax) * s) / k, az + ((bz - az) * s) / k]); }
       pts.push([p[i * 2], p[i * 2 + 1]]);
     }
-    let yol = 0, q0 = -1; const B = kat === 3 || kat === 6 ? 4 : 12;
+    let yol = 0, q0 = -1; const tas = y.c === 3 ? 1.6 : 4, B = kat === 3 ? tas : kat === 6 ? 4 : 12;
     const koy = (x, z, u, v) => nokta(o, x, yer(x + X, z + Z) + kalk, z, 0, 1, 0, u, v, kat, c);
     for (let i = 0; i < pts.length; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], [x, z] = pts[i];
@@ -185,7 +186,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
       let gen = en / 2;
       if (i && i < pts.length - 1) { const e = Math.hypot(x - a[0], z - a[1]) || 1, co = ((x - a[0]) * dx + (z - a[1]) * dz) / e; gen /= Math.max(0.6, co); }
-      const q = koy(x + dz * gen, z - dx * gen, kat === 3 ? en / 4 : 1, yol / B); koy(x, z, kat === 3 ? en / 8 : 0.5, yol / B); koy(x - dz * gen, z + dx * gen, 0, yol / B);
+      const q = koy(x + dz * gen, z - dx * gen, kat === 3 ? en / tas : 1, yol / B); koy(x, z, kat === 3 ? en / tas / 2 : 0.5, yol / B); koy(x - dz * gen, z + dx * gen, 0, yol / B);
       if (q0 >= 0) o.ix.push(q0, q0 + 1, q, q, q0 + 1, q + 1, q0 + 1, q0 + 2, q + 1, q + 1, q0 + 2, q + 2);
       q0 = q;
     }
@@ -218,18 +219,20 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
 
   // İskele: su üstünde düz tabla, kenarında yan yüz ve ayaklar. Tabla yüksekliği ölçülmedi, 1,2 m kabul edildi
   const TABLA = 1.2;
-  function iskeleKur(o, p) {
+  function iskeleKur(o, p, TABLA = 1.2, c = [0.78, 0.66, 0.52], dip = -5) {
     const P = []; for (let i = 0; i < p.length; i += 2) P.push(new THREE.Vector2(p[i], p[i + 1]));
-    const c = [0.78, 0.66, 0.52], q = o.p.length / 3; for (const v of P) nokta(o, v.x, TABLA, v.y, 0, 1, 0, v.x / 4, v.y / 4, 3, c);
+    const q = o.p.length / 3; for (const v of P) nokta(o, v.x, TABLA, v.y, 0, 1, 0, v.x / 4, v.y / 4, c[0] > 1.9 ? 8 : 3, c);
     for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(P, [])) (P[b].x - P[a].x) * (P[d].y - P[a].y) - (P[b].y - P[a].y) * (P[d].x - P[a].x) > 0 ? o.ix.push(q + a, q + d, q + b) : o.ix.push(q + a, q + b, q + d);
     P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = a.distanceTo(b); if (L < 0.1) return; const nx = (b.y - a.y) / L, nz = -(b.x - a.x) / L, yuz = (x0, z0, x1, z1, y0, y1) => { const k = nokta(o, x0, y0, z0, nx, 0, nz, 0, 0, 8, [0.5, 0.43, 0.35]); nokta(o, x1, y0, z1, nx, 0, nz, 1, 0, 8, [0.5, 0.43, 0.35]); nokta(o, x1, y1, z1, nx, 0, nz, 1, 0.3, 8, c); nokta(o, x0, y1, z0, nx, 0, nz, 0, 0.3, 8, c); o.ix.push(k, k + 2, k + 1, k, k + 3, k + 2); };
-      yuz(a.x, a.y, b.x, b.y, TABLA - 0.35, TABLA); for (let s = 1; s < L; s += 5) { const x = a.x + ((b.x - a.x) * s) / L, z = a.y + ((b.y - a.y) * s) / L, w = 0.15; yuz(x - (w * (b.x - a.x)) / L, z - (w * (b.y - a.y)) / L, x + (w * (b.x - a.x)) / L, z + (w * (b.y - a.y)) / L, -5, TABLA - 0.3); } });
+      yuz(a.x, a.y, b.x, b.y, TABLA - 0.35, TABLA); for (let s = 1; s < L; s += 5) { const x = a.x + ((b.x - a.x) * s) / L, z = a.y + ((b.y - a.y) * s) / L, w = 0.15; yuz(x - (w * (b.x - a.x)) / L, z - (w * (b.y - a.y)) / L, x + (w * (b.x - a.x)) / L, z + (w * (b.y - a.y)) / L, dip, TABLA - 0.3); } });
   }
+  /** Meydandaki gölgelik: uydudan yeri ve rengi okundu, yüksekliği tahmin (sahne 7 m, pergola 3 m) */
+  function golgelik(o, [tur, ...p], X, Z) { const y = yer(p[0] + X, p[1] + Z); iskeleKur(o, p, y + (tur === 9 ? 7 : 3), tur === 9 ? [2, 2, 2] : [0.72, 0.42, 0.34], y); }
   /** Meydan, otopark, saha: üçgenlere bölünür, büyükler zemine otursun diye parçalanır */
   function alan(o, [tur, ...p], X, Z) {
-    const P = [], kat = [3, 2, 5, 7, 5, 3, 2][tur], c = [[1.05, 1.03, 1], [1.05, 1.05, 1.05], [0.3, 0.6, 0.3], [0.8, 0.86, 0.86], [0.36, 0.62, 0.3], [1, 1, 1], [0.62, 0.8, 0.72]][tur], kalk = [0.07, 0.06, 0.05, 0.03, 0.02, 0, 0.06][tur];
+    const P = [], kat = [3, 2, 5, 7, 5, 3, 2, 3, 3][tur], c = [[1.05, 1.03, 1], [0.82, 0.84, 0.84], [0.3, 0.6, 0.3], [0.82, 0.9, 0.86], [0.36, 0.62, 0.3], [1, 1, 1], [0.62, 0.8, 0.72], KAPLAMA[1], [1.85, 1.2, 0.95]][tur], kalk = [0.07, 0.065, 0.06, 0.035, 0.05, 0, 0.065, 0.07, 0.09][tur], olcek = tur === 1 || tur === 6 ? 12 : tur === 3 ? 9 : 5;
     for (let i = 0; i < p.length; i += 2) P.push(new THREE.Vector2(p[i], p[i + 1]));
-    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk, v.y, 0, 1, 0, v.x / 5, v.y / 5, kat, c);
+    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk, v.y, 0, 1, 0, v.x / olcek, v.y / olcek, kat, c);
     const bol = (a, b, d, n) => {
       const e = [a.distanceTo(b), b.distanceTo(d), d.distanceTo(a)], m = Math.max(...e);
       if (m < 11 || !n) { const q = koy(a); koy(b); koy(d); (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x) > 0 ? o.ix.push(q, q + 2, q + 1) : o.ix.push(q, q + 1, q + 2); return; }
@@ -270,10 +273,10 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     for (const b of v.b) bina(B, b, r, v.s || [], X, Z, t.balkon);
     for (const q of v.k || []) kaldirim(Y, q, X, Z);
     for (const q of v.g || []) gecit(Y, q, X, Z);
-    for (const p of v.p) p[0] === 5 ? iskeleKur(Y, p.slice(1)) : alan(Y, p, X, Z);
+    for (const p of v.p) p[0] === 5 ? iskeleKur(Y, p.slice(1)) : p[0] > 8 ? golgelik(Y, p, X, Z) : alan(Y, p, X, Z);
     for (const y of v.y) {
       const [k, w] = [y.k, y.w];
-      serit(Y, y, X, Z, w, k === 2 ? 0.08 : k === 0 ? 0.12 : 0.1, k === 3 ? 4 : y.b ? 2 : k === 2 ? 3 : y.s > 2 ? 1 : y.s === 2 ? 0 : 2, y.b ? [1, 0.5, 0.34] : k === 2 ? 1.08 : 1, true); // bisiklet yolu uyduda turuncu görünüyor
+      serit(Y, y, X, Z, w, k === 2 ? 0.08 : k === 0 ? 0.12 : 0.1, k === 3 ? 4 : y.b ? 2 : k === 2 || y.c === 3 ? 3 : y.s > 2 ? 1 : y.s === 2 ? 0 : 2, y.b ? [1.75, 1.05, 0.78] : y.c ? KAPLAMA[y.c] : k === 2 ? 1.08 : 1, true); // bisiklet yolu uyduda turuncu görünüyor
     }
     for (const p of v.r || []) serit(Y, { p }, X, Z, 3, 0.135, 6, 1, false);
     if (v.b.length) { const m = bitir(B, matBina); m.castShadow = m.receiveShadow = true; t.kok.add(m); }

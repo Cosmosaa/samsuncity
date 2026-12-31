@@ -1,0 +1,25 @@
+# Atakum veri kaynakları
+
+Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip girmediğini söyler.
+
+| Kaynak | Tarih | Çözünürlük | Lisans | Oyunda |
+|---|---|---|---|---|
+| Sentinel-2 L2A (Copernicus) | 6 Haziran 2026, bulut % 0 | 10 m | Copernicus açık lisansı, atıf gerekir | Evet: uzak zemin rengi, çatı rengi |
+| Sentinel-2 Cloudless 2016 (EOX) | 2016 | 10 m | CC BY 4.0 | Hayır. Yalnız "2016'dan beri ne değişti" karşılaştırmasında kullanılır |
+| OpenStreetMap | Aralık 2026 | vektör | ODbL | Evet: yol, bina, kıyı, park, dükkân |
+| Microsoft bina izleri | 23 Şubat 2026 sürümü (görüntüsü daha eski) | vektör | ODbL | Evet: OSM'de olmayan binalar |
+| Overture Maps mekânları | 2026 | nokta | CDLA Permissive 2.0 | Evet: tabela adları |
+| Copernicus GLO-30 | 2011-2015 | 30 m | Copernicus DEM lisansı, atıf gerekir | Evet: arazi |
+| Meta/WRI ağaç örtüsü | 2009-2020 arası görüntüler | 1 m | CC BY 4.0 | Evet: ağaç yeri ve boyu |
+| Esri World Imagery (Vantor) | 29 Mayıs 2025 | 0,34 m, konum payı 5 m | Esri Master License | Hayır. Geliştirici modunda canlı açılır, kaydedilmez. Gözle okunan bilgiler `uydu-okuma.json` içinde |
+| TKGM 10 cm gerçek ortofoto | Proje 2020'de başladı, Samsun pilot il; Samsun uçuş tarihi doğrulanamadı | 10 cm | Kurum servisi, açık lisans bulunamadı; fiyat listesiyle satılıyor | Hayır |
+| TKGM 30 cm ortofoto WMS | Pafta bazında değişir | 30 cm | Kurum içi kullanım rehberi var, açık lisans bulunamadı | Hayır |
+| HGM ortofoto ve WMS | Doğrulanamadı | Doğrulanamadı | Ürün olarak listeli; açık kullanım koşulu bulunamadı | Hayır |
+| Samsun Büyükşehir CBS | - | - | Giriş ekranının arkasında; açık veri ya da WMS bulunamadı | Hayır |
+
+## Doğrulanmamış olanlar
+
+- `uydu-okuma.json`: kaplama rengi, şerit, genişlik, ağaç sırası, pergola ve sahne örtüsü uydu görüntüsünden gözle okundu; yerinde ölçülmedi.
+- Pergola (3 m), sahne örtüsü (7 m), iskele tablası (1,2 m) ve sahil büfesi (3,4 m) yükseklikleri tahmindir.
+- `yeni-yapi-adaylari.json`: 2016 ile 2026 arasında yeşilden yapılaşmaya dönmüş, haritada binası olmayan yerler. Oyunda çizilmez.
+- Kat sayısı bilinmeyen binaların yüksekliği çevre yoğunluğundan tahmin edilir.

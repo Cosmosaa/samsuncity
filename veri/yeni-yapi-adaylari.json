@@ -1,0 +1,5109 @@
+{
+ "aciklama": "Sentinel-2 2016 ve 06.06.2026 karşılaştırmasından çıkan, haritada binası olmayan yeni yapı/şantiye/yol adayları. Doğrulanmadı; oyunda çizilmez.",
+ "aday": [
+  {
+   "enlem": 41.30935,
+   "boylam": 36.24122,
+   "m2": 159463,
+   "kutu": [
+    721,
+    566
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36161,
+   "boylam": 36.22155,
+   "m2": 39832,
+   "kutu": [
+    377,
+    512
+   ],
+   "uzun": true,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.30799,
+   "boylam": 36.24667,
+   "m2": 27796,
+   "kutu": [
+    256,
+    283
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31101,
+   "boylam": 36.20243,
+   "m2": 26206,
+   "kutu": [
+    236,
+    229
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31213,
+   "boylam": 36.25465,
+   "m2": 23845,
+   "kutu": [
+    276,
+    236
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.31019,
+   "boylam": 36.24746,
+   "m2": 21029,
+   "kutu": [
+    222,
+    195
+   ],
+   "uzun": false,
+   "haritadaYol": 0.06
+  },
+  {
+   "enlem": 41.30534,
+   "boylam": 36.21928,
+   "m2": 18803,
+   "kutu": [
+    317,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.3156,
+   "boylam": 36.25315,
+   "m2": 16532,
+   "kutu": [
+    195,
+    418
+   ],
+   "uzun": true,
+   "haritadaYol": 0.51
+  },
+  {
+   "enlem": 41.32123,
+   "boylam": 36.25715,
+   "m2": 12081,
+   "kutu": [
+    155,
+    168
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31579,
+   "boylam": 36.20265,
+   "m2": 11854,
+   "kutu": [
+    128,
+    155
+   ],
+   "uzun": false,
+   "haritadaYol": 0.26
+  },
+  {
+   "enlem": 41.30869,
+   "boylam": 36.26088,
+   "m2": 11445,
+   "kutu": [
+    465,
+    142
+   ],
+   "uzun": true,
+   "haritadaYol": 0.91
+  },
+  {
+   "enlem": 41.35842,
+   "boylam": 36.22272,
+   "m2": 10900,
+   "kutu": [
+    216,
+    142
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.35582,
+   "boylam": 36.22526,
+   "m2": 10401,
+   "kutu": [
+    202,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.44
+  },
+  {
+   "enlem": 41.30561,
+   "boylam": 36.24502,
+   "m2": 10355,
+   "kutu": [
+    155,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31055,
+   "boylam": 36.27634,
+   "m2": 10310,
+   "kutu": [
+    148,
+    182
+   ],
+   "uzun": false,
+   "haritadaYol": 0.03
+  },
+  {
+   "enlem": 41.36303,
+   "boylam": 36.17654,
+   "m2": 9856,
+   "kutu": [
+    182,
+    148
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35992,
+   "boylam": 36.22525,
+   "m2": 9765,
+   "kutu": [
+    155,
+    175
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.32613,
+   "boylam": 36.17127,
+   "m2": 9629,
+   "kutu": [
+    88,
+    209
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36295,
+   "boylam": 36.17887,
+   "m2": 9402,
+   "kutu": [
+    216,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3092,
+   "boylam": 36.2751,
+   "m2": 8947,
+   "kutu": [
+    168,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.30987,
+   "boylam": 36.27087,
+   "m2": 8629,
+   "kutu": [
+    243,
+    128
+   ],
+   "uzun": true,
+   "haritadaYol": 0.75
+  },
+  {
+   "enlem": 41.32999,
+   "boylam": 36.25103,
+   "m2": 8175,
+   "kutu": [
+    155,
+    128
+   ],
+   "uzun": false,
+   "haritadaYol": 0.31
+  },
+  {
+   "enlem": 41.30757,
+   "boylam": 36.2754,
+   "m2": 8084,
+   "kutu": [
+    128,
+    175
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.32595,
+   "boylam": 36.24864,
+   "m2": 7994,
+   "kutu": [
+    115,
+    148
+   ],
+   "uzun": false,
+   "haritadaYol": 0.35
+  },
+  {
+   "enlem": 41.31002,
+   "boylam": 36.27948,
+   "m2": 7948,
+   "kutu": [
+    142,
+    162
+   ],
+   "uzun": false,
+   "haritadaYol": 0.35
+  },
+  {
+   "enlem": 41.3058,
+   "boylam": 36.28736,
+   "m2": 7812,
+   "kutu": [
+    148,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0.44
+  },
+  {
+   "enlem": 41.30647,
+   "boylam": 36.24384,
+   "m2": 7312,
+   "kutu": [
+    88,
+    168
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32887,
+   "boylam": 36.25019,
+   "m2": 7267,
+   "kutu": [
+    189,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.32701,
+   "boylam": 36.28539,
+   "m2": 6994,
+   "kutu": [
+    135,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.06
+  },
+  {
+   "enlem": 41.31458,
+   "boylam": 36.20172,
+   "m2": 6858,
+   "kutu": [
+    101,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.3114,
+   "boylam": 36.22976,
+   "m2": 6813,
+   "kutu": [
+    108,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35435,
+   "boylam": 36.22294,
+   "m2": 6676,
+   "kutu": [
+    115,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.33
+  },
+  {
+   "enlem": 41.30865,
+   "boylam": 36.27212,
+   "m2": 6676,
+   "kutu": [
+    128,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.45
+  },
+  {
+   "enlem": 41.37966,
+   "boylam": 36.21042,
+   "m2": 6631,
+   "kutu": [
+    175,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3237,
+   "boylam": 36.25659,
+   "m2": 6313,
+   "kutu": [
+    142,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.15
+  },
+  {
+   "enlem": 41.37997,
+   "boylam": 36.20873,
+   "m2": 6086,
+   "kutu": [
+    115,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.01
+  },
+  {
+   "enlem": 41.3177,
+   "boylam": 36.2681,
+   "m2": 5995,
+   "kutu": [
+    115,
+    168
+   ],
+   "uzun": false,
+   "haritadaYol": 0.33
+  },
+  {
+   "enlem": 41.34375,
+   "boylam": 36.25621,
+   "m2": 5904,
+   "kutu": [
+    101,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0.18
+  },
+  {
+   "enlem": 41.30579,
+   "boylam": 36.24698,
+   "m2": 5768,
+   "kutu": [
+    142,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0.01
+  },
+  {
+   "enlem": 41.3433,
+   "boylam": 36.23442,
+   "m2": 5677,
+   "kutu": [
+    135,
+    142
+   ],
+   "uzun": true,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.31001,
+   "boylam": 36.26024,
+   "m2": 5586,
+   "kutu": [
+    94,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32585,
+   "boylam": 36.26063,
+   "m2": 5496,
+   "kutu": [
+    74,
+    236
+   ],
+   "uzun": false,
+   "haritadaYol": 0.27
+  },
+  {
+   "enlem": 41.30946,
+   "boylam": 36.22577,
+   "m2": 5496,
+   "kutu": [
+    101,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36715,
+   "boylam": 36.19667,
+   "m2": 5405,
+   "kutu": [
+    128,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.03
+  },
+  {
+   "enlem": 41.31039,
+   "boylam": 36.2275,
+   "m2": 5405,
+   "kutu": [
+    88,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38103,
+   "boylam": 36.21378,
+   "m2": 5223,
+   "kutu": [
+    148,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.39
+  },
+  {
+   "enlem": 41.32128,
+   "boylam": 36.23828,
+   "m2": 4951,
+   "kutu": [
+    94,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33274,
+   "boylam": 36.24674,
+   "m2": 4633,
+   "kutu": [
+    121,
+    135
+   ],
+   "uzun": true,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.32696,
+   "boylam": 36.26186,
+   "m2": 4633,
+   "kutu": [
+    88,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.16
+  },
+  {
+   "enlem": 41.35438,
+   "boylam": 36.20733,
+   "m2": 4542,
+   "kutu": [
+    67,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.28
+  },
+  {
+   "enlem": 41.35519,
+   "boylam": 36.21219,
+   "m2": 4496,
+   "kutu": [
+    121,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.34463,
+   "boylam": 36.23388,
+   "m2": 4496,
+   "kutu": [
+    67,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.49
+  },
+  {
+   "enlem": 41.30999,
+   "boylam": 36.28477,
+   "m2": 4496,
+   "kutu": [
+    101,
+    128
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.30906,
+   "boylam": 36.24935,
+   "m2": 4496,
+   "kutu": [
+    108,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31307,
+   "boylam": 36.28235,
+   "m2": 4451,
+   "kutu": [
+    155,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.35479,
+   "boylam": 36.17474,
+   "m2": 4406,
+   "kutu": [
+    155,
+    115
+   ],
+   "uzun": true,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.34231,
+   "boylam": 36.23175,
+   "m2": 4406,
+   "kutu": [
+    135,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.19
+  },
+  {
+   "enlem": 41.37879,
+   "boylam": 36.20737,
+   "m2": 4360,
+   "kutu": [
+    94,
+    142
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31294,
+   "boylam": 36.27955,
+   "m2": 4315,
+   "kutu": [
+    135,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.37
+  },
+  {
+   "enlem": 41.328,
+   "boylam": 36.17121,
+   "m2": 4269,
+   "kutu": [
+    81,
+    115
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30673,
+   "boylam": 36.29942,
+   "m2": 4269,
+   "kutu": [
+    81,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.12
+  },
+  {
+   "enlem": 41.3173,
+   "boylam": 36.20418,
+   "m2": 4178,
+   "kutu": [
+    121,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3167,
+   "boylam": 36.28807,
+   "m2": 4178,
+   "kutu": [
+    108,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.31911,
+   "boylam": 36.23428,
+   "m2": 4088,
+   "kutu": [
+    47,
+    209
+   ],
+   "uzun": false,
+   "haritadaYol": 0.8
+  },
+  {
+   "enlem": 41.35534,
+   "boylam": 36.22958,
+   "m2": 3906,
+   "kutu": [
+    88,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.3335,
+   "boylam": 36.20564,
+   "m2": 3861,
+   "kutu": [
+    74,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.07
+  },
+  {
+   "enlem": 41.3332,
+   "boylam": 36.23203,
+   "m2": 3861,
+   "kutu": [
+    115,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.18
+  },
+  {
+   "enlem": 41.33561,
+   "boylam": 36.21648,
+   "m2": 3815,
+   "kutu": [
+    88,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.07
+  },
+  {
+   "enlem": 41.32429,
+   "boylam": 36.23771,
+   "m2": 3815,
+   "kutu": [
+    67,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30891,
+   "boylam": 36.18544,
+   "m2": 3815,
+   "kutu": [
+    135,
+    108
+   ],
+   "uzun": true,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38002,
+   "boylam": 36.21544,
+   "m2": 3770,
+   "kutu": [
+    101,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.61
+  },
+  {
+   "enlem": 41.3571,
+   "boylam": 36.22382,
+   "m2": 3770,
+   "kutu": [
+    61,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.6
+  },
+  {
+   "enlem": 41.35715,
+   "boylam": 36.22256,
+   "m2": 3770,
+   "kutu": [
+    148,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.35323,
+   "boylam": 36.22061,
+   "m2": 3724,
+   "kutu": [
+    88,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.30586,
+   "boylam": 36.27855,
+   "m2": 3724,
+   "kutu": [
+    81,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.37
+  },
+  {
+   "enlem": 41.35592,
+   "boylam": 36.22337,
+   "m2": 3543,
+   "kutu": [
+    108,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.33466,
+   "boylam": 36.21997,
+   "m2": 3543,
+   "kutu": [
+    128,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.06
+  },
+  {
+   "enlem": 41.33423,
+   "boylam": 36.24421,
+   "m2": 3543,
+   "kutu": [
+    88,
+    155
+   ],
+   "uzun": true,
+   "haritadaYol": 0.62
+  },
+  {
+   "enlem": 41.31897,
+   "boylam": 36.2039,
+   "m2": 3543,
+   "kutu": [
+    135,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.54
+  },
+  {
+   "enlem": 41.30993,
+   "boylam": 36.26824,
+   "m2": 3543,
+   "kutu": [
+    94,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.68
+  },
+  {
+   "enlem": 41.30711,
+   "boylam": 36.24911,
+   "m2": 3543,
+   "kutu": [
+    88,
+    128
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36068,
+   "boylam": 36.22594,
+   "m2": 3452,
+   "kutu": [
+    74,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.30968,
+   "boylam": 36.26664,
+   "m2": 3406,
+   "kutu": [
+    128,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.95
+  },
+  {
+   "enlem": 41.30767,
+   "boylam": 36.25606,
+   "m2": 3406,
+   "kutu": [
+    67,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.3342,
+   "boylam": 36.22226,
+   "m2": 3361,
+   "kutu": [
+    128,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.3569,
+   "boylam": 36.23129,
+   "m2": 3270,
+   "kutu": [
+    74,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.65
+  },
+  {
+   "enlem": 41.31721,
+   "boylam": 36.25261,
+   "m2": 3225,
+   "kutu": [
+    61,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.08
+  },
+  {
+   "enlem": 41.30578,
+   "boylam": 36.24885,
+   "m2": 3225,
+   "kutu": [
+    148,
+    81
+   ],
+   "uzun": true,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.36645,
+   "boylam": 36.21916,
+   "m2": 3179,
+   "kutu": [
+    61,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.35403,
+   "boylam": 36.22765,
+   "m2": 3179,
+   "kutu": [
+    61,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.34578,
+   "boylam": 36.18673,
+   "m2": 3043,
+   "kutu": [
+    67,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.39
+  },
+  {
+   "enlem": 41.30793,
+   "boylam": 36.24863,
+   "m2": 3043,
+   "kutu": [
+    54,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38686,
+   "boylam": 36.20455,
+   "m2": 2998,
+   "kutu": [
+    74,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.32951,
+   "boylam": 36.30138,
+   "m2": 2998,
+   "kutu": [
+    101,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3193,
+   "boylam": 36.27798,
+   "m2": 2952,
+   "kutu": [
+    108,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.31409,
+   "boylam": 36.23493,
+   "m2": 2952,
+   "kutu": [
+    34,
+    128
+   ],
+   "uzun": false,
+   "haritadaYol": 0.83
+  },
+  {
+   "enlem": 41.31276,
+   "boylam": 36.28444,
+   "m2": 2952,
+   "kutu": [
+    88,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.37601,
+   "boylam": 36.20718,
+   "m2": 2861,
+   "kutu": [
+    54,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31007,
+   "boylam": 36.23555,
+   "m2": 2861,
+   "kutu": [
+    74,
+    108
+   ],
+   "uzun": false,
+   "haritadaYol": 0.6
+  },
+  {
+   "enlem": 41.35301,
+   "boylam": 36.20824,
+   "m2": 2816,
+   "kutu": [
+    88,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.30583,
+   "boylam": 36.27612,
+   "m2": 2816,
+   "kutu": [
+    61,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.32
+  },
+  {
+   "enlem": 41.33493,
+   "boylam": 36.22134,
+   "m2": 2771,
+   "kutu": [
+    74,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.23
+  },
+  {
+   "enlem": 41.31193,
+   "boylam": 36.22885,
+   "m2": 2771,
+   "kutu": [
+    81,
+    142
+   ],
+   "uzun": true,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.367,
+   "boylam": 36.22214,
+   "m2": 2725,
+   "kutu": [
+    67,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.53
+  },
+  {
+   "enlem": 41.32986,
+   "boylam": 36.29973,
+   "m2": 2725,
+   "kutu": [
+    115,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31323,
+   "boylam": 36.27253,
+   "m2": 2725,
+   "kutu": [
+    101,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.15
+  },
+  {
+   "enlem": 41.36053,
+   "boylam": 36.22021,
+   "m2": 2680,
+   "kutu": [
+    67,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.49
+  },
+  {
+   "enlem": 41.31819,
+   "boylam": 36.25176,
+   "m2": 2680,
+   "kutu": [
+    88,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.39
+  },
+  {
+   "enlem": 41.30522,
+   "boylam": 36.24045,
+   "m2": 2680,
+   "kutu": [
+    74,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35368,
+   "boylam": 36.18562,
+   "m2": 2543,
+   "kutu": [
+    74,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32208,
+   "boylam": 36.26148,
+   "m2": 2543,
+   "kutu": [
+    74,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.41
+  },
+  {
+   "enlem": 41.31661,
+   "boylam": 36.23469,
+   "m2": 2543,
+   "kutu": [
+    34,
+    121
+   ],
+   "uzun": false,
+   "haritadaYol": 0.86
+  },
+  {
+   "enlem": 41.31227,
+   "boylam": 36.29186,
+   "m2": 2543,
+   "kutu": [
+    67,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.21
+  },
+  {
+   "enlem": 41.31041,
+   "boylam": 36.2775,
+   "m2": 2543,
+   "kutu": [
+    67,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.36
+  },
+  {
+   "enlem": 41.3702,
+   "boylam": 36.17367,
+   "m2": 2498,
+   "kutu": [
+    81,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35711,
+   "boylam": 36.22891,
+   "m2": 2498,
+   "kutu": [
+    81,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.84
+  },
+  {
+   "enlem": 41.35274,
+   "boylam": 36.22704,
+   "m2": 2498,
+   "kutu": [
+    74,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.11
+  },
+  {
+   "enlem": 41.34391,
+   "boylam": 36.22807,
+   "m2": 2498,
+   "kutu": [
+    101,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.33092,
+   "boylam": 36.29543,
+   "m2": 2498,
+   "kutu": [
+    121,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31638,
+   "boylam": 36.2982,
+   "m2": 2498,
+   "kutu": [
+    67,
+    101
+   ],
+   "uzun": false,
+   "haritadaYol": 0.05
+  },
+  {
+   "enlem": 41.37717,
+   "boylam": 36.21313,
+   "m2": 2453,
+   "kutu": [
+    74,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.19
+  },
+  {
+   "enlem": 41.35187,
+   "boylam": 36.23097,
+   "m2": 2453,
+   "kutu": [
+    61,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.72
+  },
+  {
+   "enlem": 41.33323,
+   "boylam": 36.22115,
+   "m2": 2453,
+   "kutu": [
+    67,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.48
+  },
+  {
+   "enlem": 41.30995,
+   "boylam": 36.27279,
+   "m2": 2453,
+   "kutu": [
+    54,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.52
+  },
+  {
+   "enlem": 41.36943,
+   "boylam": 36.17545,
+   "m2": 2407,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3415,
+   "boylam": 36.23793,
+   "m2": 2407,
+   "kutu": [
+    94,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.55
+  },
+  {
+   "enlem": 41.36348,
+   "boylam": 36.21829,
+   "m2": 2362,
+   "kutu": [
+    61,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31572,
+   "boylam": 36.26977,
+   "m2": 2362,
+   "kutu": [
+    101,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.35
+  },
+  {
+   "enlem": 41.35853,
+   "boylam": 36.22433,
+   "m2": 2271,
+   "kutu": [
+    101,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.33522,
+   "boylam": 36.24244,
+   "m2": 2271,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.58
+  },
+  {
+   "enlem": 41.33027,
+   "boylam": 36.24094,
+   "m2": 2225,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.22
+  },
+  {
+   "enlem": 41.33013,
+   "boylam": 36.22427,
+   "m2": 2225,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35516,
+   "boylam": 36.21923,
+   "m2": 2180,
+   "kutu": [
+    74,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.15
+  },
+  {
+   "enlem": 41.33437,
+   "boylam": 36.22339,
+   "m2": 2180,
+   "kutu": [
+    40,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.04
+  },
+  {
+   "enlem": 41.33391,
+   "boylam": 36.24349,
+   "m2": 2180,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.33258,
+   "boylam": 36.25345,
+   "m2": 2180,
+   "kutu": [
+    94,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.36149,
+   "boylam": 36.1852,
+   "m2": 2135,
+   "kutu": [
+    54,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.04
+  },
+  {
+   "enlem": 41.35709,
+   "boylam": 36.21898,
+   "m2": 2135,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.02
+  },
+  {
+   "enlem": 41.35356,
+   "boylam": 36.22151,
+   "m2": 2135,
+   "kutu": [
+    54,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.34161,
+   "boylam": 36.23386,
+   "m2": 2135,
+   "kutu": [
+    81,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.51
+  },
+  {
+   "enlem": 41.34157,
+   "boylam": 36.25238,
+   "m2": 2135,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.51
+  },
+  {
+   "enlem": 41.36408,
+   "boylam": 36.22222,
+   "m2": 2089,
+   "kutu": [
+    67,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.02
+  },
+  {
+   "enlem": 41.35724,
+   "boylam": 36.21536,
+   "m2": 2089,
+   "kutu": [
+    61,
+    94
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.37175,
+   "boylam": 36.19686,
+   "m2": 1998,
+   "kutu": [
+    74,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.41
+  },
+  {
+   "enlem": 41.35482,
+   "boylam": 36.22083,
+   "m2": 1998,
+   "kutu": [
+    74,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.16
+  },
+  {
+   "enlem": 41.32237,
+   "boylam": 36.26387,
+   "m2": 1998,
+   "kutu": [
+    94,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.39
+  },
+  {
+   "enlem": 41.31821,
+   "boylam": 36.29866,
+   "m2": 1998,
+   "kutu": [
+    81,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.36
+  },
+  {
+   "enlem": 41.31364,
+   "boylam": 36.28691,
+   "m2": 1998,
+   "kutu": [
+    54,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.66
+  },
+  {
+   "enlem": 41.30805,
+   "boylam": 36.28451,
+   "m2": 1998,
+   "kutu": [
+    54,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.02
+  },
+  {
+   "enlem": 41.30513,
+   "boylam": 36.27818,
+   "m2": 1998,
+   "kutu": [
+    81,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.36
+  },
+  {
+   "enlem": 41.35624,
+   "boylam": 36.21557,
+   "m2": 1953,
+   "kutu": [
+    67,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.02
+  },
+  {
+   "enlem": 41.33809,
+   "boylam": 36.23638,
+   "m2": 1953,
+   "kutu": [
+    67,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.31934,
+   "boylam": 36.27985,
+   "m2": 1953,
+   "kutu": [
+    88,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.19
+  },
+  {
+   "enlem": 41.38121,
+   "boylam": 36.19891,
+   "m2": 1908,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.36236,
+   "boylam": 36.21771,
+   "m2": 1908,
+   "kutu": [
+    61,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.36
+  },
+  {
+   "enlem": 41.34509,
+   "boylam": 36.23556,
+   "m2": 1908,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.6
+  },
+  {
+   "enlem": 41.33526,
+   "boylam": 36.2395,
+   "m2": 1908,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.52
+  },
+  {
+   "enlem": 41.35844,
+   "boylam": 36.22689,
+   "m2": 1862,
+   "kutu": [
+    40,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.71
+  },
+  {
+   "enlem": 41.3351,
+   "boylam": 36.22701,
+   "m2": 1862,
+   "kutu": [
+    61,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31558,
+   "boylam": 36.27992,
+   "m2": 1862,
+   "kutu": [
+    88,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.32
+  },
+  {
+   "enlem": 41.31098,
+   "boylam": 36.28586,
+   "m2": 1862,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36413,
+   "boylam": 36.22385,
+   "m2": 1817,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.55
+  },
+  {
+   "enlem": 41.30849,
+   "boylam": 36.2734,
+   "m2": 1817,
+   "kutu": [
+    88,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.03
+  },
+  {
+   "enlem": 41.30747,
+   "boylam": 36.25479,
+   "m2": 1817,
+   "kutu": [
+    81,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.31464,
+   "boylam": 36.20324,
+   "m2": 1771,
+   "kutu": [
+    47,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31143,
+   "boylam": 36.23532,
+   "m2": 1771,
+   "kutu": [
+    27,
+    135
+   ],
+   "uzun": false,
+   "haritadaYol": 0.97
+  },
+  {
+   "enlem": 41.31653,
+   "boylam": 36.3017,
+   "m2": 1726,
+   "kutu": [
+    40,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.55
+  },
+  {
+   "enlem": 41.30693,
+   "boylam": 36.24265,
+   "m2": 1726,
+   "kutu": [
+    67,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36442,
+   "boylam": 36.21945,
+   "m2": 1680,
+   "kutu": [
+    47,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.3312,
+   "boylam": 36.24228,
+   "m2": 1680,
+   "kutu": [
+    74,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.03
+  },
+  {
+   "enlem": 41.32363,
+   "boylam": 36.25901,
+   "m2": 1680,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.31715,
+   "boylam": 36.29912,
+   "m2": 1680,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.38973,
+   "boylam": 36.20125,
+   "m2": 1635,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.61
+  },
+  {
+   "enlem": 41.37553,
+   "boylam": 36.22748,
+   "m2": 1635,
+   "kutu": [
+    74,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35742,
+   "boylam": 36.22044,
+   "m2": 1635,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35181,
+   "boylam": 36.19178,
+   "m2": 1635,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.67
+  },
+  {
+   "enlem": 41.33278,
+   "boylam": 36.25621,
+   "m2": 1635,
+   "kutu": [
+    67,
+    94
+   ],
+   "uzun": true,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.32479,
+   "boylam": 36.23705,
+   "m2": 1635,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31329,
+   "boylam": 36.27416,
+   "m2": 1635,
+   "kutu": [
+    40,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.31302,
+   "boylam": 36.2013,
+   "m2": 1635,
+   "kutu": [
+    27,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31098,
+   "boylam": 36.2548,
+   "m2": 1635,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.72
+  },
+  {
+   "enlem": 41.30915,
+   "boylam": 36.259,
+   "m2": 1635,
+   "kutu": [
+    67,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.36348,
+   "boylam": 36.22361,
+   "m2": 1590,
+   "kutu": [
+    54,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0.57
+  },
+  {
+   "enlem": 41.3286,
+   "boylam": 36.25864,
+   "m2": 1590,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.31
+  },
+  {
+   "enlem": 41.31244,
+   "boylam": 36.27227,
+   "m2": 1590,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.54
+  },
+  {
+   "enlem": 41.31053,
+   "boylam": 36.30152,
+   "m2": 1590,
+   "kutu": [
+    88,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.51
+  },
+  {
+   "enlem": 41.38326,
+   "boylam": 36.21124,
+   "m2": 1544,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.38164,
+   "boylam": 36.20189,
+   "m2": 1544,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.12
+  },
+  {
+   "enlem": 41.37982,
+   "boylam": 36.20627,
+   "m2": 1544,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.21
+  },
+  {
+   "enlem": 41.36588,
+   "boylam": 36.21629,
+   "m2": 1544,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.06
+  },
+  {
+   "enlem": 41.32982,
+   "boylam": 36.25219,
+   "m2": 1544,
+   "kutu": [
+    47,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.30993,
+   "boylam": 36.30158,
+   "m2": 1544,
+   "kutu": [
+    27,
+    88
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.30892,
+   "boylam": 36.26435,
+   "m2": 1544,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.32
+  },
+  {
+   "enlem": 41.36752,
+   "boylam": 36.21995,
+   "m2": 1499,
+   "kutu": [
+    61,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.09
+  },
+  {
+   "enlem": 41.35554,
+   "boylam": 36.21362,
+   "m2": 1499,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33191,
+   "boylam": 36.25391,
+   "m2": 1499,
+   "kutu": [
+    67,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.73
+  },
+  {
+   "enlem": 41.30716,
+   "boylam": 36.28042,
+   "m2": 1499,
+   "kutu": [
+    47,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.7
+  },
+  {
+   "enlem": 41.35603,
+   "boylam": 36.20977,
+   "m2": 1453,
+   "kutu": [
+    40,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.41
+  },
+  {
+   "enlem": 41.33135,
+   "boylam": 36.24918,
+   "m2": 1453,
+   "kutu": [
+    81,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.09
+  },
+  {
+   "enlem": 41.32579,
+   "boylam": 36.25204,
+   "m2": 1453,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.13
+  },
+  {
+   "enlem": 41.31165,
+   "boylam": 36.27536,
+   "m2": 1453,
+   "kutu": [
+    47,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.28
+  },
+  {
+   "enlem": 41.30858,
+   "boylam": 36.23069,
+   "m2": 1453,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30675,
+   "boylam": 36.28193,
+   "m2": 1453,
+   "kutu": [
+    54,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.3737,
+   "boylam": 36.18315,
+   "m2": 1408,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36152,
+   "boylam": 36.21938,
+   "m2": 1408,
+   "kutu": [
+    101,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.61
+  },
+  {
+   "enlem": 41.35871,
+   "boylam": 36.22588,
+   "m2": 1408,
+   "kutu": [
+    40,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.52
+  },
+  {
+   "enlem": 41.35628,
+   "boylam": 36.22743,
+   "m2": 1408,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.65
+  },
+  {
+   "enlem": 41.31793,
+   "boylam": 36.28928,
+   "m2": 1408,
+   "kutu": [
+    81,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.30753,
+   "boylam": 36.28907,
+   "m2": 1408,
+   "kutu": [
+    34,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.52
+  },
+  {
+   "enlem": 41.3864,
+   "boylam": 36.20547,
+   "m2": 1363,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.34152,
+   "boylam": 36.23686,
+   "m2": 1363,
+   "kutu": [
+    47,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.7
+  },
+  {
+   "enlem": 41.30672,
+   "boylam": 36.28298,
+   "m2": 1363,
+   "kutu": [
+    74,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.38566,
+   "boylam": 36.2059,
+   "m2": 1317,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.55
+  },
+  {
+   "enlem": 41.35939,
+   "boylam": 36.21752,
+   "m2": 1317,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.1
+  },
+  {
+   "enlem": 41.35713,
+   "boylam": 36.22717,
+   "m2": 1317,
+   "kutu": [
+    61,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.62
+  },
+  {
+   "enlem": 41.35285,
+   "boylam": 36.21915,
+   "m2": 1317,
+   "kutu": [
+    40,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.31
+  },
+  {
+   "enlem": 41.3474,
+   "boylam": 36.23376,
+   "m2": 1317,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.34
+  },
+  {
+   "enlem": 41.32075,
+   "boylam": 36.2668,
+   "m2": 1317,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.59
+  },
+  {
+   "enlem": 41.31462,
+   "boylam": 36.25383,
+   "m2": 1317,
+   "kutu": [
+    34,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31036,
+   "boylam": 36.29948,
+   "m2": 1317,
+   "kutu": [
+    40,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.07
+  },
+  {
+   "enlem": 41.31011,
+   "boylam": 36.25929,
+   "m2": 1317,
+   "kutu": [
+    40,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.28
+  },
+  {
+   "enlem": 41.30954,
+   "boylam": 36.28336,
+   "m2": 1317,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.30741,
+   "boylam": 36.28295,
+   "m2": 1317,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.30678,
+   "boylam": 36.26296,
+   "m2": 1317,
+   "kutu": [
+    61,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.37866,
+   "boylam": 36.21393,
+   "m2": 1272,
+   "kutu": [
+    88,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.36723,
+   "boylam": 36.22681,
+   "m2": 1272,
+   "kutu": [
+    34,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.34477,
+   "boylam": 36.18862,
+   "m2": 1272,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.32384,
+   "boylam": 36.23135,
+   "m2": 1272,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32155,
+   "boylam": 36.30168,
+   "m2": 1272,
+   "kutu": [
+    40,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.31413,
+   "boylam": 36.20256,
+   "m2": 1272,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30792,
+   "boylam": 36.24415,
+   "m2": 1272,
+   "kutu": [
+    54,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3053,
+   "boylam": 36.28472,
+   "m2": 1272,
+   "kutu": [
+    27,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.38073,
+   "boylam": 36.20945,
+   "m2": 1226,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35371,
+   "boylam": 36.23234,
+   "m2": 1226,
+   "kutu": [
+    27,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.34424,
+   "boylam": 36.22872,
+   "m2": 1226,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.74
+  },
+  {
+   "enlem": 41.33403,
+   "boylam": 36.24524,
+   "m2": 1226,
+   "kutu": [
+    54,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.52
+  },
+  {
+   "enlem": 41.31863,
+   "boylam": 36.25122,
+   "m2": 1226,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.59
+  },
+  {
+   "enlem": 41.31162,
+   "boylam": 36.28941,
+   "m2": 1226,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.30849,
+   "boylam": 36.28341,
+   "m2": 1226,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.11
+  },
+  {
+   "enlem": 41.3824,
+   "boylam": 36.2123,
+   "m2": 1181,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.12
+  },
+  {
+   "enlem": 41.34609,
+   "boylam": 36.23439,
+   "m2": 1181,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.3455,
+   "boylam": 36.23124,
+   "m2": 1181,
+   "kutu": [
+    34,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 0.65
+  },
+  {
+   "enlem": 41.32904,
+   "boylam": 36.29634,
+   "m2": 1181,
+   "kutu": [
+    40,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.12
+  },
+  {
+   "enlem": 41.32066,
+   "boylam": 36.25516,
+   "m2": 1181,
+   "kutu": [
+    54,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31831,
+   "boylam": 36.26538,
+   "m2": 1181,
+   "kutu": [
+    34,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.31638,
+   "boylam": 36.20495,
+   "m2": 1181,
+   "kutu": [
+    34,
+    81
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30789,
+   "boylam": 36.27014,
+   "m2": 1181,
+   "kutu": [
+    34,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.46
+  },
+  {
+   "enlem": 41.30625,
+   "boylam": 36.28381,
+   "m2": 1181,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3757,
+   "boylam": 36.18376,
+   "m2": 1135,
+   "kutu": [
+    54,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35792,
+   "boylam": 36.22538,
+   "m2": 1135,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.6
+  },
+  {
+   "enlem": 41.35776,
+   "boylam": 36.21935,
+   "m2": 1135,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.32
+  },
+  {
+   "enlem": 41.3517,
+   "boylam": 36.22607,
+   "m2": 1135,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.2
+  },
+  {
+   "enlem": 41.34719,
+   "boylam": 36.20389,
+   "m2": 1135,
+   "kutu": [
+    81,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3301,
+   "boylam": 36.23977,
+   "m2": 1135,
+   "kutu": [
+    40,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.76
+  },
+  {
+   "enlem": 41.32855,
+   "boylam": 36.28164,
+   "m2": 1135,
+   "kutu": [
+    27,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.32247,
+   "boylam": 36.24741,
+   "m2": 1135,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38982,
+   "boylam": 36.20211,
+   "m2": 1090,
+   "kutu": [
+    61,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.92
+  },
+  {
+   "enlem": 41.37297,
+   "boylam": 36.23135,
+   "m2": 1090,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36267,
+   "boylam": 36.23406,
+   "m2": 1090,
+   "kutu": [
+    34,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35473,
+   "boylam": 36.23234,
+   "m2": 1090,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.33208,
+   "boylam": 36.25006,
+   "m2": 1090,
+   "kutu": [
+    47,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.54
+  },
+  {
+   "enlem": 41.32956,
+   "boylam": 36.2495,
+   "m2": 1090,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.83
+  },
+  {
+   "enlem": 41.31947,
+   "boylam": 36.28446,
+   "m2": 1090,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3142,
+   "boylam": 36.29465,
+   "m2": 1090,
+   "kutu": [
+    54,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.58
+  },
+  {
+   "enlem": 41.30851,
+   "boylam": 36.27596,
+   "m2": 1090,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.37866,
+   "boylam": 36.20984,
+   "m2": 1045,
+   "kutu": [
+    34,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.04
+  },
+  {
+   "enlem": 41.35946,
+   "boylam": 36.2126,
+   "m2": 1045,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.17
+  },
+  {
+   "enlem": 41.35821,
+   "boylam": 36.21434,
+   "m2": 1045,
+   "kutu": [
+    67,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.26
+  },
+  {
+   "enlem": 41.34103,
+   "boylam": 36.1804,
+   "m2": 1045,
+   "kutu": [
+    34,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33398,
+   "boylam": 36.24053,
+   "m2": 1045,
+   "kutu": [
+    40,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.04
+  },
+  {
+   "enlem": 41.32736,
+   "boylam": 36.27595,
+   "m2": 1045,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32267,
+   "boylam": 36.28588,
+   "m2": 1045,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32166,
+   "boylam": 36.28963,
+   "m2": 1045,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.87
+  },
+  {
+   "enlem": 41.32143,
+   "boylam": 36.25203,
+   "m2": 1045,
+   "kutu": [
+    47,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.31249,
+   "boylam": 36.23517,
+   "m2": 1045,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.78
+  },
+  {
+   "enlem": 41.31248,
+   "boylam": 36.27081,
+   "m2": 1045,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.26
+  },
+  {
+   "enlem": 41.30927,
+   "boylam": 36.26961,
+   "m2": 1045,
+   "kutu": [
+    47,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.78
+  },
+  {
+   "enlem": 41.30735,
+   "boylam": 36.27627,
+   "m2": 1045,
+   "kutu": [
+    54,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.38356,
+   "boylam": 36.21502,
+   "m2": 999,
+   "kutu": [
+    54,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.36665,
+   "boylam": 36.19295,
+   "m2": 999,
+   "kutu": [
+    61,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.73
+  },
+  {
+   "enlem": 41.35654,
+   "boylam": 36.20992,
+   "m2": 999,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35316,
+   "boylam": 36.23456,
+   "m2": 999,
+   "kutu": [
+    61,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.45
+  },
+  {
+   "enlem": 41.34222,
+   "boylam": 36.23403,
+   "m2": 999,
+   "kutu": [
+    61,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.32383,
+   "boylam": 36.27133,
+   "m2": 999,
+   "kutu": [
+    34,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.32327,
+   "boylam": 36.26063,
+   "m2": 999,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.31916,
+   "boylam": 36.29151,
+   "m2": 999,
+   "kutu": [
+    34,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.31658,
+   "boylam": 36.27078,
+   "m2": 999,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.05
+  },
+  {
+   "enlem": 41.3133,
+   "boylam": 36.27091,
+   "m2": 999,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.73
+  },
+  {
+   "enlem": 41.306,
+   "boylam": 36.25005,
+   "m2": 999,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.36448,
+   "boylam": 36.2124,
+   "m2": 954,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36386,
+   "boylam": 36.17628,
+   "m2": 954,
+   "kutu": [
+    54,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35885,
+   "boylam": 36.23259,
+   "m2": 954,
+   "kutu": [
+    40,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.9
+  },
+  {
+   "enlem": 41.35528,
+   "boylam": 36.22668,
+   "m2": 954,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.34207,
+   "boylam": 36.2349,
+   "m2": 954,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.71
+  },
+  {
+   "enlem": 41.38839,
+   "boylam": 36.17391,
+   "m2": 908,
+   "kutu": [
+    54,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.37871,
+   "boylam": 36.18844,
+   "m2": 908,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36162,
+   "boylam": 36.22381,
+   "m2": 908,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.45
+  },
+  {
+   "enlem": 41.3556,
+   "boylam": 36.22114,
+   "m2": 908,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.35023,
+   "boylam": 36.21703,
+   "m2": 908,
+   "kutu": [
+    54,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.2
+  },
+  {
+   "enlem": 41.34522,
+   "boylam": 36.18731,
+   "m2": 908,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.33583,
+   "boylam": 36.24367,
+   "m2": 908,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.33488,
+   "boylam": 36.22837,
+   "m2": 908,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33246,
+   "boylam": 36.28467,
+   "m2": 908,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.32997,
+   "boylam": 36.21628,
+   "m2": 908,
+   "kutu": [
+    34,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.31831,
+   "boylam": 36.27136,
+   "m2": 908,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.3
+  },
+  {
+   "enlem": 41.31569,
+   "boylam": 36.17076,
+   "m2": 908,
+   "kutu": [
+    34,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31479,
+   "boylam": 36.2723,
+   "m2": 908,
+   "kutu": [
+    61,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.31289,
+   "boylam": 36.26934,
+   "m2": 908,
+   "kutu": [
+    47,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.3824,
+   "boylam": 36.21115,
+   "m2": 863,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.37923,
+   "boylam": 36.20778,
+   "m2": 863,
+   "kutu": [
+    20,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36761,
+   "boylam": 36.19519,
+   "m2": 863,
+   "kutu": [
+    61,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.79
+  },
+  {
+   "enlem": 41.35624,
+   "boylam": 36.22887,
+   "m2": 863,
+   "kutu": [
+    47,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.74
+  },
+  {
+   "enlem": 41.35599,
+   "boylam": 36.23018,
+   "m2": 863,
+   "kutu": [
+    54,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.95
+  },
+  {
+   "enlem": 41.34567,
+   "boylam": 36.2403,
+   "m2": 863,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.33902,
+   "boylam": 36.23941,
+   "m2": 863,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.79
+  },
+  {
+   "enlem": 41.33471,
+   "boylam": 36.24161,
+   "m2": 863,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.33306,
+   "boylam": 36.2734,
+   "m2": 863,
+   "kutu": [
+    27,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.32751,
+   "boylam": 36.23433,
+   "m2": 863,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30779,
+   "boylam": 36.29916,
+   "m2": 863,
+   "kutu": [
+    20,
+    74
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.30587,
+   "boylam": 36.29694,
+   "m2": 863,
+   "kutu": [
+    27,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36951,
+   "boylam": 36.22147,
+   "m2": 818,
+   "kutu": [
+    67,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.89
+  },
+  {
+   "enlem": 41.36674,
+   "boylam": 36.22038,
+   "m2": 818,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.78
+  },
+  {
+   "enlem": 41.36644,
+   "boylam": 36.22128,
+   "m2": 818,
+   "kutu": [
+    40,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35927,
+   "boylam": 36.21922,
+   "m2": 818,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.17
+  },
+  {
+   "enlem": 41.35916,
+   "boylam": 36.22021,
+   "m2": 818,
+   "kutu": [
+    61,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.35483,
+   "boylam": 36.22875,
+   "m2": 818,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.28
+  },
+  {
+   "enlem": 41.35188,
+   "boylam": 36.23827,
+   "m2": 818,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33363,
+   "boylam": 36.22252,
+   "m2": 818,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.67
+  },
+  {
+   "enlem": 41.32491,
+   "boylam": 36.29975,
+   "m2": 818,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.11
+  },
+  {
+   "enlem": 41.32023,
+   "boylam": 36.25328,
+   "m2": 818,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.17
+  },
+  {
+   "enlem": 41.31096,
+   "boylam": 36.25933,
+   "m2": 818,
+   "kutu": [
+    27,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.11
+  },
+  {
+   "enlem": 41.30511,
+   "boylam": 36.21567,
+   "m2": 818,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38383,
+   "boylam": 36.20878,
+   "m2": 772,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.59
+  },
+  {
+   "enlem": 41.36766,
+   "boylam": 36.19717,
+   "m2": 772,
+   "kutu": [
+    47,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.3625,
+   "boylam": 36.18133,
+   "m2": 772,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35788,
+   "boylam": 36.22919,
+   "m2": 772,
+   "kutu": [
+    34,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.53
+  },
+  {
+   "enlem": 41.35747,
+   "boylam": 36.22997,
+   "m2": 772,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.59
+  },
+  {
+   "enlem": 41.357,
+   "boylam": 36.23448,
+   "m2": 772,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.35263,
+   "boylam": 36.20808,
+   "m2": 772,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.94
+  },
+  {
+   "enlem": 41.35056,
+   "boylam": 36.21043,
+   "m2": 772,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.35
+  },
+  {
+   "enlem": 41.34851,
+   "boylam": 36.23493,
+   "m2": 772,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.34756,
+   "boylam": 36.19347,
+   "m2": 772,
+   "kutu": [
+    40,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.34467,
+   "boylam": 36.23838,
+   "m2": 772,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.53
+  },
+  {
+   "enlem": 41.34242,
+   "boylam": 36.23718,
+   "m2": 772,
+   "kutu": [
+    20,
+    67
+   ],
+   "uzun": false,
+   "haritadaYol": 0.47
+  },
+  {
+   "enlem": 41.33365,
+   "boylam": 36.24024,
+   "m2": 772,
+   "kutu": [
+    54,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32028,
+   "boylam": 36.29686,
+   "m2": 772,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.76
+  },
+  {
+   "enlem": 41.31947,
+   "boylam": 36.30148,
+   "m2": 772,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.3179,
+   "boylam": 36.26631,
+   "m2": 772,
+   "kutu": [
+    40,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.82
+  },
+  {
+   "enlem": 41.31739,
+   "boylam": 36.30182,
+   "m2": 772,
+   "kutu": [
+    20,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30947,
+   "boylam": 36.2689,
+   "m2": 772,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.24
+  },
+  {
+   "enlem": 41.30674,
+   "boylam": 36.29866,
+   "m2": 772,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.37956,
+   "boylam": 36.22053,
+   "m2": 727,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.69
+  },
+  {
+   "enlem": 41.36471,
+   "boylam": 36.224,
+   "m2": 727,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.31
+  },
+  {
+   "enlem": 41.36385,
+   "boylam": 36.22465,
+   "m2": 727,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.94
+  },
+  {
+   "enlem": 41.36203,
+   "boylam": 36.2296,
+   "m2": 727,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.75
+  },
+  {
+   "enlem": 41.35406,
+   "boylam": 36.21948,
+   "m2": 727,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.56
+  },
+  {
+   "enlem": 41.35199,
+   "boylam": 36.23494,
+   "m2": 727,
+   "kutu": [
+    47,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.75
+  },
+  {
+   "enlem": 41.35138,
+   "boylam": 36.23371,
+   "m2": 727,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.34064,
+   "boylam": 36.24937,
+   "m2": 727,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.63
+  },
+  {
+   "enlem": 41.33535,
+   "boylam": 36.24328,
+   "m2": 727,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.44
+  },
+  {
+   "enlem": 41.33213,
+   "boylam": 36.2517,
+   "m2": 727,
+   "kutu": [
+    47,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.32932,
+   "boylam": 36.23858,
+   "m2": 727,
+   "kutu": [
+    47,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.44
+  },
+  {
+   "enlem": 41.32844,
+   "boylam": 36.24866,
+   "m2": 727,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32757,
+   "boylam": 36.23961,
+   "m2": 727,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.44
+  },
+  {
+   "enlem": 41.32572,
+   "boylam": 36.2592,
+   "m2": 727,
+   "kutu": [
+    40,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31776,
+   "boylam": 36.29314,
+   "m2": 727,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.31734,
+   "boylam": 36.26996,
+   "m2": 727,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.94
+  },
+  {
+   "enlem": 41.31698,
+   "boylam": 36.20324,
+   "m2": 727,
+   "kutu": [
+    20,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.3162,
+   "boylam": 36.28981,
+   "m2": 727,
+   "kutu": [
+    20,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.19
+  },
+  {
+   "enlem": 41.31331,
+   "boylam": 36.27185,
+   "m2": 727,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.56
+  },
+  {
+   "enlem": 41.30967,
+   "boylam": 36.30031,
+   "m2": 727,
+   "kutu": [
+    54,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.30834,
+   "boylam": 36.25798,
+   "m2": 727,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.81
+  },
+  {
+   "enlem": 41.30681,
+   "boylam": 36.27848,
+   "m2": 727,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.06
+  },
+  {
+   "enlem": 41.30543,
+   "boylam": 36.29833,
+   "m2": 727,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.38221,
+   "boylam": 36.19258,
+   "m2": 681,
+   "kutu": [
+    47,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.37311,
+   "boylam": 36.22926,
+   "m2": 681,
+   "kutu": [
+    47,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.73
+  },
+  {
+   "enlem": 41.36905,
+   "boylam": 36.21663,
+   "m2": 681,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3653,
+   "boylam": 36.21608,
+   "m2": 681,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.36502,
+   "boylam": 36.22227,
+   "m2": 681,
+   "kutu": [
+    54,
+    13
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36381,
+   "boylam": 36.22625,
+   "m2": 681,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.93
+  },
+  {
+   "enlem": 41.36279,
+   "boylam": 36.22463,
+   "m2": 681,
+   "kutu": [
+    20,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.27
+  },
+  {
+   "enlem": 41.35958,
+   "boylam": 36.22123,
+   "m2": 681,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.8
+  },
+  {
+   "enlem": 41.35434,
+   "boylam": 36.17631,
+   "m2": 681,
+   "kutu": [
+    20,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.33155,
+   "boylam": 36.29289,
+   "m2": 681,
+   "kutu": [
+    54,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32912,
+   "boylam": 36.26013,
+   "m2": 681,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.6
+  },
+  {
+   "enlem": 41.32472,
+   "boylam": 36.26262,
+   "m2": 681,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.2
+  },
+  {
+   "enlem": 41.32405,
+   "boylam": 36.28115,
+   "m2": 681,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3218,
+   "boylam": 36.27903,
+   "m2": 681,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.4
+  },
+  {
+   "enlem": 41.31911,
+   "boylam": 36.27358,
+   "m2": 681,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.33
+  },
+  {
+   "enlem": 41.31763,
+   "boylam": 36.23451,
+   "m2": 681,
+   "kutu": [
+    20,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.30956,
+   "boylam": 36.28636,
+   "m2": 681,
+   "kutu": [
+    47,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.67
+  },
+  {
+   "enlem": 41.30807,
+   "boylam": 36.27976,
+   "m2": 681,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.27
+  },
+  {
+   "enlem": 41.38113,
+   "boylam": 36.20913,
+   "m2": 636,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.37222,
+   "boylam": 36.20877,
+   "m2": 636,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.86
+  },
+  {
+   "enlem": 41.37174,
+   "boylam": 36.23084,
+   "m2": 636,
+   "kutu": [
+    27,
+    61
+   ],
+   "uzun": false,
+   "haritadaYol": 0.07
+  },
+  {
+   "enlem": 41.36908,
+   "boylam": 36.22142,
+   "m2": 636,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.36466,
+   "boylam": 36.19072,
+   "m2": 636,
+   "kutu": [
+    27,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36098,
+   "boylam": 36.18568,
+   "m2": 636,
+   "kutu": [
+    34,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35534,
+   "boylam": 36.176,
+   "m2": 636,
+   "kutu": [
+    54,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.35366,
+   "boylam": 36.19098,
+   "m2": 636,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.14
+  },
+  {
+   "enlem": 41.34273,
+   "boylam": 36.25545,
+   "m2": 636,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.34098,
+   "boylam": 36.24993,
+   "m2": 636,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.36
+  },
+  {
+   "enlem": 41.33641,
+   "boylam": 36.22629,
+   "m2": 636,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.57
+  },
+  {
+   "enlem": 41.33524,
+   "boylam": 36.24415,
+   "m2": 636,
+   "kutu": [
+    47,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.79
+  },
+  {
+   "enlem": 41.33281,
+   "boylam": 36.26052,
+   "m2": 636,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.33076,
+   "boylam": 36.26086,
+   "m2": 636,
+   "kutu": [
+    20,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.32936,
+   "boylam": 36.23968,
+   "m2": 636,
+   "kutu": [
+    20,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.21
+  },
+  {
+   "enlem": 41.32848,
+   "boylam": 36.26377,
+   "m2": 636,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.93
+  },
+  {
+   "enlem": 41.32614,
+   "boylam": 36.26477,
+   "m2": 636,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.32597,
+   "boylam": 36.26592,
+   "m2": 636,
+   "kutu": [
+    27,
+    54
+   ],
+   "uzun": false,
+   "haritadaYol": 0.71
+  },
+  {
+   "enlem": 41.32266,
+   "boylam": 36.27737,
+   "m2": 636,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.32223,
+   "boylam": 36.27818,
+   "m2": 636,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.64
+  },
+  {
+   "enlem": 41.31987,
+   "boylam": 36.25575,
+   "m2": 636,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.31967,
+   "boylam": 36.29169,
+   "m2": 636,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.31758,
+   "boylam": 36.2176,
+   "m2": 636,
+   "kutu": [
+    47,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31712,
+   "boylam": 36.25033,
+   "m2": 636,
+   "kutu": [
+    20,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31569,
+   "boylam": 36.27477,
+   "m2": 636,
+   "kutu": [
+    47,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.29
+  },
+  {
+   "enlem": 41.31382,
+   "boylam": 36.2775,
+   "m2": 636,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.43
+  },
+  {
+   "enlem": 41.31262,
+   "boylam": 36.23632,
+   "m2": 636,
+   "kutu": [
+    40,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36947,
+   "boylam": 36.18261,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36428,
+   "boylam": 36.22655,
+   "m2": 590,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.36387,
+   "boylam": 36.22564,
+   "m2": 590,
+   "kutu": [
+    47,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.85
+  },
+  {
+   "enlem": 41.36324,
+   "boylam": 36.18498,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.3585,
+   "boylam": 36.21502,
+   "m2": 590,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3548,
+   "boylam": 36.22797,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.15
+  },
+  {
+   "enlem": 41.3529,
+   "boylam": 36.22973,
+   "m2": 590,
+   "kutu": [
+    47,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.3501,
+   "boylam": 36.19165,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.08
+  },
+  {
+   "enlem": 41.3498,
+   "boylam": 36.20956,
+   "m2": 590,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.62
+  },
+  {
+   "enlem": 41.34127,
+   "boylam": 36.23456,
+   "m2": 590,
+   "kutu": [
+    34,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.69
+  },
+  {
+   "enlem": 41.33988,
+   "boylam": 36.24865,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.46
+  },
+  {
+   "enlem": 41.33464,
+   "boylam": 36.22428,
+   "m2": 590,
+   "kutu": [
+    34,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0.46
+  },
+  {
+   "enlem": 41.33017,
+   "boylam": 36.29839,
+   "m2": 590,
+   "kutu": [
+    40,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32483,
+   "boylam": 36.17099,
+   "m2": 590,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.32401,
+   "boylam": 36.26064,
+   "m2": 590,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.38
+  },
+  {
+   "enlem": 41.32372,
+   "boylam": 36.25983,
+   "m2": 590,
+   "kutu": [
+    20,
+    47
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31824,
+   "boylam": 36.25246,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31681,
+   "boylam": 36.29956,
+   "m2": 590,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.54
+  },
+  {
+   "enlem": 41.31306,
+   "boylam": 36.27867,
+   "m2": 590,
+   "kutu": [
+    20,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31232,
+   "boylam": 36.23671,
+   "m2": 590,
+   "kutu": [
+    34,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.31117,
+   "boylam": 36.29721,
+   "m2": 590,
+   "kutu": [
+    34,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.15
+  },
+  {
+   "enlem": 41.31037,
+   "boylam": 36.27449,
+   "m2": 590,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30717,
+   "boylam": 36.27818,
+   "m2": 590,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.62
+  },
+  {
+   "enlem": 41.38992,
+   "boylam": 36.19958,
+   "m2": 545,
+   "kutu": [
+    40,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.37705,
+   "boylam": 36.20221,
+   "m2": 545,
+   "kutu": [
+    20,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36807,
+   "boylam": 36.20947,
+   "m2": 545,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 1
+  },
+  {
+   "enlem": 41.36495,
+   "boylam": 36.22168,
+   "m2": 545,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.36389,
+   "boylam": 36.17804,
+   "m2": 545,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3631,
+   "boylam": 36.2284,
+   "m2": 545,
+   "kutu": [
+    34,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.58
+  },
+  {
+   "enlem": 41.35972,
+   "boylam": 36.2238,
+   "m2": 545,
+   "kutu": [
+    40,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.75
+  },
+  {
+   "enlem": 41.35952,
+   "boylam": 36.22867,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.83
+  },
+  {
+   "enlem": 41.35651,
+   "boylam": 36.21387,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.35621,
+   "boylam": 36.23082,
+   "m2": 545,
+   "kutu": [
+    34,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.92
+  },
+  {
+   "enlem": 41.35314,
+   "boylam": 36.20963,
+   "m2": 545,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.25
+  },
+  {
+   "enlem": 41.35248,
+   "boylam": 36.23165,
+   "m2": 545,
+   "kutu": [
+    27,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.67
+  },
+  {
+   "enlem": 41.35061,
+   "boylam": 36.1901,
+   "m2": 545,
+   "kutu": [
+    27,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0.42
+  },
+  {
+   "enlem": 41.34633,
+   "boylam": 36.26171,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.17
+  },
+  {
+   "enlem": 41.33434,
+   "boylam": 36.2407,
+   "m2": 545,
+   "kutu": [
+    27,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.08
+  },
+  {
+   "enlem": 41.32316,
+   "boylam": 36.27067,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.83
+  },
+  {
+   "enlem": 41.32194,
+   "boylam": 36.25787,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.3157,
+   "boylam": 36.29868,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  },
+  {
+   "enlem": 41.30932,
+   "boylam": 36.27823,
+   "m2": 545,
+   "kutu": [
+    54,
+    20
+   ],
+   "uzun": false,
+   "haritadaYol": 0.58
+  },
+  {
+   "enlem": 41.30854,
+   "boylam": 36.25576,
+   "m2": 545,
+   "kutu": [
+    27,
+    27
+   ],
+   "uzun": false,
+   "haritadaYol": 0.5
+  },
+  {
+   "enlem": 41.3076,
+   "boylam": 36.28417,
+   "m2": 545,
+   "kutu": [
+    20,
+    40
+   ],
+   "uzun": false,
+   "haritadaYol": 0.58
+  },
+  {
+   "enlem": 41.30626,
+   "boylam": 36.28617,
+   "m2": 545,
+   "kutu": [
+    20,
+    34
+   ],
+   "uzun": false,
+   "haritadaYol": 0
+  }
+ ]
+}

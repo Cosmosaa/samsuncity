@@ -73,11 +73,11 @@ const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
     s.fragmentShader = `varying vec2 vYer; uniform sampler2D uDerin; uniform float uZaman; uniform vec4 uKutu; float kopuk;
       float dh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+vec2(1,1)),f.x),f.y); }
-      ` + s.fragmentShader.replace("#include <map_fragment>", `float der = (texture2D(uDerin, (vYer - uKutu.xy + 12.5) / uKutu.zw).r * 255. - 128.) / 25.; float g1 = dn(vYer * .06 + uZaman * .03), g2 = dn(vYer * .9 - uZaman * .25), kiyi = max(der, 0.) / .055;
+      ` + s.fragmentShader.replace("#include <map_fragment>", `float der = (texture2D(uDerin, (vYer - uKutu.xy + 12.5) / uKutu.zw).r * 255. - 128.) / 25.; float g1 = dn(vYer * .06 + uZaman * .03), g2 = .45 * dn(mat2(.8,.6,-.6,.8) * vYer * .55 - uZaman * .2) + .33 * dn(mat2(.36,-.93,.93,.36) * vYer * 1.4 + uZaman * .3) + .22 * dn(mat2(-.7,.71,-.71,-.7) * vYer * 3.7), kiyi = max(der, 0.) / .055;
         diffuseColor.rgb = mix(vec3(.085, .2, .17), diffuseColor.rgb, smoothstep(.1, 4.2, der)) * (.86 + .28 * g1);
         // Kıyıya yürüyen üç sıra dalga: kiyi = çizgiye metre
         float fz = kiyi / 13. + uZaman * .11 + g1 * 1.3, sira = smoothstep(.8, .97, fract(fz)) * smoothstep(1., .97, fract(fz)) * smoothstep(40., 8., kiyi);
-        kopuk = clamp(sira * smoothstep(.25, .65, g2) + smoothstep(3.2 + g1 * 2., .6, kiyi) * smoothstep(.15, .6, g2 + .2), 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.75, .79, .78), kopuk * .85);`)
+        kopuk = clamp(sira * smoothstep(.3, .72, g2) * .8 + smoothstep(3.2 + g1 * 2., .6, kiyi) * smoothstep(.15, .6, g2 + .2), 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.75, .79, .78), kopuk * .85);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .8, kopuk);")
       // İki ölçekte, farklı yönde akan dalga: tek dokunun tekrar çizgileri görünmez; uzakta dalga yumuşar
       .replace("#include <normal_fragment_maps>", `vec2 q = vYer; float uz = length(vViewPosition); vec3 d1 = texture2D(normalMap, mat2(.87,.5,-.5,.87) * q * .021 + uZaman * vec2(.011,.006)).xyz * 2. - 1., d2 = texture2D(normalMap, mat2(.34,-.94,.94,.34) * q * .077 + uZaman * vec2(-.013,.017)).xyz * 2. - 1., d3 = texture2D(normalMap, mat2(-.6,.8,-.8,-.6) * q * .0057 + uZaman * .003).xyz * 2. - 1.;
