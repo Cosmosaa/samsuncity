@@ -62,3 +62,10 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Palmiye türü (yelpaze yapraklı Washingtonia) ve boyu Atatürk Bulvarı ile Samsun parklarının fotoğraflarından; model bu projede yapıldı. Tek tek yerleri yaklaşık.
 - Refüj çiti ve bordürü: biçimi Commons "Atakum.jpg" fotoğrafından. Bulvar boyunca nerelerde devam ettiği doğrulanmadı; ana yol ile yan yol arasındaki refüjlere kuralla konur, palmiyeli bölümde fotoğrafta görülmediği için yoktur.
 - Kaplamalar: palmiye kabuğu `palm_tree_bark` ve otlu çakıl `grass_path_2` (Poly Haven, CC0), çim `Grass004` (ambientCG, CC0). Boş arsadaki ot ve çakıl temsilîdir.
+
+## İnternetten okunan güncel cepheler (1 Ocak 2027)
+- `dukkan-cephe.json`: 23 işletme adının tabela, yazı, doğrama ve tente rengi. Kaynak, işletmenin kendi sitesindeki dış cephe fotoğrafı (Burger King için Commons); her kaydın `kaynak` alanında yazar. Fotoğraflara yalnız bakıldı, oyunda yoktur. Çekim tarihleri sitelerde yazmıyor. Renkler göz kararıdır.
+- `cephe/atakum.json`: Hak-iş Oyuncak, Niva Otel, Venn, Wossa, Taşocak Sahil ve Sundent binaları aynı fotoğraflardan işlendi; kat sayılabildiyse yazıldı, metre ölçüleri tahmindir.
+- Market camındaki ikişerli haftalık broşürler: Commons, "Esenyurttaki bir A101 şubesinin gece görünümü.jpg", 4 Ekim 2026. Broşürlerin içi simgeseldir; öteki marketlere de uygulanması varsayımdır.
+- Camla kapatılmış balkonlar: Panoramax sokak fotoğrafları (MetehanOzyurek, CC BY-SA 4.0, Temmuz-Eylül 2025). Hangi balkonun kapalı olduğu ve oran (0,45) temsilîdir.
+- Panoramax'ta bulunan fotoğraflar Atakum'un çarşı caddelerini kapsamıyor (çevre yolu ve doğu sınırı); KartaView sorgusu yanıt vermedi.

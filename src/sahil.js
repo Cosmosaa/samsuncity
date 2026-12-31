@@ -1,7 +1,7 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { tabelaRenk, logoYukle, logoCiz, logoVar, markaRenk } from "./isyeri.js";
+import { tabelaRenk, logoYukle, logoCiz, logoVar, markaRenk, tabelaMetin } from "./isyeri.js";
 import { palmiyeKur, citKur } from "./palmiye.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
@@ -39,6 +39,8 @@ const tente = () => { const l = [R(kutu(3.6, 0.03, 1.55), "#ffffff", 0, 1.98, 0.
 // Balkon: eni 1 birim (örnekte büyür), +Z dışarı. Beyaz yüzler bina rengine boyanır
 // k: 0 yarım parapet üstünde demir, 1 açık cam, 2 boydan demir parmaklık, 3 dolu parapet ve saksı, 4 füme cam
 const balkonG = (k) => {
+  // 5: cam balkon; korkuluğun üstünü tavana kadar kapatan camlar, beyaz alüminyum doğrama (Panoramax, Eylül 2025 sokak fotoğrafları)
+  if (k === 5) { const F = "#dfe1e0", l = [R(kutu(0.985, 1.66, 0.012), "#7f9aa3", 0, 1.87, 0.985)]; for (const s of [-1, 1]) l.push(R(kutu(0.005, 1.66, 0.96), "#7f9aa3", s * 0.493, 1.87, 0.5), R(kutu(0.013, 0.07, 1), F, s * 0.492, 2.74, 0.5)); for (const x of [-0.488, -0.244, 0, 0.244, 0.488]) l.push(R(kutu(0.011, 1.72, 0.035), F, x, 1.88, 0.99)); l.push(R(kutu(1, 0.09, 0.06), F, 0, 2.75, 0.985), R(kutu(1, 0.05, 0.055), F, 0, 1.05, 0.985), R(kutu(1, 0.1, 1.04), "#b9b6ae", 0, 2.85, 0.505)); return mergeGeometries(l); }
   const B = "#ffffff", BET = "#b9b6ae", D = "#2f3336", CM = "#7f9aa3", AL = "#a4abaf", l = [R(kutu(1, 0.13, 1.06), k === 1 || k === 4 ? B : BET, 0, -0.025, 0.505), R(kutu(1.004, 0.05, 0.05), "#8d8a83", 0, -0.1, 1.0)], yanlar = (h0, h1, w, c) => { for (const s of [-1, 1]) l.push(R(kutu(w, h1 - h0, 0.98), c, s * (0.5 - w / 2), (h0 + h1) / 2, 0.5)); };
   if (k === 1 || k === 4) { const c = k === 1 ? CM : "#2b3236"; l.push(R(kutu(0.985, 0.84, 0.014), c, 0, 0.53, 1.0)); yanlar(0.11, 0.95, 0.006, c); for (const x of [-0.488, -0.17, 0.17, 0.488]) l.push(R(kutu(0.012, 0.98, 0.045), AL, x, 0.53, 1.0)); l.push(R(kutu(1, 0.045, 0.06), AL, 0, 1.0, 1.0)); for (const s of [-1, 1]) l.push(R(kutu(0.014, 0.045, 1), AL, s * 0.492, 1.0, 0.5)); }
   else if (k === 2) { for (const h of [0.12, 0.98]) { l.push(R(kutu(1, h > 0.5 ? 0.045 : 0.03, 0.045), D, 0, h, 1.0)); for (const s of [-1, 1]) l.push(R(kutu(0.014, h > 0.5 ? 0.045 : 0.03, 1), D, s * 0.492, h, 0.5)); } for (let i = 0; i <= 26; i++) l.push(R(kutu(i % 13 ? 0.0048 : 0.012, 0.94, i % 13 ? 0.016 : 0.04), D, -0.49 + i * 0.0377, 0.53, 1.0)); for (let i = 1; i < 8; i++) for (const s of [-1, 1]) l.push(R(kutu(0.0048, 0.86, 0.016), D, s * 0.492, 0.55, i * 0.125)); }
@@ -84,7 +86,7 @@ export async function sahilKur(scene, sehir) {
     if (Array.isArray(g)) { const l = cokla(g, n); if (yakin) for (const m of l) m.castShadow = uz > 300; return { im: l[0], kardes: l.slice(1), n, uz, yk: yakin && cokla(yakin, 90), ys }; }
     const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; if (m === kumas) renkAc(im); scene.add(im); return { im, n, uz };
   });
-  const BAL = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
+  const BAL = [0, 1, 2, 3, 4, 5].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
   const TEN = ["#8c1f2b", "#23443a", "#f1e9d8", "#2b3a55", "#3a3a3c", "#b4552d"].map((c) => new THREE.Color(c)), SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
   // Tente dükkânın kendi renginde; markası bilinmeyende temsilî
@@ -147,7 +149,7 @@ export async function sahilKur(scene, sehir) {
     const c = document.createElement("canvas"), n = l.length, cikma = l.map((q, i) => i).filter((i) => logoVar(sehir.M.adlar[l[i][5]])), nc = n + cikma.length, K = Math.min(4, nc), CW = n > 150 ? 256 : 384, S = CW === 384 ? 60 : 40, KT = CW / 256; c.width = K * CW; c.height = Math.ceil(nc / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
     l.forEach(([x, z, nx, nz, en, ad, tur, ust], i) => {
       const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; const [zm, yz, mr] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
-      if (logoCiz(g, ist, x0, y0, CW, S)) {} else { g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53); }
+      const yaz2 = tabelaMetin(ist); if (logoCiz(g, ist, x0, y0, CW, S)) {} else { g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(yaz2).width > CW - 14); g.fillText(yaz2, x0 + CW / 2, y0 + S * 0.53); }
       const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.29, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
       kos.forEach(([a, b], k) => { p.push(x + rx * a + nx * d, y + b, z + rz * a + nz * d); no.push(nx, 0, nz); uv.push(k === 1 || k === 2 ? u1 : u0, k > 1 ? v1 : v0); });
       kos.forEach(([a, b]) => { p.push(x + rx * a, y + b, z + rz * a); no.push(0, 1, 0); uv.push(u0, v0); });
@@ -156,7 +158,12 @@ export async function sahilKur(scene, sehir) {
     });
     cikma.forEach((li, ci) => {
       const [x, z, nx, nz, en, ad, tur, ust] = l[li], ist = sehir.M.adlar[ad], i = n + ci, x0 = (i % K) * CW, y0 = Math.floor(i / K) * S, w2 = S * 2, [zm] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); logoCiz(g, ist, x0, y0, w2, S, 0.8); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, w2 - 2, S - 2);
-      if (tur === 2 || tur === 6 || tur === 9) for (const [ax, az, bx, bz, h0] of l[li].serit || []) { // camdaki marka bandı: göz hizasında şerit, ortasında logo (yeri temsilî)
+      if (tur === 2) { // market camı: ikişerli asılmış haftalık broşürler (Commons, A101 şubesi, 4 Ekim 2026). Ürünler ve yazılar simgeseldir
+        const bw = Math.floor((CW - w2 - 24) / 4), px = x0 + w2 + 20, UR = ["#c8202a", "#e8b11c", "#1f5fa8", "#2c8a43", "#e56b1f", "#7a2d7c", "#3a2a22", "#0e8f9b"]; let t = li * 97 + 13; const rs = () => (t = (t * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < 4; k++) { const X = px + k * bw, W = bw - 4; g.fillStyle = "#f6f3ea"; g.fillRect(X, y0 + 1, W, S - 2); g.fillStyle = zm; g.fillRect(X, y0 + 1, W, S * 0.2); logoCiz(g, ist, X, y0 + 1, W, S * 0.2, 0.8); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const cx = X + 2 + (a * (W - 3)) / 3, cy = y0 + S * (0.26 + b * 0.24); g.fillStyle = UR[(rs() * 8) | 0]; g.fillRect(cx, cy, W * 0.2, S * 0.15); g.fillStyle = "#d5161e"; g.fillRect(cx + W * 0.1, cy + S * 0.13, W * 0.18, S * 0.06); } }
+        (l[li].serit || []).forEach(([ax, az, bx, bz, h0], si) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz2 = (bz - az) / L, sg = ux * nz - uz2 * nx < 0 ? -1 : 1; if (si % 2) return; for (let k = 0; k < 4; k++) { const m = (sg > 0 ? 0.48 : L - 0.48) + sg * (k % 2) * 0.6, y = h0 - 1.62 + (k >> 1) * 0.78, q = p.length / 3, X = px + k * bw; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const s = m + a * 0.285 * sg; p.push(ax + ux * s + nx * 0.04, y + b * 0.75, az + uz2 * s + nz * 0.04); no.push(nx, 0, nz); uv.push((X + (a < 0 ? 0.5 : bw - 4.5)) / c.width, 1 - (y0 + (b ? 1.5 : S - 1.5)) / c.height); } ix.push(q, q + 1, q + 2, q, q + 2, q + 3); } });
+      }
+      if (tur === 6 || tur === 9) for (const [ax, az, bx, bz, h0] of l[li].serit || []) { // camdaki marka bandı: göz hizasında şerit, ortasında logo (yeri temsilî)
         const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz2 = (bz - az) / L, sg = ux * nz - uz2 * nx < 0 ? -1 : 1, y = h0 - 1.33, bu = (x0 + w2 + 12) / c.width, bv = 1 - (y0 + S / 2) / c.height;
         for (const [m, w, d, kk] of [[L / 2, L / 2 - 0.1, 0.035, 0], [L / 2, 0.3, 0.045, 1]]) { const q = p.length / 3; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const s = m + a * w * sg; p.push(ax + ux * s + nx * d, y + b * 0.3, az + uz2 * s + nz * d); no.push(nx, 0, nz); uv.push(...(kk ? [(x0 + (a < 0 ? 2 : w2 - 2)) / c.width, 1 - (y0 + (b ? 2 : S - 2)) / c.height] : [bu, bv])); } ix.push(q, q + 1, q + 2, q, q + 2, q + 3); }
       }

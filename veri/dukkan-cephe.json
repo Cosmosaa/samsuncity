@@ -1,0 +1,141 @@
+{
+ "Ekomini": {
+  "zemin": "#2b2a84",
+  "kaynak": "ekomini.com.tr ana sayfadaki mağaza çizimi"
+ },
+ "Burger King": {
+  "zemin": "#c4121f",
+  "tente": "#8c1420",
+  "kaynak": "Commons: Burger King Konak 02.jpg (21 Aralık 2024) ve Burger King di Izmit (2025).jpg; Atakum şubesi görülmedi"
+ },
+ "Asal Elektrik": {
+  "zemin": "#2b2724",
+  "yazi": "#ffffff",
+  "metin": "ASAL ELEKTRİK",
+  "cerceve": [0.8, 0.72, 0.62],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: asalelektrik.com"
+ },
+ "ASAL Elektrik": {
+  "zemin": "#3a3532",
+  "yazi": "#ffffff",
+  "metin": "ASAL ELEKTRİK",
+  "cerceve": [0.55, 0.58, 0.63],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: asalelektrik.com"
+ },
+ "Wossa Otomotiv": {
+  "zemin": "#eceff1",
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: wossa.com.tr"
+ },
+ "Hacı": {
+  "zemin": "#3a322e",
+  "tente": "#5a1c20",
+  "cerceve": [0.42, 0.34, 0.27],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: hacilezzetgrubu.com"
+ },
+ "Hacı Restoran": {
+  "zemin": "#3a322e",
+  "tente": "#5a1c20",
+  "cerceve": [0.42, 0.34, 0.27],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: hacilezzetgrubu.com"
+ },
+ "The Orjin": {
+  "zemin": "#1b1c1a",
+  "yazi": "#f6f3e6",
+  "metin": "The Orjin",
+  "tente": "#24251f",
+  "cerceve": [0.62, 0.63, 0.5],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: orjincafe.com"
+ },
+ "The Orjin Marina": {
+  "zemin": "#1b1c1a",
+  "yazi": "#f6f3e6",
+  "metin": "The Orjin",
+  "tente": "#24251f",
+  "cerceve": [0.62, 0.63, 0.5],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: orjincafe.com"
+ },
+ "City Car Rent A Car": {
+  "zemin": "#2e3238",
+  "yazi": "#f08a3c",
+  "metin": "CITY CAR",
+  "cerceve": [0.2, 0.21, 0.24],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: samsuncitycar.com"
+ },
+ "Gym Therapy Personal Coaching": {
+  "zemin": "#0d1016",
+  "cerceve": [0.14, 0.15, 0.18],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: gymtherapy.net"
+ },
+ "Enuygunpet": {
+  "zemin": "#3d4148",
+  "yazi": "#f2c21b",
+  "metin": "EN UYGUN.PET",
+  "cerceve": [0.27, 0.28, 0.31],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: enuygun.pet"
+ },
+ "Niva Atakum Otel": {
+  "zemin": "#1b1d22",
+  "yazi": "#ffffff",
+  "metin": "niva atakum",
+  "cerceve": [0.2, 0.2, 0.22],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: nivaatakum.com"
+ },
+ "Göksel Tantuni Samsun": {
+  "zemin": "#f1ede6",
+  "yazi": "#d2202a",
+  "metin": "Göksel Tantuni",
+  "tente": "#4a3a30",
+  "cerceve": [0.5, 0.4, 0.32],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: gokseltantuni.com"
+ },
+ "Taşocak sahil": {
+  "zemin": "#1f1f20",
+  "tente": "#1c1d20",
+  "cerceve": [0.3, 0.25, 0.21],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: tasocakfirin.com"
+ },
+ "Taşocak Cadde": {
+  "zemin": "#2c3b24",
+  "tente": "#1c1d20",
+  "cerceve": [0.27, 0.27, 0.29],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: tasocakfirin.com"
+ },
+ "Şerif Baba Sokak Lezzetleri": {
+  "zemin": "#b81f3a",
+  "tente": "#17171a",
+  "cerceve": [0.15, 0.15, 0.17],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: serifbaba.com"
+ },
+ "Medi Apart Otel": {
+  "zemin": "#3c3a42",
+  "yazi": "#ffffff",
+  "metin": "Medi Otel",
+  "cerceve": [0.85, 0.8, 0.7],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: mediapartotel.com"
+ },
+ "Venn Butik Otel ve Restaurant": {
+  "zemin": "#55565a",
+  "tente": "#eceae4",
+  "cerceve": [0.4, 0.4, 0.42],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: vennbutikotel.com"
+ },
+ "Projeisbilir": {
+  "zemin": "#37454d",
+  "cerceve": [0.22, 0.25, 0.28],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: projeisbilir.com.tr"
+ },
+ "Sundent Ağız ve Diş Sağlığı Polikliniği": {
+  "zemin": "#ffffff",
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: sundentdis.com"
+ },
+ "Titan Ink Gallery": {
+  "zemin": "#17181a",
+  "cerceve": [0.2, 0.2, 0.21],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: titaninkgallery.com"
+ },
+ "Râ PREMIUM": {
+  "zemin": "#e6d8c3",
+  "cerceve": [0.86, 0.76, 0.64],
+  "kaynak": "İşletmenin kendi sitesindeki dış cephe fotoğrafı: rapremium.com.tr"
+ }
+}
