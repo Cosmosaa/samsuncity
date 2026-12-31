@@ -3,46 +3,54 @@ import * as THREE from "three";
 import { rng } from "./ortak.js";
 import { katmanlar } from "./doku.js";
 
-const TUR = { Float32Array, Uint32Array, Int16Array, Int8Array, Uint8Array };
+const TUR = { Float32Array, Uint32Array, Uint16Array, Int16Array, Int8Array, Uint8Array };
 async function paket(ad) {
   const b = await (await fetch(`/varlik/${ad}.bin`)).arrayBuffer(), n = new DataView(b).getUint32(0, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   return { j, al: ([t, at, k]) => new TUR[t](b, 4 + n + at, k) };
 }
-const BOYA = ["#e9e9e6", "#e9e9e6", "#dcdcd8", "#b9bcc0", "#8d9196", "#4a4e54", "#1b1d20", "#1b1d20", "#7a1518", "#b3261e", "#1d3a63", "#2f5d8c", "#4d5a44", "#8a7a5c", "#c9b98f"].map((c) => new THREE.Color(c));
+// Türkiye trafiğindeki gibi: çoğu beyaz, gri ve siyah
+const BOYA = ["#eeeeec", "#eeeeec", "#eeeeec", "#e6e6e3", "#c4c7ca", "#a9adb1", "#83878c", "#5a5e63", "#3a3d41", "#141517", "#141517", "#8e1318", "#b51f1c", "#16305a", "#2a5a8f", "#7d6a52"].map((c) => new THREE.Color(c));
 const TAKSI = new THREE.Color("#f2b705");
 
 // ---------------------------------------------------------------- Araç modelleri
 async function aracModelleri(scene) {
-  const { j, al } = await paket("arac"), doku = await katmanlar("/varlik/arac.webp", j.katman, 512), sinir = { yakin: 70, uzak: 260 };
-  const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 }); // boyanın üstünde vernik katı
+  const { j, al } = await paket("arac"), doku = await katmanlar("/varlik/arac.webp", j.katman, j.boyut), sinir = { yakin: 60, uzak: 260 };
   const TEKER = `vec3 tz = position; vec3 tn = normal;
     if (tek.x > 0.) { float a = iHal.x / tek.x, c = cos(a), s = sin(a); vec2 q = vec2(tz.y - tek.x, tz.z - tek.y); tz.y = tek.x + q.x * c - q.y * s; tz.z = tek.y + q.x * s + q.y * c; tn.yz = vec2(tn.y * c - tn.z * s, tn.y * s + tn.z * c);
       if (tek.y > 0.) { float d = iHal.y, C = cos(d), S = sin(d), mx = sign(position.x) * iHal.z; vec2 r = vec2(tz.x - mx, tz.z - tek.y); tz.x = mx + r.x * C + r.y * S; tz.z = tek.y - r.x * S + r.y * C; tn.xz = vec2(tn.x * C + tn.z * S, -tn.x * S + tn.z * C); } }`;
-  mat.onBeforeCompile = (s) => {
+  // mal = [katman+1, pürüz, metal, tür]; tür: 0 düz, 1 boya, 2 cam, 3 stop, 4 far, 5 plaka, 6 ışıklı tabela (arac/arac.html)
+  const hook = (cam) => (s) => {
     s.uniforms.uDizi = { value: doku };
-    s.vertexShader = "attribute vec4 mal; attribute vec3 ren; attribute vec2 tek, uv2x; attribute vec3 iBoya; attribute vec4 iHal; varying vec4 vMal; varying vec3 vRen; varying vec2 vDoku; varying float vFren;\n" + s.vertexShader
+    s.vertexShader = "attribute vec4 mal; attribute vec3 ren; attribute vec2 tek, uv2x; attribute vec3 iBoya; attribute vec4 iHal; attribute float iPlaka; varying vec4 vMal; varying vec3 vRen, vBoya; varying vec2 vDoku; varying float vFren;\n" + s.vertexShader
       .replace("#include <beginnormal_vertex>", TEKER + "\n vec3 objectNormal = tn;")
-      .replace("#include <begin_vertex>", "vec3 transformed = tz; vMal = mal; vRen = mal.w > .5 ? iBoya : ren; vDoku = uv2x; vFren = position.z < -1. ? iHal.w : 0.;");
-    s.fragmentShader = "precision highp sampler2DArray; uniform sampler2DArray uDizi; varying vec4 vMal; varying vec3 vRen; varying vec2 vDoku; varying float vFren;\n" + s.fragmentShader
-      .replace("#include <map_fragment>", "vec3 dk = vMal.x > -.5 ? texture(uDizi, vec3(vDoku, floor(vMal.x + .5))).rgb : vec3(1.); diffuseColor.rgb = vRen * dk;")
-      .replace("#include <roughnessmap_fragment>", "bool govde = vMal.w > .5, camMi = !govde && vMal.y < .06; float roughnessFactor = govde ? .46 : vMal.y;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = govde ? .3 : vMal.z;")
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= govde ? 1. : 0.; if (camMi) material.specularColor = vec3(.16);")
-      .replace("#include <emissivemap_fragment>", "if (vFren > 0. && diffuseColor.r > .12 && diffuseColor.r > diffuseColor.g * 3. && vMal.w < .5) totalEmissiveRadiance += vec3(1.4, .05, .02) * vFren;");
+      .replace("#include <begin_vertex>", `vec3 transformed = tz; vMal = vec4(mal.x - 1., mal.yz / 255., mal.w); vRen = ren * ren; vBoya = iBoya; vDoku = uv2x; vFren = iHal.w;
+        if (mal.w > 4.5 && mal.w < 5.5) { float no = floor(fract(sin(dot(iBoya.rgb, vec3(12.9, 78.2, 37.7)) + iPlaka * 91.7) * 43758.5) * 14.); vDoku = vec2((mod(no, 2.) + uv2x.x) * .5, (floor(no * .5) + uv2x.y) / 8.); }`);
+    s.fragmentShader = "precision highp sampler2DArray; uniform sampler2DArray uDizi; varying vec4 vMal; varying vec3 vRen, vBoya; varying vec2 vDoku; varying float vFren;\n" + s.fragmentShader
+      .replace("#include <map_fragment>", `int tur = int(vMal.w + .5); bool boyali = tur == 1; vec3 dk = vMal.x > -.5 ? texture(uDizi, vec3(vDoku, floor(vMal.x + .5))).rgb : vec3(1.); float boyaPay = 1.;
+        if (boyali) { if (vMal.x > -.5) { // dokulu boya: aracın kendi rengi seçilen renge çevrilir, plastik ve contalar olduğu gibi kalır
+            float mx = max(dk.r, max(dk.g, dk.b)), mn = min(dk.r, min(dk.g, dk.b)); boyaPay = smoothstep(.35, .7, (mx - mn) / max(mx, .001)); diffuseColor.rgb = mix(dk, vBoya * clamp(mx / vRen.r, .25, 1.12), vRen.r > .001 ? boyaPay : 1.); if (vRen.r < .001) diffuseColor.rgb = dk * vBoya; } else diffuseColor.rgb = vRen * vBoya; }
+        else diffuseColor.rgb = vRen * dk;
+        ${cam ? "float yz = 1. - abs(dot(normalize(vViewPosition), normalize(vNormal))); diffuseColor = vec4(vec3(.006, .009, .01), mix(.4, .9, yz * yz * yz));" : "if (!gl_FrontFacing) { diffuseColor.rgb = min(diffuseColor.rgb, vec3(.035)); boyaPay = 0.; }"}`)
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = boyali ? mix(.6, .38, boyaPay) : vMal.y;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = boyali ? .22 * boyaPay : vMal.z;")
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= boyali ? boyaPay * (1. - smoothstep(.25, .8, length(fwidth(vNormal)))) : tur == 3 || tur == 4 ? .8 : 0.; if (tur == 2) material.specularColor = vec3(.09);")
+      .replace("#include <emissivemap_fragment>", "if (tur == 3) totalEmissiveRadiance += diffuseColor.rgb * (vFren > 0. ? 5. * vFren : .12); if (tur == 6) totalEmissiveRadiance += dk * 1.3;");
   };
+  // Boyanın üstünde vernik katı; içeriden görünen arka yüzler koyu çizilir
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide }), matCam = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, depthWrite: false });
+  mat.onBeforeCompile = hook(false); mat.customProgramCacheKey = () => "arac"; matCam.onBeforeCompile = hook(true); matCam.customProgramCacheKey = () => "arac-cam";
   const tip = {};
   for (const [ad, a] of Object.entries(j.araclar)) {
-    const kur = (ix, N, golge) => {
-      const g = new THREE.BufferGeometry();
-      for (const [k, v, n, d] of [["position", a.pos, 3], ["normal", a.nor, 3, true], ["uv2x", a.uv, 2], ["mal", a.mal, 4], ["ren", a.ren, 3], ["tek", a.tek, 2]]) g.setAttribute(k, new THREE.BufferAttribute(al(v), n, !!d));
+    const oz = [["position", a.pos, 3], ["normal", a.nor, 4, true], ["uv2x", a.uv, 2], ["mal", a.mal, 4], ["ren", a.ren, 4, true], ["tek", a.tek, 2]].map(([k, v, n, d]) => [k, new THREE.BufferAttribute(al(v), n, !!d)]);
+    const kur = (ix, N, golge, m0 = mat, es) => {
+      const g = new THREE.BufferGeometry(); for (const [k, v] of oz) g.setAttribute(k, v);
       g.setIndex(new THREE.BufferAttribute(al(ix), 1));
-      g.setAttribute("iBoya", new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3));
-      g.setAttribute("iHal", new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4));
-      const m = new THREE.InstancedMesh(g, mat, N);
+      for (const [k, n] of [["iBoya", 3], ["iHal", 4], ["iPlaka", 1]]) g.setAttribute(k, es ? es.geometry.attributes[k] : new THREE.InstancedBufferAttribute(new Float32Array(N * n), n));
+      const m = new THREE.InstancedMesh(g, m0, N); if (es) m.instanceMatrix = es.instanceMatrix;
       m.castShadow = golge; m.receiveShadow = true; m.frustumCulled = false; m.count = 0;
       scene.add(m);
       return m;
     };
-    tip[ad] = { ...a, ad, y: kur(a.yakin, sinir.yakin, true), u: kur(a.uzak, sinir.uzak, false) };
+    const y = kur(a.yakin, sinir.yakin, true); tip[ad] = { ...a, ad, y, c: kur(a.cam, sinir.yakin, false, matCam, y), u: kur(a.uzak, sinir.uzak, false) };
   }
   // Taksi levhası
   const lv = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.17, 0.2), new THREE.MeshStandardMaterial({ color: "#ffe27a", emissive: "#ffb700", emissiveIntensity: 0.35, roughness: 0.5 }), 60);
@@ -54,21 +62,23 @@ async function aracModelleri(scene) {
   const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, "YXZ"), Q = new THREE.Quaternion(), V = new THREE.Vector3(), B = new THREE.Vector3(1, 1, 1);
   return {
     tip,
+    /** Boyaya ve cama gökyüzü yansır */
+    ortam(env) { for (const m of [mat, matCam]) { m.envMap = env; m.envMapIntensity = 0.95; } },
     basla() { for (const t of Object.values(tip)) t.y.count = t.u.count = 0; lv.count = temas.count = 0; },
     /** a: { tip, x, y, z, yon, egimX, egimZ, boya, yol, dum, fren, taksi } */
     ciz(a, uzaklik) {
-      const t = tip[a.tip], yakin = uzaklik < 45 && t.y.count < sinir.yakin, m = yakin ? t.y : t.u, i = m.count;
+      const t = tip[a.tip], yakin = uzaklik < 48 && t.y.count < sinir.yakin, m = yakin ? t.y : t.u, i = m.count;
       if (i >= (yakin ? sinir.yakin : sinir.uzak)) return;
       m.count++;
       M.compose(V.set(a.x, a.y, a.z), Q.setFromEuler(E.set(-(a.egimX || 0), a.yon, a.egimZ || 0)), B);
       m.setMatrixAt(i, M);
       m.geometry.attributes.iBoya.setXYZ(i, a.boya.r, a.boya.g, a.boya.b);
-      m.geometry.attributes.iHal.setXYZW(i, a.yol || 0, a.dum || 0, t.en / 2 - 0.2, a.fren || 0);
+      m.geometry.attributes.iHal.setXYZW(i, a.yol || 0, a.dum || 0, t.en / 2 - 0.2, a.fren || 0); m.geometry.attributes.iPlaka.setX(i, (a.plaka ??= Math.random()));
       if (uzaklik < 110 && temas.count < 140) temas.setMatrixAt(temas.count++, M2.compose(V.set(a.x, a.y + 0.02, a.z), Q, GO.set(t.en * 1.22, 1, t.boy * 1.1)));
-      if (a.taksi && uzaklik < 160 && lv.count < 60) lv.setMatrixAt(lv.count++, M2.makeTranslation(0, t.yuk + 0.06, -0.1).premultiply(M));
+      if (a.taksi && uzaklik < 160 && lv.count < 60) lv.setMatrixAt(lv.count++, M2.makeTranslation(0, t.tavan + 0.075, -0.1).premultiply(M));
     },
     bitir() {
-      for (const t of Object.values(tip)) for (const m of [t.y, t.u]) { m.visible = m.count > 0; if (!m.count) continue; for (const b of [m.instanceMatrix, m.geometry.attributes.iBoya, m.geometry.attributes.iHal]) { b.clearUpdateRanges(); b.addUpdateRange(0, m.count * b.itemSize); b.needsUpdate = true; } }
+      for (const t of Object.values(tip)) for (const m of [t.y, t.u]) { m.visible = m.count > 0; if (m === t.y) (t.c.count = m.count), (t.c.visible = m.visible); if (!m.count) continue; for (const b of [m.instanceMatrix, m.geometry.attributes.iBoya, m.geometry.attributes.iHal, m.geometry.attributes.iPlaka]) { b.clearUpdateRanges(); b.addUpdateRange(0, m.count * b.itemSize); b.needsUpdate = true; } }
       temas.visible = temas.count > 0; temas.instanceMatrix.needsUpdate = true; lv.visible = lv.count > 0; lv.instanceMatrix.needsUpdate = true;
     },
   };
@@ -132,9 +142,9 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   const T = sehir.M.T, r = rng(77), dugum = new Map(), park = new Map(), trafik = [], insan = [];
   const ak = (x, z) => `${Math.round(x * 5)}_${Math.round(z * 5)}`;
   const nok = (y, i) => [y.p[i * 2] + y.X, y.p[i * 2 + 1] + y.Z];
-  const AGIR = [["sedan", 20], ["hatch", 16], ["suv", 15], ["kompakt", 13], ["sedan83", 9], ["sedan80", 7], ["kupe", 7], ["kamyonet", 7], ["otobus", 5]];
+  const AGIR = [["logan", 17], ["sedan", 15], ["punto", 10], ["hatch", 12], ["tucson", 12], ["suv", 11], ["felicia", 6], ["ducato", 7], ["minibus", 6], ["kamyonet", 4], ["otobus", 5]], TICARI = /ducato|minibus|kamyonet|otobus/;
   const sec = (R, l = AGIR) => { let v = R() * l.reduce((a, q) => a + q[1], 0); for (const [k, w] of l) if ((v -= w) <= 0) return k; return l[0][0]; };
-  const giydir = (R, a) => { a.tip ||= sec(R); a.taksi = a.tip === "sedan" && R() < 0.3; a.boya = a.taksi ? TAKSI : a.tip === "kamyonet" || a.tip === "otobus" ? BOYA[0] : BOYA[(R() * BOYA.length) | 0]; return a; };
+  const giydir = (R, a) => { a.tip ||= sec(R); a.taksi = /^(sedan|logan)$/.test(a.tip) && R() < 0.2; a.plaka = R(); a.boya = a.taksi ? TAKSI : TICARI.test(a.tip) ? BOYA[a.tip === "ducato" ? (R() * 5) | 0 : 0] : BOYA[(R() * BOYA.length) | 0]; return a; };
 
   // ---- Yol ağı: harita parçaları geldikçe düğümler eklenir ----
   /** Aracın kaldırım yanı refüj çimine (11) geliyor mu */
@@ -156,7 +166,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
             if (R() < (sahil ? 0.12 : 0.22)) continue;
             const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
             if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3) || (sahil && t.veri.a.some((v, q) => q % 3 === 0 && Math.hypot(v + y.X - x, t.veri.a[q + 1] + y.Z - z) < 1.7))) continue;
-            const a = giydir(R, { tip: sec(R, AGIR.slice(0, 8)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
+            const a = giydir(R, { tip: sec(R, AGIR.slice(0, 10)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
             otur(a, 1); l.push(a);
           }
           s = Math.max(5, s - L);

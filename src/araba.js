@@ -24,7 +24,7 @@ export function surus(sehir, canli) {
     a.vx = S * ileri + C * yan; a.vz = C * ileri - S * yan;
     a.x += a.vx * dt; a.z += a.vz * dt;
     a.vur = 0;
-    for (const u of [a.boy / 2 - 0.95, 0, 0.95 - a.boy / 2]) for (const kim of [sehir, canli]) {
+    for (const u of [a.boy / 2 - 0.95, 0, 0.95 - a.boy / 2]) for (const kim of [sehir, canli, { carp: sehir.engel }]) {
       const k = kim.carp(a.x + S * u, a.z + C * u, 0.95, kim === canli ? a.vx : undefined, a.vz);
       if (!k) continue;
       a.x += k.nx * k.it; a.z += k.nz * k.it;

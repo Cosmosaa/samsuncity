@@ -16,9 +16,11 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 | TKGM 30 cm ortofoto WMS | Pafta bazında değişir | 30 cm | Kurum içi kullanım rehberi var, açık lisans bulunamadı | Hayır |
 | HGM ortofoto ve WMS | Doğrulanamadı | Doğrulanamadı | Ürün olarak listeli; açık kullanım koşulu bulunamadı | Hayır |
 | Samsun Büyükşehir CBS | - | - | Giriş ekranının arkasında; açık veri ya da WMS bulunamadı | Hayır |
+| Araç modelleri: Logan, Punto, Felicia, Tucson, Ducato ve dört genel araç (Sketchfab, yazarları README'de) | Aralık 2026'da indirildi | 3B model | CC BY 4.0 | Evet: sadeleştirildi, yeniden boyandı |
 
 ## Doğrulanmamış olanlar
 
+- Trafikteki araç türlerinin oranı ve renkleri tahmindir; otobüs genel bir 12 m alçak tabanlı araçtır, Samsun filosundaki belirli bir modelin kopyası değildir.
 - `uydu-okuma.json`: kaplama rengi, şerit, genişlik, ağaç sırası, pergola ve sahne örtüsü uydu görüntüsünden gözle okundu; yerinde ölçülmedi.
 - Pergola (3 m), sahne örtüsü (7 m), iskele tablası (1,2 m) ve sahil büfesi (3,4 m) yükseklikleri tahmindir.
 - `yeni-yapi-adaylari.json`: 2016 ile 2026 arasında yeşilden yapılaşmaya dönmüş, haritada binası olmayan yerler. Oyunda çizilmez.

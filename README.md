@@ -26,12 +26,14 @@ Araçlar CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sadeleştiril
 - "Generic sedan 2010 - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6
 - "Modern Hatchback - Low Poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd
 - "Generic SUV - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
-- "'07 Generic Coupe - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1
-- "Generic sedan 1983 - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0
-- "Generic Town Bus", own.guest, https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd
-- "City Compact '95 - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166
-- "80s Generic midsize sedan - Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb
 - "Light Commercial Truck '07- Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052
+- "Renault Logan 2004", Denis Petrushin, https://sketchfab.com/3d-models/e4f9463f6e004b90bb977d12f6375b9c
+- "1995 Fiat Punto GT", Karol Miklas, https://sketchfab.com/3d-models/48db6facb4b64e99b60f36b8c01185e1
+- "Skoda Felicia", SimonStrikesBack, https://sketchfab.com/3d-models/1ff62fd01ecb4dd8bd01fd098b499c05
+- "2015 Hyundai Tucson", razor24, https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589
+- "2014 Fiat Ducato", razor24, https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01
+
+Tucson ve Ducato'nun marka armaları çıkarıldı. Minibüs, Ducato'ya yan cam eklenerek yapıldı. Belediye otobüsü arac/arac.html içinde kodla kuruldu. Plakalardaki Q, W, X harfleri Türk plakalarında kullanılmaz, gerçek plaka değildir.
 
 İnsanlar: Microsoft Rocketbox Avatar Library, MIT lisansı, Copyright (c) Microsoft Corporation, https://github.com/microsoft/Microsoft-Rocketbox (sadeleştirildi, yürüyüş kareleri pişirildi)
 

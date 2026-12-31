@@ -552,11 +552,23 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     }
     return sonuc;
   }
+  /** Daireyi refüj çitinden, palmiye ve ağaç gövdesinden dışarı iter (yalnız oyuncu için) */
+  const engel = (x, z, R) => {
+    let s = null; const G = 8;
+    for (const t of yanlar(x, z, 4)) {
+      if (!t.engel) { const m = (t.engel = new Map()), ek = (X, Z, e) => { const k = Math.floor(X / G) + "_" + Math.floor(Z / G); (m.get(k) || m.set(k, []).get(k)).push(e); }, n = t.veri.n || [], a = t.veri.a || [];
+        for (let i = 0; i < n.length; i += 4) if (n[i] === 14 || n[i] === 4) ek(n[i + 1], n[i + 2], n[i] === 14 ? [n[i + 1], n[i + 2], Math.cos(n[i + 3]), -Math.sin(n[i + 3]), 0.05] : [n[i + 1], n[i + 2], 0, 0, 0.24]);
+        for (let i = 0; i < a.length; i += 3) ek(a[i], a[i + 1], [a[i], a[i + 1], 0, 0, 0.16]); }
+      const lx = x - t.i * T, lz = z - t.j * T, ci = Math.floor(lx / G), cj = Math.floor(lz / G);
+      for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const [ax, az, ux, uz, r] of t.engel.get(i + "_" + j) || []) { const q = Math.max(-1, Math.min(1, (lx - ax) * ux + (lz - az) * uz)), ex = lx - ax - ux * q, ez = lz - az - uz * q, d = Math.hypot(ex, ez), it = R + r - d; if (it > 0 && (!s || it > s.it)) s = { it, nx: ex / (d || 1), nz: ez / (d || 1) }; }
+    }
+    return s;
+  };
   /** Tramvay rayına uzaklık R'den az mı */
   const rayda = (x, z, R) => { for (const t of yanlar(x, z, R)) for (const p of t.veri.r || []) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2] + t.i * T, az = p[i - 1] + t.j * T, dx = p[i] + t.i * T - ax, dz = p[i + 1] + t.j * T - az, s = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - dx * s, z - az - dz * s) < R) return true; } return false; };
   /** Yolun ve kaldırımın üst yüzeyi: tekerlek ve ayak buraya basar */
   const iskelede = (x, z) => { for (const t of yanlar(x, z, 200)) for (const p of t.veri.p) { if (p[0] !== 5) continue; const X = x - t.i * T, Z = z - t.j * T; let c = false; for (let i = 1, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > Z !== p[j + 1] > Z && X < ((p[j] - p[i]) * (Z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; if (c) return true; } return false; };
   const yuzey = (x, z, y) => { if (yer(x, z) < TABLA && iskelede(x, z)) return TABLA; if (!y) return yer(x, z) + 0.03; const d = Math.abs((x - y.x) * Math.cos(y.yon) - (z - y.z) * Math.sin(y.yon)), e = y.w / 2, k = y.k > 1 ? 0 : y.w > 5 ? (y.k ? 1.6 : 2.4) : 0; return yer(x, z) + (d < e ? 0.12 : d < e + k ? 0.12 + 0.14 * Math.min(1, (d - e) / 0.2) : 0.03); };
   const semt = (x, z) => { let b = [1500, ""]; for (const [ad, a, c] of M.semt) { const d = Math.hypot(a - x, c - z); if (d < b[0]) b = [d, ad]; } return b[1]; };
-  return { M, olay, yer, yuzey, iskelede, yol, rayda, carp, semt, guncelle, parca, mesgul: () => bekleyen + sira.length };
+  return { M, olay, yer, yuzey, iskelede, yol, rayda, carp, engel, semt, guncelle, parca, mesgul: () => bekleyen + sira.length };
 }

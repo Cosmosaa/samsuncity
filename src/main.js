@@ -111,7 +111,7 @@ function yuru(dt, gir) {
   ben.yon += gir.yon * dt * 2.6;
   const v = gir.gaz ? (gir.kos ? 4.6 : 1.7) : gir.fren ? -1 : 0; ben.hiz += (v - ben.hiz) * Math.min(1, dt * 9);
   let x = ben.x + Math.sin(ben.yon) * ben.hiz * dt, z = ben.z + Math.cos(ben.yon) * ben.hiz * dt;
-  for (const kim of [sehir, canli]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
+  for (const kim of [sehir, canli, { carp: sehir.engel }]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
   if (sehir.yer(x, z) > -0.25 || sehir.iskelede(x, z)) { ben.x = x; ben.z = z; }
   const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yuzey(ben.x, ben.z, y) - ben.y) * Math.min(1, dt * 14);
   ben.dur = Math.abs(ben.hiz) < 0.15; ben.faz = (ben.faz + (ben.dur ? dt / 4 : (ben.hiz * dt) / (gir.kos ? 2.2 : 1.55)) + 1) % 1;
@@ -127,6 +127,7 @@ let bekle = null, son = null, bakis = 0, isindi = false;
 let isit = async () => {
   isit = () => {}; const gor = new Set(), l = [], son = performance.now() + 15000;
   while (!scene.environment && performance.now() < son) await new Promise((r) => setTimeout(r, 50));
+  if (scene.environment) canli.AM.ortam(scene.environment);
   scene.traverse((o) => { if (!o.material || Array.isArray(o.material)) return; const k = [o.material.uuid, o.isInstancedMesh, !!o.instanceColor, o.receiveShadow].join(); if (!gor.has(k)) { gor.add(k); l.push(o); } });
   for (const o of l) try { renderer.setRenderTarget(goruntu.hedef); const p = renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(null); await p; } catch (e) { renderer.setRenderTarget(null); console.warn("ısınma", e.message); }
   isindi = true;
