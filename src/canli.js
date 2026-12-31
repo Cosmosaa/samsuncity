@@ -46,10 +46,14 @@ async function aracModelleri(scene) {
   // Taksi levhası
   const lv = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.17, 0.2), new THREE.MeshStandardMaterial({ color: "#ffe27a", emissive: "#ffb700", emissiveIntensity: 0.35, roughness: 0.5 }), 60);
   lv.frustumCulled = false; lv.count = 0; scene.add(lv);
+  // Araç altı temas gölgesi
+  const gc = document.createElement("canvas"); gc.width = gc.height = 64; { const g = gc.getContext("2d"), d = g.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const u = Math.abs((i % 64) - 31.5) / 32, v = Math.abs((i >> 6) - 31.5) / 32, s = (q) => Math.min(1, Math.max(0, (1 - q) / 0.28)); d.data[i * 4 + 3] = 190 * s(u) * s(v); } g.putImageData(d, 0, 0); }
+  const temas = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 140);
+  temas.frustumCulled = false; temas.count = 0; scene.add(temas); const GO = new THREE.Vector3();
   const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, "YXZ"), Q = new THREE.Quaternion(), V = new THREE.Vector3(), B = new THREE.Vector3(1, 1, 1);
   return {
     tip,
-    basla() { for (const t of Object.values(tip)) t.y.count = t.u.count = 0; lv.count = 0; },
+    basla() { for (const t of Object.values(tip)) t.y.count = t.u.count = 0; lv.count = temas.count = 0; },
     /** a: { tip, x, y, z, yon, egimX, egimZ, boya, yol, dum, fren, taksi } */
     ciz(a, uzaklik) {
       const t = tip[a.tip], yakin = uzaklik < 45 && t.y.count < sinir.yakin, m = yakin ? t.y : t.u, i = m.count;
@@ -59,11 +63,12 @@ async function aracModelleri(scene) {
       m.setMatrixAt(i, M);
       m.geometry.attributes.iBoya.setXYZ(i, a.boya.r, a.boya.g, a.boya.b);
       m.geometry.attributes.iHal.setXYZW(i, a.yol || 0, a.dum || 0, t.en / 2 - 0.2, a.fren || 0);
+      if (uzaklik < 110 && temas.count < 140) temas.setMatrixAt(temas.count++, M2.compose(V.set(a.x, a.y + 0.02, a.z), Q, GO.set(t.en * 1.22, 1, t.boy * 1.1)));
       if (a.taksi && uzaklik < 160 && lv.count < 60) lv.setMatrixAt(lv.count++, M2.makeTranslation(0, t.yuk + 0.06, -0.1).premultiply(M));
     },
     bitir() {
       for (const t of Object.values(tip)) for (const m of [t.y, t.u]) { m.visible = m.count > 0; if (!m.count) continue; for (const b of [m.instanceMatrix, m.geometry.attributes.iBoya, m.geometry.attributes.iHal]) { b.clearUpdateRanges(); b.addUpdateRange(0, m.count * b.itemSize); b.needsUpdate = true; } }
-      lv.visible = lv.count > 0; lv.instanceMatrix.needsUpdate = true;
+      temas.visible = temas.count > 0; temas.instanceMatrix.needsUpdate = true; lv.visible = lv.count > 0; lv.instanceMatrix.needsUpdate = true;
     },
   };
 }
@@ -163,10 +168,10 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   function otur(a, k) {
     const s = Math.sin(a.yon), c = Math.cos(a.yon), t = AM.tip[a.tip], f = t.on, g = -t.arka;
     const on = sehir.yer(a.x + s * f, a.z + c * f), ar = sehir.yer(a.x - s * g, a.z - c * g), sg = sehir.yer(a.x + c * 0.8, a.z - s * 0.8), sl = sehir.yer(a.x - c * 0.8, a.z + s * 0.8);
-    const y = (on * g + ar * f) / (f + g) + (a.park ? 0.15 : 0.2);
+    const y = (on * g + ar * f) / (f + g) + (a.park ? 0.18 : 0.115);
     a.y = a.y === undefined ? y : a.y + (y - a.y) * k;
     a.egimX = (a.egimX || 0) + (Math.atan2(on - ar, f + g) - (a.egimX || 0)) * k;
-    a.egimZ = (a.egimZ || 0) + (Math.atan2(sg - sl, 1.6) - (a.egimZ || 0)) * k;
+    a.egimZ = (a.egimZ || 0) + (Math.atan2(sg - sl, 1.6) - (a.park && !a.bos ? 0.09 : 0) - (a.egimZ || 0)) * k; // park eden araç sağ tekerlekleriyle kaldırımda
   }
 
   // ---- Yolda ilerleme ----
@@ -306,7 +311,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     a.x = nx; a.z = nz;
     let f = Math.atan2(dx, dz) - a.yon; f = Math.atan2(Math.sin(f), Math.cos(f)); a.yon += f * (1 - Math.exp(-dt * 6));
     a.faz = (a.faz + (dt * a.hiz) / 1.45 / 1.2) % 1;
-    a.y = sehir.yer(a.x, a.z) + (a.y0.k === 2 ? 0.13 : 0.11);
+    a.y = sehir.yer(a.x, a.z) + (a.y0.k === 2 ? 0.08 : a.y0.w > 5 ? 0.26 : 0.1);
     return true;
   }
 
@@ -354,7 +359,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     const i = trafik.indexOf(e.a); if (i >= 0) trafik.splice(i, 1); else for (const l of park.values()) { const k = l.indexOf(e.a); if (k >= 0) l.splice(k, 1); }
     return e.a;
   }
-  const birak = (a) => { const k = `${Math.floor(a.x / T)}_${Math.floor(a.z / T)}`; park.get(k)?.push({ ...a, park: true, fren: 0 }); };
+  const birak = (a) => { const k = `${Math.floor(a.x / T)}_${Math.floor(a.z / T)}`; park.get(k)?.push({ ...a, park: true, bos: true, fren: 0 }); };
   const bosalt = () => { trafik.length = insan.length = 0; isindi = false; };
   return { AM, IM, ek, trafik, insan, park, guncelle, carp, bin, birak, bosalt, dugum };
 }

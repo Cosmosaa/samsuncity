@@ -33,8 +33,8 @@ export function surus(sehir, canli) {
     }
     a.hiz = a.vx * S + a.vz * C;
     a.ivme = iv;
-    const Y = (f, r) => sehir.yer(a.x + S * f + C * r, a.z + C * f - S * r), on = (Y(a.on, 0.78) + Y(a.on, -0.78)) / 2, ar = (Y(-a.arka, 0.78) + Y(-a.arka, -0.78)) / 2, sag = (Y(a.on, 0.78) + Y(-a.arka, 0.78)) / 2, sol = (Y(a.on, -0.78) + Y(-a.arka, -0.78)) / 2, k = 1 - Math.exp(-dt * 12);
-    a.y += ((on + ar) / 2 + (asfalt ? 0.2 : 0.02) - a.y) * (dt > 1 ? 1 : k);
+    const Y = (f, r) => sehir.yuzey(a.x + S * f + C * r, a.z + C * f - S * r, cadde), on = (Y(a.on, 0.78) + Y(a.on, -0.78)) / 2, ar = (Y(-a.arka, 0.78) + Y(-a.arka, -0.78)) / 2, sag = (Y(a.on, 0.78) + Y(-a.arka, 0.78)) / 2, sol = (Y(a.on, -0.78) + Y(-a.arka, -0.78)) / 2, k = 1 - Math.exp(-dt * 16);
+    a.y += ((on + ar) / 2 - a.y) * (dt > 1 ? 1 : k);
     a.egimX += (Math.atan2(on - ar, a.on + a.arka) - a.egimX) * k;
     a.egimZ += (Math.atan2(sag - sol, 1.56) - a.egimZ) * k;
     a.asfalt = asfalt;

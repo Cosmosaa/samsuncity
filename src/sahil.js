@@ -29,6 +29,11 @@ function palmiye() {
   }
   return mergeGeometries(l);
 }
+const otobus = () => { const l = [R(kutu(3.6, 0.08, 1.5), "#3a4146", 0, 2.45), R(kutu(3.4, 1.9, 0.03), "#9db4bd", 0, 1.25, -0.68), R(kutu(0.03, 1.9, 1.2), "#9db4bd", -1.7, 1.25, -0.05), R(kutu(0.1, 1.95, 1.25), "#c9443a", 1.7, 1.25, -0.05), R(kutu(2.4, 0.06, 0.38), "#7a5233", -0.3, 0.5, -0.4)]; for (const x of [-1.7, 1.7]) for (const z of [-0.68, 0.6]) l.push(R(kutu(0.07, 2.42, 0.07), "#3a4146", x, 1.21, z)); l.push(R(sil(0.03, 0.03, 2.6, 6), "#7e878d", 2.4, 1.3, 0.4), R(kutu(0.5, 0.5, 0.04), "#1f5fa8", 2.4, 2.5, 0.4)); return mergeGeometries(l); };
+const cop = () => mergeGeometries([R(sil(0.22, 0.18, 0.62, 10), "#2f5a3c", 0, 0.55), R(sil(0.24, 0.24, 0.05, 10), "#23432d", 0, 0.88), R(sil(0.03, 0.03, 0.5, 6), "#333", 0, 0.2)]);
+const isik = () => mergeGeometries([R(sil(0.06, 0.08, 3.4), "#3b4146", 0, 1.7), R(kutu(0.32, 0.95, 0.24), "#16191b", 0, 3.5), R(sil(0.1, 0.1, 0.05, 12), "#3a0d0b", 0, 3.8, 0.14, Math.PI / 2), R(sil(0.1, 0.1, 0.05, 12), "#3d2f08", 0, 3.5, 0.14, Math.PI / 2), R(sil(0.1, 0.1, 0.05, 12), "#37e06a", 0, 3.2, 0.14, Math.PI / 2)]);
+// Balkon: eni 1 birim (örnekte büyür), +Z dışarı. Beyaz yüzler bina rengine boyanır
+const balkonG = (cam) => { const l = [R(kutu(1, 0.14, 1.05), "#ffffff", 0, -0.02, 0.5), R(kutu(1, 0.05, 0.07), cam ? "#9aa3a8" : "#ffffff", 0, 1.0, 1)]; if (cam) l.push(R(kutu(1, 0.86, 0.03), "#7f9aa3", 0, 0.5, 1), R(kutu(0.012, 0.86, 1), "#7f9aa3", -0.49, 0.5, 0.5), R(kutu(0.012, 0.86, 1), "#7f9aa3", 0.49, 0.5, 0.5)); else { l.push(R(kutu(1, 0.42, 0.08), "#ffffff", 0, 0.25, 1), R(kutu(0.024, 0.95, 1), "#ffffff", -0.488, 0.5, 0.5), R(kutu(0.024, 0.95, 1), "#ffffff", 0.488, 0.5, 0.5)); for (let i = 0; i < 9; i++) l.push(R(kutu(0.01, 0.55, 0.03), "#2f3336", -0.44 + i * 0.11, 0.72, 1)); } return mergeGeometries(l); };
 const durak = () => { const l = [R(kutu(16, 0.28, 3), "#a5a29b", 0, 0.14, -0.6), R(kutu(16, 0.02, 0.35), "#e2b93b", 0, 0.29, 0.62), R(kutu(9, 0.12, 2.3), "#e8eaeb", 0, 2.85, -0.9)]; for (const x of [-4, 0, 4]) l.push(R(kutu(0.12, 2.6, 0.12), "#4d565c", x, 1.55, -1.7)); l.push(R(kutu(8.2, 1.9, 0.04), "#8fa9b3", 0, 1.6, -1.72), R(kutu(3, 0.07, 0.42), "#6b4a30", -1.9, 0.75, -1.35), R(kutu(3, 0.07, 0.42), "#6b4a30", 1.9, 0.75, -1.35), R(kutu(1.1, 1.8, 0.1), "#1c4f86", 6, 1.9, -1.2)); return mergeGeometries(l); };
 
 // ---- Tramvay gövdesi: 5 bölüm, uçlarda eğimli burun (gerçek aracın birebir kopyası değil) ----
@@ -51,9 +56,10 @@ export async function sahilKur(scene, sehir) {
   // Şemsiye rengi yalnız beyaz kumaşa uygulanır, şezlong ve sap kendi renginde kalır
   const kumas = cift.clone(); kumas.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "vColor = color;\n#ifdef USE_INSTANCING_COLOR\n if (color.r > .85) vColor *= instanceColor;\n#endif"); };
   // [geometri, malzeme, en çok, görünme uzaklığı, zemin payı]
-  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [palmiye(), cift, 260, 380], [durak(), boya, 12, 420]].map(([g, m, n, uz]) => {
+  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [palmiye(), cift, 260, 380], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260]].map(([g, m, n, uz]) => {
     const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; scene.add(im); return { im, n, uz };
   });
+  const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }), BR = new THREE.Color();
   const SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
   let sx = 1e9, sz = 1e9, sn = -1;
@@ -61,11 +67,13 @@ export async function sahilKur(scene, sehir) {
     let n = 0; for (const t of sehir.parca.values()) if (t.veri) n++;
     if (Math.hypot(x - sx, z - sz) < 35 && n === sn) return;
     sx = x; sz = z; sn = n;
+    { const l = [[], []], U2 = 135; for (const t of sehir.parca.values()) { const d = t.balkon; if (!d || x < t.i * T - U2 || x > t.i * T + T + U2 || z < t.j * T - U2 || z > t.j * T + T + U2) continue; for (let i = 0; i < d.length; i += 7) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < U2) l[d[i + 5]].push([u, X, d[i + 1], Z, d[i + 3], d[i + 4], d[i + 6]]); } }
+      BAL.forEach((m, k) => { const q = l[k]; if (q.length > 1300) q.sort((a, b) => a[0] - b[0]); m.count = Math.min(1300, q.length); m.visible = m.count > 0; for (let i = 0; i < m.count; i++) { const [, X, Y, Z, yon, en, c] = q[i]; m.setMatrixAt(i, M.compose(V.set(X, Y, Z), Q.setFromAxisAngle(U, yon), B1.set(en, 1, 1))); m.setColorAt(i, BR.setRGB(...c)); } B1.setScalar(1); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
     const l = TUR.map(() => []);
     for (const t of sehir.parca.values()) { const d = t.veri?.n; if (!d) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
       const q = l[k]; if (q.length > t.n) q.sort((a, b) => a[0] - b[0]); t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
-      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + 0.05, Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); }
+      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 ? 0.04 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); }
       B1.setScalar(1); t.im.instanceMatrix.needsUpdate = true; if (t.im.instanceColor) t.im.instanceColor.needsUpdate = true;
     });
   }
@@ -76,21 +84,22 @@ export async function sahilKur(scene, sehir) {
   function tabela(t) {
     const l = t.veri.s; if (!l?.length) return;
     // Hücreler 384x56, dört sütun: bir parçada 140 tabelaya kadar yazı net kalır
-    const c = document.createElement("canvas"), n = l.length, K = Math.min(4, n), CW = 384, S = 56; c.width = K * CW; c.height = Math.ceil(n / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
+    const c = document.createElement("canvas"), n = l.length, K = Math.min(4, n), CW = 256, S = 40; c.width = K * CW; c.height = Math.ceil(n / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
     l.forEach(([x, z, nx, nz, en, ad, tur, ust], i) => {
       const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; g.fillStyle = tur ? ZEMIN[tur] : RENK[(ad * 5) % RENK.length]; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
-      g.fillStyle = !tur && (ad * 5) % 10 === 7 ? "#1d1f22" : "#fdfaf2"; g.textAlign = "center"; g.textBaseline = "middle"; let b = 36; do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 11 && g.measureText(ist).width > CW - 24); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53);
+      g.fillStyle = !tur && (ad * 5) % 10 === 7 ? "#1d1f22" : "#fdfaf2"; g.textAlign = "center"; g.textBaseline = "middle"; let b = 26; do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53);
       const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.22, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
       kos.forEach(([a, b], k) => { p.push(x + rx * a + nx * d, y + b, z + rz * a + nz * d); no.push(nx, 0, nz); uv.push(k === 1 || k === 2 ? u1 : u0, k > 1 ? v1 : v0); });
       kos.forEach(([a, b]) => { p.push(x + rx * a, y + b, z + rz * a); no.push(0, 1, 0); uv.push(u0, v0); });
       ix.push(q, q + 1, q + 2, q, q + 2, q + 3); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; ix.push(q + k, q + 4 + k, q + 4 + m, q + k, q + 4 + m, q + m); }
     });
     const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); ge.setAttribute("normal", new THREE.Float32BufferAttribute(no, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(ix);
-    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = true; t.kok.add(m); m.updateMatrixWorld(true); t.tabela = m;
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; tx.onUpdate = () => { c.width = c.height = 1; tx.onUpdate = null; }; const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = true; t.kok.add(m); m.updateMatrixWorld(true); t.tabela = m;
   }
-  const eskiKur = sehir.olay.kur, eskiSil = sehir.olay.sil;
-  sehir.olay.kur = (t, k) => { eskiKur?.(t, k); tabela(t); };
-  sehir.olay.sil = (t, k) => { eskiSil?.(t, k); if (t.tabela) { t.tabela.material.map.dispose(); t.tabela.material.dispose(); } };
+  // Tabela dokuları yalnız 600 m içindeki parçalarda tutulur
+  const sok = (t) => { if (!t.tabela) return; t.tabela.material.map.dispose(); t.tabela.material.dispose(); t.tabela.geometry.dispose(); t.tabela.removeFromParent(); t.tabela = null; };
+  const tabelalar = (x, z) => { let yeni = 0; for (const t of sehir.parca.values()) { if (!t.veri?.s?.length) continue; const d = Math.max(Math.abs((t.i + 0.5) * T - x), Math.abs((t.j + 0.5) * T - z)); if (d < 600 && !t.tabela && !yeni) { tabela(t); yeni = 1; } else if (d > 800) sok(t); } };
+  const eskiSil = sehir.olay.sil; sehir.olay.sil = (t, k) => { eskiSil?.(t, k); sok(t); };
 
   // ---- Tramvay ----
   const { hat, durak: durakl } = await (await fetch("/harita/tramvay.json")).json(), hatlar = hat.map((p) => {
@@ -113,11 +122,11 @@ export async function sahilKur(scene, sehir) {
       for (let k = 0; k < 5; k++) {
         const s = t.s - k * (BOY + 0.35), [ax, az] = yerS(t.h, Math.max(0, s)), [cx, cz] = yerS(t.h, Math.max(0, s - BOY)), X = (ax + cx) / 2, Z = (az + cz) / 2, y1 = sehir.yer(ax, az), y0 = sehir.yer(cx, cz), son = k === 4, yon = Math.atan2(ax - cx, az - cz), m = k === 0 || son ? uc : orta;
         if (m.count >= m.instanceMatrix.count) continue;
-        m.setMatrixAt(m.count++, M.compose(V.set(X, (y0 + y1) / 2 + 0.22, Z), Q.setFromEuler(E.set(-Math.atan2(y1 - y0, BOY) * (son ? -1 : 1), yon + (son ? Math.PI : 0), 0)), B1));
+        m.setMatrixAt(m.count++, M.compose(V.set(X, (y0 + y1) / 2 + 0.16, Z), Q.setFromEuler(E.set(-Math.atan2(y1 - y0, BOY) * (son ? -1 : 1), yon + (son ? Math.PI : 0), 0)), B1));
         parcalar.push({ x: X, z: Z, yon, hiz: t.hiz, yb: 3.2, olcu, park: true, tram: true });
       }
     }
     for (const m of [uc, orta]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   }
-  return { guncelle(dt, x, z, o) { donat(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR };
+  return { guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR };
 }

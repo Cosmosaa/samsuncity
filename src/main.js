@@ -12,6 +12,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "hi
 const azami = Math.min(devicePixelRatio, 1.5);
 let oran = azami;
 renderer.setPixelRatio(oran);
+// Ekran kartı belleği biterse oyun aynı yerde yeniden açılır (dakikada en çok bir kez)
+renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const s = +sessionStorage.getItem("kayip") || 0; if (Date.now() - s < 60000) return duyur("Ekran kartı belleği yetmedi. Sayfayı yenile."); sessionStorage.setItem("kayip", Date.now()); const o = yaya ? ben : sur; location.search = `?x=${Math.round(o.x)}&z=${Math.round(o.z)}`; });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -48,8 +50,8 @@ gunes.castShadow = true;
 gunes.shadow.mapSize.set(2048, 2048);
 Object.assign(gunes.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 700 });
 gunes.shadow.bias = -0.0006;
-gunes.shadow.normalBias = 0.25;
-scene.add(gunes, gunes.target, new THREE.HemisphereLight("#bcd3ea", "#6b5f4c", 0.55));
+gunes.shadow.normalBias = 0.05;
+scene.add(gunes, gunes.target, new THREE.HemisphereLight("#bcd3ea", "#7a7060", 0.8));
 new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.42; t.dispose(); p.dispose(); });
 
 // Karadeniz
@@ -87,7 +89,7 @@ function yuru(dt, gir) {
   let x = ben.x + Math.sin(ben.yon) * ben.hiz * dt, z = ben.z + Math.cos(ben.yon) * ben.hiz * dt;
   for (const kim of [sehir, canli]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
   if (sehir.yer(x, z) > -0.25) { ben.x = x; ben.z = z; }
-  const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yer(ben.x, ben.z) + (y && y.d < y.w / 2 + 2 ? 0.15 : 0) - ben.y) * Math.min(1, dt * 14);
+  const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yuzey(ben.x, ben.z, y) - ben.y) * Math.min(1, dt * 14);
   ben.dur = Math.abs(ben.hiz) < 0.15; ben.faz = (ben.faz + (ben.dur ? dt / 4 : (ben.hiz * dt) / (gir.kos ? 2.2 : 1.55)) + 1) % 1;
 }
 
@@ -167,7 +169,7 @@ function hud(t) {
   const o = yaya ? ben : sur;
   $("hiz").firstChild.textContent = Math.round(Math.abs(o.hiz) * 3.6);
   const y = sehir.yol(o.x, o.z, 30);
-  if (y?.ad) $("sokak").textContent = y.ad;
+  $("sokak").textContent = y ? y.ad || "Adsız yol" : ""; // OSM'de adı yoksa eskisi ekranda kalmaz
   $("semt").textContent = sehir.semt(o.x, o.z);
   if (duyuru && t > duyuru) { $("bilgi").textContent = ""; duyuru = 0; }
   const O = 0.42, T = sehir.M.T;
@@ -202,7 +204,7 @@ function ayarla() {
 }
 
 const saat = new THREE.Clock();
-{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === "Atakum Sahil"); git(m.x, m.z, m.ad); }
+{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === "Atakum Sahil"); par.has("x") ? git(+par.get("x"), +par.get("z")) : git(m.x, m.z, m.ad); }
 let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());
@@ -235,4 +237,4 @@ renderer.setAnimationLoop((t) => {
   renderer.render(scene, camera);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
-window.sc = { canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };
+window.sc = { bellek: () => { let g = 0, d = 0; const v = new Set(); scene.traverse((o) => { if (o.geometry && !v.has(o.geometry)) { v.add(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.count * a.itemSize * (a.array?.BYTES_PER_ELEMENT || 1); } const m = o.material?.map; if (m?.image && !v.has(m)) { v.add(m); d += (m.image.width || 0) * (m.image.height || 0) * 5.3; } }); return { geoMB: Math.round(g / 1e6), dokuMB: Math.round(d / 1e6), kayip: renderer.getContext().isContextLost() }; }, canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };

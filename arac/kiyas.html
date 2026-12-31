@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;overflow:hidden;background:#000"><canvas id="c" width="1440" height="960"></canvas><script type="module">
+// Uydu üstüne harita bindirme: yalnız doğrulama içindir, görüntü oyuna girmez
+const q = new URLSearchParams(location.search), la = +q.get("la"), lo = +q.get("lo"), ust = q.get("ust") !== "0", Z = 19, n = 2 ** Z * 256, PX = (l) => ((l + 180) / 360) * n, PY = (l) => { const r = (l * Math.PI) / 180; return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n; };
+const c = document.getElementById("c"), g = c.getContext("2d"), W = c.width, H = c.height, x0 = PX(lo) - W / 2, y0 = PY(la) - H / 2, is = [];
+let eksik = 0;
+const UZ = +q.get("uz") || 18, K = 2 ** (Z - UZ), B = 256 * K; // görüntü kademesi, büyütülerek çizilir
+for (let i = Math.floor(x0 / B); i <= (x0 + W) / B; i++) for (let j = Math.floor(y0 / B); j <= (y0 + H) / B; j++) is.push(new Promise((a) => { const m = new Image(); m.onload = () => { g.drawImage(m, i * B - x0, j * B - y0, B, B); a(); }; m.onerror = () => { eksik++; a(); }; m.src = `https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/${UZ}/${j}/${i}`; }));
+await Promise.all(is);
+if (ust) {
+  const KX = 111320 * Math.cos((41.28939 * Math.PI) / 180), X = (lo - 36.33225) * KX, Zm = (41.28939 - la) * 111070, T = 400, P = (x, z) => [PX(36.33225 + x / KX) - x0, PY(41.28939 - z / 111070) - y0], mpp = 156543.03 * Math.cos((la * Math.PI) / 180) / 2 ** Z;
+  for (let i = Math.floor((X - 250) / T); i <= Math.floor((X + 250) / T); i++) for (let j = Math.floor((Zm - 250) / T); j <= Math.floor((Zm + 250) / T); j++) {
+    const v = await fetch(`/harita/${i}_${j}.json`).then((r) => r.json()).catch(() => null); if (!v) continue;
+    const ciz = (p, kapa) => { g.beginPath(); for (let k = 0; k < p.length; k += 2) { const [a, b] = P(p[k] + i * T, p[k + 1] + j * T); k ? g.lineTo(a, b) : g.moveTo(a, b); } if (kapa) g.closePath(); };
+    for (const y of v.y) { ciz(y.p); g.lineCap = "butt"; g.lineWidth = y.w / mpp; g.strokeStyle = y.k > 1 ? "rgba(0,255,140,.22)" : "rgba(0,160,255,.3)"; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = "#00e5ff"; g.stroke(); }
+    for (const b of v.b) { ciz(b.slice(5), true); g.lineWidth = 2; g.strokeStyle = "#ffe600"; g.stroke(); }
+    for (const p of v.r) { ciz(p); g.lineWidth = 2; g.strokeStyle = "#ff3df0"; g.stroke(); }
+  }
+}
+window.hazir = { eksik };
+</script>
