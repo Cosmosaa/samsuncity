@@ -43,3 +43,7 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 ## İlçe fabrikası
 - `ilce/<ilçe>.json`: ilçenin sınırı, renkleri ve kuralları. `npm run fabrika -- <ilçe>` haritayı üretir, denetler, oyunu derler; `--indir` OSM verisini yeniler, `--test` oyun testlerini de yapar.
 - `veri/rapor/<ilçe>.json`: son kontrolün sonucu ve sorunlu yerler. Atakum'un doğu sınırı şimdilik düz bir boylam çizgisidir (36,302), resmî ilçe sınırı değildir.
+
+## Vitrin içleri ve kaplamalar
+- Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`comfy_cafe`, `decor_shop`, `phone_shop`, `witsand_woolshop`, `warm_restaurant`, `st_fagans_interior`), `public/varlik/oda_*.webp`. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
+- Bina kaplamaları 2048 piksel, `arac/yuzey.html` ile üretilir. Otopark çizgilerinin düzeni temsilî, otoparkın yeri OSM'dendir.

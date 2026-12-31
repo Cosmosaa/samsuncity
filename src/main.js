@@ -7,6 +7,7 @@ import { canliKur } from "./canli.js";
 import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
 import { goruntuKur } from "./goruntu.js";
+import { ciziciVer } from "./doku.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -16,7 +17,7 @@ renderer.setPixelRatio(oran);
 // Ekran kartı belleği biterse oyun aynı yerde yeniden açılır (dakikada en çok bir kez)
 renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const s = +sessionStorage.getItem("kayip") || 0; if (Date.now() - s < 60000) return duyur("Ekran kartı belleği yetmedi. Sayfayı yenile."); sessionStorage.setItem("kayip", Date.now()); const o = yaya ? ben : sur; location.search = `?x=${Math.round(o.x)}&z=${Math.round(o.z)}`; });
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = true; ciziciVer(renderer);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.88;
@@ -121,11 +122,19 @@ let gel = null;
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) import("./gelistirici.js").then((m) => { gel = window.sc.gel = m.gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu: () => (yaya ? ben : sur), duyur }); });
 
 // ---- Yer seçme ----
-let bekle = null, son = null, bakis = 0;
+let bekle = null, son = null, bakis = 0, isindi = false;
+/** İlk çizimden önce gölgelendiriciler tek tek derlenir: hepsi birden derlenince zayıf ekran kartının bağlantısı kopuyordu */
+let isit = async () => {
+  isit = () => {}; const gor = new Set(), l = [], son = performance.now() + 15000;
+  while (!scene.environment && performance.now() < son) await new Promise((r) => setTimeout(r, 50));
+  scene.traverse((o) => { if (!o.material || Array.isArray(o.material)) return; const k = [o.material.uuid, o.isInstancedMesh, !!o.instanceColor, o.receiveShadow].join(); if (!gor.has(k)) { gor.add(k); l.push(o); } });
+  for (const o of l) try { renderer.setRenderTarget(goruntu.hedef); const p = renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(null); await p; } catch (e) { renderer.setRenderTarget(null); console.warn("ısınma", e.message); }
+  isindi = true;
+};
 /** Verilen yere en yakın araç yoluna bırakır; harita gelene kadar bekler */
 function git(x, z, ad) { bekle = { x, z, ad, t: performance.now() }; Object.assign(sur, { x, z, vx: 0, vz: 0, dum: 0, y: sehir.yer(x, z) }); $("yukle").classList.remove("bitti"); $("yukle").querySelector("p").textContent = ad ? `${ad} yolunda…` : "Şehir kuruluyor…"; }
 function yerles() {
-  if (!bekle || sehir.mesgul()) return;
+  if (!bekle || sehir.mesgul()) return; if (!isindi) return isit();
   const y = sehir.yol(bekle.x, bekle.z, 390, true) || sehir.yol(bekle.x, bekle.z, 390);
   if (y) { Object.assign(sur, { x: y.x + Math.cos(y.yon) * -y.w * 0.22, z: y.z + Math.sin(y.yon) * y.w * 0.22, yon: y.yon }); }
   sur.adim(2e-3, { yon: 0 });
@@ -276,7 +285,7 @@ renderer.setAnimationLoop((t) => {
   hud(t);
   ayarla(); // tuvali sildiği için çizimden önce
   if (window.sc?.sabit) { const k = window.sc.sabit; camera.position.set(k[0], sehir.yer(k[0], k[1]) + k[2], k[1]); camera.lookAt(k[3], sehir.yer(k[3], k[4]) + k[5], k[4]); } // sınama kamerası
-  renderer.info.reset(); kus ? renderer.render(scene, kamR) : goruntu.ciz(scene, kamR);
+  if (!isindi) return; renderer.info.reset(); kus ? renderer.render(scene, kamR) : goruntu.ciz(scene, kamR);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
 window.sc = { scene, renderer, bellek: () => { let g = 0, d = 0; const v = new Set(); scene.traverse((o) => { if (o.geometry && !v.has(o.geometry)) { v.add(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.count * a.itemSize * (a.array?.BYTES_PER_ELEMENT || 1); } const m = o.material?.map; if (m?.image && !v.has(m)) { v.add(m); d += (m.image.width || 0) * (m.image.height || 0) * 5.3; } }); return { geoMB: Math.round(g / 1e6), dokuMB: Math.round(d / 1e6), kayip: renderer.getContext().isContextLost() }; }, canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };

@@ -14,7 +14,7 @@ const TAKSI = new THREE.Color("#f2b705");
 // ---------------------------------------------------------------- Araç modelleri
 async function aracModelleri(scene) {
   const { j, al } = await paket("arac"), doku = await katmanlar("/varlik/arac.webp", j.katman, 512), sinir = { yakin: 70, uzak: 260 };
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 });
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 }); // boyanın üstünde vernik katı
   const TEKER = `vec3 tz = position; vec3 tn = normal;
     if (tek.x > 0.) { float a = iHal.x / tek.x, c = cos(a), s = sin(a); vec2 q = vec2(tz.y - tek.x, tz.z - tek.y); tz.y = tek.x + q.x * c - q.y * s; tz.z = tek.y + q.x * s + q.y * c; tn.yz = vec2(tn.y * c - tn.z * s, tn.y * s + tn.z * c);
       if (tek.y > 0.) { float d = iHal.y, C = cos(d), S = sin(d), mx = sign(position.x) * iHal.z; vec2 r = vec2(tz.x - mx, tz.z - tek.y); tz.x = mx + r.x * C + r.y * S; tz.z = tek.y - r.x * S + r.y * C; tn.xz = vec2(tn.x * C + tn.z * S, -tn.x * S + tn.z * C); } }`;
@@ -25,7 +25,8 @@ async function aracModelleri(scene) {
       .replace("#include <begin_vertex>", "vec3 transformed = tz; vMal = mal; vRen = mal.w > .5 ? iBoya : ren; vDoku = uv2x; vFren = position.z < -1. ? iHal.w : 0.;");
     s.fragmentShader = "precision highp sampler2DArray; uniform sampler2DArray uDizi; varying vec4 vMal; varying vec3 vRen; varying vec2 vDoku; varying float vFren;\n" + s.fragmentShader
       .replace("#include <map_fragment>", "vec3 dk = vMal.x > -.5 ? texture(uDizi, vec3(vDoku, floor(vMal.x + .5))).rgb : vec3(1.); diffuseColor.rgb = vRen * dk;")
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = vMal.y;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vMal.z;")
+      .replace("#include <roughnessmap_fragment>", "bool govde = vMal.w > .5, camMi = !govde && vMal.y < .06; float roughnessFactor = govde ? .46 : vMal.y;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = govde ? .3 : vMal.z;")
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= govde ? 1. : 0.; if (camMi) material.specularColor = vec3(.16);")
       .replace("#include <emissivemap_fragment>", "if (vFren > 0. && diffuseColor.r > .12 && diffuseColor.r > diffuseColor.g * 3. && vMal.w < .5) totalEmissiveRadiance += vec3(1.4, .05, .02) * vFren;");
   };
   const tip = {};

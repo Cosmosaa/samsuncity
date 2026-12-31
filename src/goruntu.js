@@ -39,6 +39,7 @@ export function goruntuKur(renderer) {
   const sah = new THREE.Scene(), kam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), kare = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mAo); kare.frustumCulled = false; sah.add(kare);
   const y = new THREE.Vector2();
   return {
+    hedef: ana,
     ciz(scene, camera) {
       renderer.getDrawingBufferSize(y); if (y.x !== ana.width || y.y !== ana.height) { ana.setSize(y.x, y.y); ao.setSize(y.x, y.y); }
       u.uBoy.value.copy(y); u.uTers.value.copy(camera.projectionMatrixInverse); u.uIz.value.copy(camera.projectionMatrix); u.uYakin.value = camera.near; u.uUzak.value = camera.far;
