@@ -64,7 +64,7 @@ const DERIN = `
 /** Doku dizisinden "kat" özniteliğine göre okuyan malzeme */
 export async function diziMalzeme(kind, extra = {}) {
   const bina = kind === "bina", sira = (ad, n) => Array.from({ length: n }, (_, i) => `/varlik/${ad}_${i}.webp`);
-  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 10), 10, 2048, 1024, true, THREE.ClampToEdgeWrapping));
+  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 14), 14, 2048, 1024, true, THREE.ClampToEdgeWrapping));
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...extra });
   m.onBeforeCompile = (s) => {
     s.uniforms.uDizi = { value: renk }; s.uniforms.uKab = { value: kab }; if (oda) s.uniforms.uOda = { value: oda };

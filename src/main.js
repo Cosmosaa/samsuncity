@@ -6,7 +6,7 @@ import { surus } from "./araba.js";
 import { canliKur } from "./canli.js";
 import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
-import { goruntuKur } from "./goruntu.js";
+import { goruntuKur, SIKISTIR } from "./goruntu.js";
 import { ciziciVer } from "./doku.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
@@ -39,7 +39,7 @@ const gok = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.Sh
       c = mix(c, vec3(.78,.8,.82), smoothstep(.5, .8, b) * smoothstep(.02, .22, u) * .75);
       float g = max(dot(d, gunes), 0.); c += vec3(1.,.82,.55) * (pow(g, 900.) * 6. + pow(g, 12.) * .13);
       if (var_ > .5) { vec2 q = vec2(fract(atan(d.z, d.x) * .15915494 + .5 + don), asin(clamp(d.y, -1., 1.)) * .31830989 + .5); vec3 f = min(textureLod(foto, q, 0.).rgb * 1.15, vec3(9.)); c = mix(sis, f, smoothstep(.0, .16, d.y)); }
-      gl_FragColor = vec4(c, 1.);
+      gl_FragColor = vec4(c, 1.);${SIKISTIR}
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,

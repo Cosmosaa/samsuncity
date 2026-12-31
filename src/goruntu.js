@@ -1,6 +1,11 @@
 // Son görüntü: sahne önce yüksek duyarlıklı (HDR) hedefe çizilir, sonra köşe ve temas gölgesi eklenip ekrana renk eşlemesiyle basılır
 import * as THREE from "three";
 
+// Kenar yumuşatma parlaklığı sıkıştırılmış renkte yapılır (c / (1 + en parlak kanal)), son geçişte geri açılır.
+// Yoksa güneş alan incecik kenarların tek örneği ortalamayı ezer, araç ve balkon kenarında beyaz noktalar çıkar
+export const SIKISTIR = " gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(0.)); gl_FragColor.rgb /= 1. + max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));\n";
+THREE.ShaderChunk.dithering_fragment += "\n" + SIKISTIR;
+
 export function goruntuKur(renderer) {
   const boy = renderer.getDrawingBufferSize(new THREE.Vector2());
   const derin = new THREE.DepthTexture(boy.x, boy.y, THREE.FloatType);
@@ -30,7 +35,7 @@ export function goruntuKur(renderer) {
     void main() {
       vec2 e = 1. / uBoy; float z = uzak(textureLod(tDerin, vUv, 0.).r), t = 0., w = 0.;
       for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 v = vUv + vec2(float(i), float(j)) * e; float k = max(.001, 1. - abs(uzak(textureLod(tDerin, v, 0.).r) - z) / (.02 * z + .12)); t += texture2D(tAo, v).r * k; w += k; }
-      vec3 c = texture2D(tRenk, vUv).rgb; float a = t / w, isik = dot(c, vec3(.3, .55, .15));
+      vec3 c = texture2D(tRenk, vUv).rgb; c /= max(.004, 1. - max(c.r, max(c.g, c.b))); float a = t / w, isik = dot(c, vec3(.3, .55, .15));
       c *= mix(vec3(a), vec3(1.), .35 * smoothstep(.3, 1.4, isik)) * mix(vec3(1.), vec3(1.03, 1., .96), 1. - a); // güneş alan yüzde gölge hafifler
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>

@@ -69,3 +69,8 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Market camındaki ikişerli haftalık broşürler: Commons, "Esenyurttaki bir A101 şubesinin gece görünümü.jpg", 4 Ekim 2026. Broşürlerin içi simgeseldir; öteki marketlere de uygulanması varsayımdır.
 - Camla kapatılmış balkonlar: Panoramax sokak fotoğrafları (MetehanOzyurek, CC BY-SA 4.0, Temmuz-Eylül 2025). Hangi balkonun kapalı olduğu ve oran (0,45) temsilîdir.
 - Panoramax'ta bulunan fotoğraflar Atakum'un çarşı caddelerini kapsamıyor (çevre yolu ve doğu sınırı); KartaView sorgusu yanıt vermedi.
+
+## İç mekânlar: ofis, otel lobisi, spor salonu, banka (oda_10–oda_13)
+- Dördü de `arac/oda.html` içinde kodla modellendi; dışarıdan görsel alınmadı.
+- İç mekân, işletmenin **adına ve türüne** göre seçilir. O işletmenin gerçek içi değildir, temsilidir (doğrulanmadı).
+- Adından ne iş yaptığı anlaşılmayan işletmelere ofis konur (varsayım).
