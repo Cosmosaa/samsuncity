@@ -145,7 +145,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
           for (; s < L - 5; s += 5.6 + (R() < 0.45 ? R() * 40 : R() * 1.5)) {
             if (R() < 0.35) continue;
             const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = y.w / 2 + 0.35, x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
-            if (sehir.carp(x, z, 1.1, t)) continue;
+            if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3)) continue;
             const a = giydir(R, { tip: sec(R, AGIR.slice(0, 8)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
             otur(a, 1); l.push(a);
           }
@@ -314,6 +314,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   let isindi = false;
   /** oyuncu: { x, z, yon, hiz } listesi (araba ve/veya yürüyen) */
   function guncelle(dt, x, z, oyuncu, camera, benim, ben) {
+    oyuncu = oyuncu.concat(ek);
     if (!isindi && dugum.size) { for (let i = 0; i < arac * 6 && trafik.length < arac; i++) aracDogur(x, z, true); for (let i = 0; i < yaya * 5 && insan.length < yaya; i++) yayaDogur(x, z, true); isindi = true; }
     if (trafik.length < arac) for (let i = 0; i < 3; i++) aracDogur(x, z, false);
     if (insan.length < yaya) for (let i = 0; i < 3; i++) yayaDogur(x, z, false);
@@ -331,12 +332,13 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     for (const a of insan) { const D = gor(a, 1.6); if (D >= 0) IM.ciz(a, D); }
     AM.bitir(); IM.bitir();
   }
-  function* yakinlar(x, z, R) { for (const a of trafik) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; for (const [k, l] of park) { const [i, j] = k.split("_"); if (x < i * T - R || x > i * T + T + R || z < j * T - R || z > j * T + T + R) continue; for (const a of l) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; } }
+  const ek = []; // tramvay bölümleri
+  function* yakinlar(x, z, R) { for (const a of ek) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; for (const a of trafik) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; for (const [k, l] of park) { const [i, j] = k.split("_"); if (x < i * T - R || x > i * T + T + R || z < j * T - R || z > j * T + T + R) continue; for (const a of l) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; } }
   /** Daireyi araçlardan dışarı iter */
   function carp(x, z, R, vx = 0, vz = 0) {
     let s = null;
     for (const a of yakinlar(x, z, 8)) {
-      const t = AM.tip[a.tip], S = Math.sin(a.yon), C = Math.cos(a.yon), dx = x - a.x, dz = z - a.z, f = dx * S + dz * C, y = dx * C - dz * S, hf = t.boy / 2, hy = t.en / 2 - 0.08;
+      const t = a.olcu || AM.tip[a.tip], S = Math.sin(a.yon), C = Math.cos(a.yon), dx = x - a.x, dz = z - a.z, f = dx * S + dz * C, y = dx * C - dz * S, hf = t.boy / 2, hy = t.en / 2 - 0.08;
       const cf = Math.max(-hf, Math.min(hf, f)), cy = Math.max(-hy, Math.min(hy, y)); let ef = f - cf, ey = y - cy, D = Math.hypot(ef, ey), it;
       if (D > R) continue;
       if (D < 1e-4) { const df = hf - Math.abs(f), dy = hy - Math.abs(y); if (dy < df) { ef = 0; ey = Math.sign(y) || 1; it = dy + R; } else { ey = 0; ef = Math.sign(f) || 1; it = df + R; } } else { ef /= D; ey /= D; it = R - D; }
@@ -347,12 +349,12 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   }
   /** Yakındaki araca binilir: şehirden alınır, oyuncunun olur */
   function bin(x, z) {
-    let e = null; for (const a of yakinlar(x, z, 6)) { const d = Math.hypot(a.x - x, a.z - z); if (d < AM.tip[a.tip].boy / 2 + 1.6 && (!e || d < e.d)) e = { d, a }; }
+    let e = null; for (const a of yakinlar(x, z, 6)) { if (a.tram) continue; const d = Math.hypot(a.x - x, a.z - z); if (d < AM.tip[a.tip].boy / 2 + 1.6 && (!e || d < e.d)) e = { d, a }; }
     if (!e) return null;
     const i = trafik.indexOf(e.a); if (i >= 0) trafik.splice(i, 1); else for (const l of park.values()) { const k = l.indexOf(e.a); if (k >= 0) l.splice(k, 1); }
     return e.a;
   }
   const birak = (a) => { const k = `${Math.floor(a.x / T)}_${Math.floor(a.z / T)}`; park.get(k)?.push({ ...a, park: true, fren: 0 }); };
   const bosalt = () => { trafik.length = insan.length = 0; isindi = false; };
-  return { AM, IM, trafik, insan, park, guncelle, carp, bin, birak, bosalt, dugum };
+  return { AM, IM, ek, trafik, insan, park, guncelle, carp, bin, birak, bosalt, dugum };
 }

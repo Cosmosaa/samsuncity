@@ -1,0 +1,13 @@
+// Atakum görüntüleri: başlangıç, kuş bakışı sahil, tramvay, tabela, plaj
+export default async ({ send, js, shot, sleep }) => {
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: "http://localhost:4400/" }); for (let i = 0; i < 110 && !(await js("!!window.hazir")); i++) await sleep(250);
+  const o = "E:/askergame/samsuncity/.indir/e", cam = (x, y, z, a, b, c) => js(`window.kameraEl=c=>{c.position.set(${x},${y},${z});c.lookAt(${a},${b},${c});c.fov=60;c.updateProjectionMatrix()};1`);
+  await sleep(2500); await shot(o + "0.png"); console.log(await js("JSON.stringify({...sc.durum(),tram:sc.sahil.tram.length,parca:sc.sahil.parcalar.length,don:sc.sahil.TUR.map(t=>t.im.count)})"));
+  const [x, z] = JSON.parse(await js("JSON.stringify([sc.sur.x,sc.sur.z])"));
+  await cam(x - 60, 75, z - 230, x + 60, 0, z + 60); await sleep(900); await shot(o + "1.png");
+  console.log(await js(`(()=>{const p=sc.sahil.parcalar;const h=p[0];if(!h)return "tramvay yakında yok";window.kameraEl=c=>{const h=sc.sahil.parcalar[0];if(!h)return;const s=Math.sin(h.yon),k=Math.cos(h.yon);const X=h.x+s*13+k*7,Z=h.z+k*13-s*7;c.position.set(X,sc.sehir.yer(X,Z)+2.6,Z);c.lookAt(h.x-s*4,sc.sehir.yer(h.x,h.z)+1.7,h.z-k*4);c.fov=60;c.updateProjectionMatrix()};return "tramvay "+h.hiz.toFixed(1)})()`)); await sleep(700); await shot(o + "2.png");
+  console.log(await js(`(()=>{let e=null;for(const t of sc.sehir.parca.values())for(const q of t.veri?.s||[]){const X=q[0]+t.i*400,Z=q[1]+t.j*400;let n=0;for(const w of t.veri.s)if(Math.hypot(w[0]-q[0],w[1]-q[1])<40)n++;if([4,8,11].some(d=>sc.sehir.carp(X+q[2]*d,Z+q[3]*d,.6)))continue;if(!e||n>e.n)e={n,X,Z,q}}if(!e)return "tabela yok";const {X,Z,q}=e,y=sc.sehir.yer(X,Z);window.kameraEl=c=>{c.position.set(X+q[2]*10-q[3]*5,y+2,Z+q[3]*10+q[2]*5);c.lookAt(X,y+2.8,Z);c.fov=60;c.updateProjectionMatrix()};return sc.sehir.M.adlar[q[5]]})()`)); await sleep(700); await shot(o + "3.png");
+  console.log(await js(`(()=>{let e=null;for(const t of sc.sehir.parca.values()){const n=t.veri?.n||[];for(let i=0;i<n.length;i+=4)if(n[i]===3){const X=n[i+1]+t.i*400,Z=n[i+2]+t.j*400,d=Math.hypot(X-sc.sur.x,Z-sc.sur.z);if(!e||d<e.d)e={d,X,Z}}}if(!e)return "semsiye yok";const y=sc.sehir.yer(e.X,e.Z);window.kameraEl=c=>{c.position.set(e.X+9,y+2.4,e.Z+3);c.lookAt(e.X-6,y+1.2,e.Z-4);c.fov=60;c.updateProjectionMatrix()};return "plaj "+e.d.toFixed(0)})()`)); await sleep(700); await shot(o + "4.png");
+  await js("window.kameraEl=null;window.surucu=()=>({gaz:true,yon:0});1"); await sleep(3500); await shot(o + "5.png"); console.log(await js("JSON.stringify(sc.durum())"));
+};

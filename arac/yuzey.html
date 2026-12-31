@@ -6,6 +6,7 @@ const im = (u) => new Promise((a, b) => { const i = new Image(); i.onload = () =
 const foto = async (ad) => ({ renk: await im(`${Y}${ad}/${ad}_1K-JPG_Color.jpg`), nor: await im(`${Y}${ad}/${ad}_1K-JPG_NormalGL.jpg`) });
 const tv = (s = S, h = s) => { const c = document.createElement("canvas"); c.width = s; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
 const [SIVA, BETON, ASF, TAS, TOPRAK] = await Promise.all(["PaintedPlaster017", "Concrete034", "Asphalt025C", "PavingStones128", "Ground048"].map(foto));
+const KUM = { renk: await im(Y + "kum/diff.jpg"), nor: await im(Y + "kum/nor_gl.jpg") };
 const KIREMIT = await im("/varlik/kiremit_renk.jpg"), CIMEN = await im("/varlik/cimen_renk.jpg");
 /** Katman: c renk, h yükseklik (gri 128 = yüzey), p pürüz (gri) */
 function katman(f, tekrar, filtre, puruz, guc) {
@@ -65,8 +66,7 @@ const sanayi = () => {
   k.kut(300, 640, 330, 384, "#8f979c", -0.4, 0.45); for (let y = 640; y < S; y += 16) k.kut(300, y, 330, 5, "rgba(0,0,0,.22)", -0.7); k.golge(300, 640, 330, 40, 0.5); // kepenk
   leke(k, 90, 0.2); return k;
 };
-const AD = ["MARKET", "ECZANE", "FIRIN", "BERBER", "PİDE SALONU", "GİYİM", "KIRTASİYE", "TELEFON", "ÇAY OCAĞI", "MANAV", "KASAP", "LOKANTA", "KUYUMCU", "EMLAK", "TERZİ", "AYAKKABI"];
-const TB = ["#9c241f", "#0f7a45", "#7a4a1e", "#1f4f86", "#b5301c", "#262629", "#24638a", "#d0571a", "#2c5a35", "#3f7d2b", "#8a1d1d", "#5b2320", "#2b2417", "#1d3e63", "#4a4360", "#2f2f33"];
+const TB = ["#5d3a35", "#3d5a4c", "#6b5a45", "#3b4c60", "#6e4038", "#3a3b3e", "#46606e", "#7a5a40", "#46584a", "#566048", "#5a3a3a", "#4e3d3b", "#3b382f", "#3d4a5a", "#4a4854", "#454548"]; // uydurma ad yazılmaz; gerçek mekân adları OSM'den, src/sahil.js
 const dukkan = () => {
   const k = katman(SIVA, 2, "brightness(1.05)", 0.9, 1);
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
@@ -81,7 +81,6 @@ const dukkan = () => {
     k.golge(x + 14, y + 74, 228, 34, 0.7);
     // Tabela
     k.kut(x + 5, y + 14, 246, 56, TB[n], 0.7, 0.45); k.c.fillStyle = "rgba(255,255,255,.12)"; k.c.fillRect(x + 5, y + 14, 246, 6);
-    k.c.fillStyle = n === 12 ? "#e8c56a" : "#fbf8f0"; k.c.textAlign = "center"; k.c.textBaseline = "middle"; let p = 38; do k.c.font = `700 ${p--}px "Segoe UI",Arial`; while (k.c.measureText(AD[n]).width > 220); k.c.fillText(AD[n], x + 128, y + 44);
     if (n % 3 === 1) { k.kut(x + 8, y + 70, 240, 30, null, 0.9, 0.9); for (let q = 0; q < 12; q++) { k.c.fillStyle = q % 2 ? "#ece8de" : TB[n]; k.c.fillRect(x + 8 + q * 20, y + 70, 20, 30); } k.golge(x + 8, y + 100, 240, 36, 0.6); } // tente
     k.kut(x, y + 242, 256, 14, "#6a6762", 0.3, 0.5);
   }
@@ -98,16 +97,17 @@ function asfalt(cizgiler) {
   for (const [u, w, b] of cizgiler) for (let y = 0; y < b * S; y += 4) for (let x = u * S - w / 2; x < u * S + w / 2; x += 4) { const a = r(); if (a > 0.07) { k.c.fillStyle = `rgba(226,223,212,${0.62 + a * 0.3})`; k.c.fillRect(x, y, 4, 4); } } // aşınmış boya
   return k;
 }
+const ray = () => { const k = katman(ASF, 3, "brightness(3) saturate(.5) sepia(.25) contrast(1.4)", 0.95, 2); for (let i = 0; i < 9000; i++) { const v = 90 + r() * 110, s = 5 + r() * 9; k.kut(r() * S, r() * S, s, s, `rgba(${v},${v - 5},${v - 12},.75)`, r() * 0.7 - 0.35); } for (let i = 0; i < 6; i++) { const y = i * S / 6 + 50; k.kut(90, y, S - 180, 72, "#a7a49c", 0.5, 0.85); k.golge(90, y + 72, S - 180, 14, 0.5); } for (const u of [0.261, 0.739]) { k.kut(u * S - 24, 0, 48, S, "rgba(50,40,34,.75)", 0.5, 0.8); k.kut(u * S - 12, 0, 24, S, "#b9bcbe", 1, 0.22); } return k; };
 const duz = (f, t, fl, p, g) => katman(f, t, fl, p, g);
 const BINA = [cephe(false), cephe(true), sanayi(), dukkan(), tas(), duz(KIREMIT, 1, "none", 0.85, 0), duz(BETON, 1, "brightness(.74)", 0.95, 1), kursun()];
-const YOL = [asfalt([[0.028, 18, 1], [0.972, 18, 1], [0.5, 18, 0.45]]), asfalt([[0.028, 18, 1], [0.972, 18, 1], [1 / 3, 16, 0.4], [2 / 3, 16, 0.4]]), asfalt([]), duz(TAS, 1, "saturate(.45) brightness(1.02)", 0.85, 1), duz(TOPRAK, 2, "saturate(.55) brightness(1.9)", 1, 1), duz(CIMEN, 2, "brightness(1.15)", 1, 0)];
+const YOL = [asfalt([[0.028, 18, 1], [0.972, 18, 1], [0.5, 18, 0.45]]), asfalt([[0.028, 18, 1], [0.972, 18, 1], [1 / 3, 16, 0.4], [2 / 3, 16, 0.4]]), asfalt([]), duz(TAS, 1, "saturate(.4) contrast(.55) brightness(1.05)", 0.85, 1), duz(TOPRAK, 2, "saturate(.55) brightness(1.9)", 1, 1), duz(CIMEN, 2, "brightness(1.15)", 1, 0), ray(), duz(KUM, 2, "brightness(1.05)", 1, 1)];
 const b64 = async (c, q) => { const b = await new Promise((a) => c.toBlob(a, "image/webp", q)), f = new FileReader(); return new Promise((a) => { f.onload = () => a(f.result.split(",")[1]); f.readAsDataURL(b); }); };
 const N = 512;
 function kabartma(k) {
   const kuc = (c) => { const g = tv(N); g.drawImage(c, 0, 0, N, N); return g.getImageData(0, 0, N, N).data; }, h = kuc(k.h.canvas), p = kuc(k.p.canvas), out = new ImageData(N, N), n = tv(N);
   n.fillStyle = "rgb(128,128,255)"; n.fillRect(0, 0, N, N); if (k.f.nor && k.guc) { const w = N / k.tekrar; for (let i = 0; i < k.tekrar; i++) for (let j = 0; j < k.tekrar; j++) n.drawImage(k.f.nor, i * w, j * w, w, w); }
   const f = n.getImageData(0, 0, N, N).data, H = (x, y) => h[(((y + N) % N) * N + ((x + N) % N)) * 4] / 127;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, dx = (H(x + 1, y) - H(x - 1, y)) * 0.8, dy = (H(x, y - 1) - H(x, y + 1)) * 0.8, L = 1 / Math.hypot(dx, dy, 1); out.data[i] = 128 + 127 * Math.max(-1, Math.min(1, -dx * L + (f[i] / 127.5 - 1) * k.guc)); out.data[i + 1] = 128 + 127 * Math.max(-1, Math.min(1, -dy * L + (f[i + 1] / 127.5 - 1) * k.guc)); out.data[i + 2] = p[i]; out.data[i + 3] = 255; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, G = p[i] > 180 ? k.guc : 0, dx = (H(x + 1, y) - H(x - 1, y)) * 0.8, dy = (H(x, y - 1) - H(x, y + 1)) * 0.8, L = 1 / Math.hypot(dx, dy, 1); out.data[i] = 128 + 127 * Math.max(-1, Math.min(1, -dx * L + (f[i] / 127.5 - 1) * G)); out.data[i + 1] = 128 + 127 * Math.max(-1, Math.min(1, -dy * L + (f[i + 1] / 127.5 - 1) * G)); out.data[i + 2] = p[i]; out.data[i + 3] = 255; }
   n.putImageData(out, 0, 0); return n.canvas;
 }
 async function serit(l, S, q) { const g = tv(S, S * l.length); l.forEach((c, i) => { g.setTransform(1, 0, 0, -1, 0, i * S + S); g.drawImage(c, 0, 0, S, S); }); return b64(g.canvas, q); } // satır 0 = alt kenar

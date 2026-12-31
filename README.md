@@ -8,10 +8,13 @@ Gerçek olan: yollar, sokak adları, bina yerleri ve tabanları, kıyı, tepeler
 
 ## Kaynaklar
 - Yollar, sahil, parklar, adlar ve binaların bir bölümü: © OpenStreetMap katkıcıları, ODbL
-- Diğer binalar: Microsoft Global ML Building Footprints, ODbL
+- Atakum bütünüyle OSM'dendir (bina, yol, tramvay, durak, plaj, mekân adı; Overpass ile indirildi)
+- OSM'de binaları henüz çizilmemiş mahallelerde dolgu: Microsoft Global ML Building Footprints, ODbL
 - Zemin: Sentinel-2 cloudless 2016, s2maps.eu, EOX IT Services GmbH, CC BY 4.0 (değiştirilmiş Copernicus Sentinel verisi)
 - Yükseklik: Mapzen/AWS Terrain Tiles
 - Kiremit, çimen, gök, yaprak ve kabuk: Horn Rush projesinden (Poly Haven ve ambientCG, CC0)
+
+- İşletme adları: OpenStreetMap ve Overture Maps Foundation places 2026-12-16 (Meta, Foursquare, AllThePlaces, Microsoft ve diğerleri; CDLA Permissive 2.0, Apache 2.0, CC0), https://docs.overturemaps.org/attribution/
 
 ## Modeller
 Araçlar CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sadeleştirildi ve yeniden boyandı:
@@ -28,4 +31,6 @@ Araçlar CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sadeleştiril
 İnsanlar: Microsoft Rocketbox Avatar Library, MIT lisansı, Copyright (c) Microsoft Corporation, https://github.com/microsoft/Microsoft-Rocketbox (sadeleştirildi, yürüyüş kareleri pişirildi)
 
 ## Yüzeyler
-ambientCG, CC0: PaintedPlaster017, Concrete034, Asphalt025C, PavingStones128, Ground048. Pencere, balkon, vitrin ve yol çizgileri arac/yuzey.html içinde çizildi; dükkân adları uydurmadır.
+ambientCG, CC0: PaintedPlaster017, Concrete034, Asphalt025C, PavingStones128, Ground048. Pencere, balkon, vitrin ve yol çizgileri arac/yuzey.html içinde çizildi.
+Kum: Poly Haven coast_sand_01, CC0.
+Tahmin olanlar: palmiye, şemsiye, lamba yerleri, kat sayıları, cephe renkleri; tramvay modeli birebir kopya değildir.

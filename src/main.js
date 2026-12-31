@@ -4,6 +4,7 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { sehirKur } from "./sehir.js";
 import { surus } from "./araba.js";
 import { canliKur } from "./canli.js";
+import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
@@ -61,7 +62,7 @@ deniz.receiveShadow = true;
 scene.add(deniz);
 
 const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
-const canli = await canliKur(scene, sehir), sur = surus(sehir, canli);
+const canli = await canliKur(scene, sehir), sahil = await sahilKur(scene, sehir), sur = surus(sehir, canli);
 // Oyuncunun arabası ve kendisi
 const benim = { tip: "suv", boya: new THREE.Color("#b3261e") }, ben = { kim: 7, faz: 0, dur: true, boy: 1, x: 0, y: 0, z: 0, yon: 0, hiz: 0, yaya: true };
 let yaya = false;
@@ -201,7 +202,7 @@ function ayarla() {
 }
 
 const saat = new THREE.Clock();
-{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer[0]; git(m.x, m.z, m.ad); }
+{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === "Atakum Sahil"); git(m.x, m.z, m.ad); }
 let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());
@@ -222,6 +223,7 @@ renderer.setAnimationLoop((t) => {
   Object.assign(benim, { x: sur.x, y: sur.y, z: sur.z, yon: sur.yon, egimX: sur.egimX + THREE.MathUtils.clamp((sur.ivme || 0) * 0.003, -0.03, 0.03), egimZ: sur.egimZ + sur.don * sur.hiz * 0.005, yol: sur.yol, dum: sur.dum });
   kamera(dt);
   camera.updateMatrixWorld();
+  if (!bekle) { sahil.guncelle(dt, o.x, o.z, o); canli.ek.length = 0; canli.ek.push(...sahil.parcalar); }
   if (!bekle) canli.guncelle(dt, o.x, o.z, yaya ? [ben] : [sur], camera, yaya ? null : benim, yaya ? ben : null);
   // Gölge kutusu dokuya oturtulur ki yürürken titremesin
   const q = 260 / 2048, sx = Math.round(o.x / q) * q, sz = Math.round(o.z / q) * q;
@@ -233,4 +235,4 @@ renderer.setAnimationLoop((t) => {
   renderer.render(scene, camera);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
-window.sc = { canli, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };
+window.sc = { canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };
