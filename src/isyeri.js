@@ -16,4 +16,12 @@ let logo = null;
 export const logoYukle = async () => { try { const oku = async (ad) => { const [yer, b] = await Promise.all([fetch(`/varlik/${ad}.json`).then((r) => r.json()), fetch(`/varlik/${ad}.webp`).then((r) => r.blob())]), im = await createImageBitmap(b); return Object.entries(yer).map(([k, q]) => [k, [...q.slice(0, 4), im, q[4]]]); }; const [zincir, yerel] = await Promise.all([oku("logo"), oku("logo-yerel")]); logo = { yer: Object.fromEntries([...yerel, ...zincir]) }; } catch (e) { console.warn("logo okunamadı", e.message); } };
 /** Logoyu verilen kutuya ortalar; logosu yoksa false döner */
 export function logoCiz(g, ad, x, y, w, h, pay = 0.84) { const q = logo?.yer[ad]; if (!q) return false; const s = Math.min((w * 0.94) / q[2], (h * pay) / q[3]), W = q[2] * s, H = q[3] * s; g.imageSmoothingQuality = "high"; g.drawImage(q[4], q[0], q[1], q[2], q[3], x + (w - W) / 2, y + (h - H) / 2, W, H); return true; }
+const baskin = new Map();
+/** Markanın belirgin rengi (tente için): renkli zemin, yoksa logodaki en doygun renk; ikisi de yoksa null */
+export function markaRenk(ist) {
+  if (baskin.has(ist)) return baskin.get(ist); const doy = (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255; let c = null; const z = MARKA[ist]?.[0] || logo?.yer[ist]?.[5], q = logo?.yer[ist];
+  if (z && doy(...[1, 3, 5].map((i) => parseInt(z.slice(i, i + 2), 16))) > 0.2) c = z;
+  else if (q) { const k = document.createElement("canvas"); k.width = 48; k.height = 16; const g = k.getContext("2d", { willReadFrequently: true }); g.drawImage(q[4], q[0], q[1], q[2], q[3], 0, 0, 48, 16); const d = g.getImageData(0, 0, 48, 16).data; let t = 0, R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) { const s = d[i + 3] > 128 ? doy(d[i], d[i + 1], d[i + 2]) : 0; if (s < 0.3) continue; const w = s * s; t += w; R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; } if (t > 3) c = "#" + [R, G, B].map((v) => Math.round((v / t) * 0.85).toString(16).padStart(2, "0")).join(""); }
+  baskin.set(ist, c); return c;
+}
 export const logoVar = (ad) => !!logo?.yer[ad];

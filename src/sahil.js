@@ -1,7 +1,7 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { tabelaRenk, logoYukle, logoCiz, logoVar } from "./isyeri.js";
+import { tabelaRenk, logoYukle, logoCiz, logoVar, markaRenk } from "./isyeri.js";
 import { palmiyeKur, citKur } from "./palmiye.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
@@ -71,7 +71,8 @@ export async function sahilKur(scene, sehir) {
   const kumas = cift.clone(); kumas.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "vColor = color;\n#ifdef USE_INSTANCING_COLOR\n if (color.r > .85) vColor *= instanceColor;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>\n vCam = max(step(distance(color, vec3(.2122, .3231, .3663)), .02), step(distance(color, vec3(.0242, .0319, .0369)), .004)); vYer = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;").replace("void main() {", "varying float vCam; varying vec3 vYer;\nvoid main() {");
     // Balkon camı gökyüzünü yansıtır; sıvalı yüzde hafif kir ve pütür vardır
     s.fragmentShader = s.fragmentShader.replace("void main() {", "varying float vCam; varying vec3 vYer; float hs(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); } float gr(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hs(i), hs(i + vec3(1, 0, 0)), f.x), mix(hs(i + vec3(0, 1, 0)), hs(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hs(i + vec3(0, 0, 1)), hs(i + vec3(1, 0, 1)), f.x), mix(hs(i + vec3(0, 1, 1)), hs(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nvoid main() {")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n float yk = 1. - smoothstep(8., 40., length(vViewPosition)); diffuseColor.rgb *= vCam > .5 ? vec3(.55) : vec3(.86 + .16 * gr(vYer * vec3(1.1, .5, 1.1)) + (gr(vYer * 38.) - .5) * .1 * yk);").replace("#include <roughnessmap_fragment>", "float roughnessFactor = vCam > .5 ? .07 : roughness;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCam > .5 ? .55 : 0.;"); };
+      .replace("#include <color_fragment>", "#include <color_fragment>\n float yk = 1. - smoothstep(8., 40., length(vViewPosition)); diffuseColor.rgb *= vCam > .5 ? vec3(.55) : vec3(.86 + .16 * gr(vYer * vec3(1.1, .5, 1.1)) + (gr(vYer * 38.) - .5) * .1 * yk);").replace("#include <roughnessmap_fragment>", "float roughnessFactor = vCam > .5 ? .07 : roughness;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCam > .5 ? .55 : 0.;")
+      .replace("#include <emissivemap_fragment>", "if (vCam > .5) { vec3 bk = normalize(vViewPosition), yn = reflect(-bk, normal); float yuk = dot(yn, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)), fr = .13 + .6 * pow(1. - abs(dot(bk, normal)), 3.); float dal = gr(vYer * vec3(.9, .35, .9)); totalEmissiveRadiance += mix(vec3(.34, .33, .31) * (.55 + .5 * dal), vec3(.50, .64, .80), smoothstep(-.08, .3, yuk + (dal - .5) * .25)) * fr; }"); };
   // [geometri, malzeme, en çok, görünme uzaklığı, zemin payı]
   const [mMasa] = await Promise.all([model("masa"), logoYukle()]);
   const cokla = (l, n) => { const im = l.map((q) => { const m = new THREE.InstancedMesh(q.geo, q.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); for (const m of im.slice(1)) m.instanceMatrix = im[0].instanceMatrix; return im; };
@@ -86,6 +87,8 @@ export async function sahilKur(scene, sehir) {
   const BAL = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
   const TEN = ["#8c1f2b", "#23443a", "#f1e9d8", "#2b3a55", "#3a3a3c", "#b4552d"].map((c) => new THREE.Color(c)), SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
+  // Tente dükkânın kendi renginde; markası bilinmeyende temsilî
+  const tenteRenk = (t, d, i) => { const k = (t.tente ||= new Map()); if (!k.has(i)) { const s = t.veri.s?.find((q) => Math.hypot(q[0] - d[i + 1], q[1] - d[i + 2]) < 0.5), c = s && markaRenk(sehir.M.adlar[s[5]]); k.set(i, c ? new THREE.Color(c) : null); } return k.get(i); };
   let sx = 1e9, sz = 1e9, sn = -1, tahmini = false;
   function donat(x, z) {
     let n = 0; for (const t of sehir.parca.values()) if (t.veri) n++;
@@ -96,14 +99,14 @@ export async function sahilKur(scene, sehir) {
     { const l = []; for (const t of sehir.parca.values()) { const d = t.klima; if (!d || x < t.i * T - 75 || x > t.i * T + T + 75 || z < t.j * T - 75 || z > t.j * T + T + 75) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < 75) l.push([u, X, d[i + 1], Z, d[i + 3]]); } }
       if (l.length > 220) l.sort((a, b) => a[0] - b[0]); const n = Math.min(220, l.length); for (let i = 0; i < n; i++) KLIMA[0].setMatrixAt(i, M.compose(V.set(l[i][1], l[i][2], l[i][3]), Q.setFromAxisAngle(U, l[i][4]), B1)); for (const m of KLIMA) (m.count = n), (m.visible = n > 0); KLIMA[0].instanceMatrix.needsUpdate = true; }
     const l = TUR.map(() => []);
-    for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
+    for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push(d[i] === 13 ? [u, X, Z, d[i + 3], tenteRenk(t, d, i)] : [u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
       const q = l[k]; let yn = 0; if (t.yk || q.length > t.n) q.sort((a, b) => a[0] - b[0]);
       if (t.yk) { while (yn < q.length && yn < 90 && q[yn][0] < t.ys) yn++; for (const m of t.yk) (m.count = yn), (m.visible = yn > 0); }
       const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 ? 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b)); };
       if (t.yk) { for (let i = 0; i < yn; i++) t.yk[0].setMatrixAt(i, yer(i)); t.yk[0].instanceMatrix.needsUpdate = true; q.splice(0, yn); }
       t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
-      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = 1; t.im.setMatrixAt(i, t.yk ? yer(i) : M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
+      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = 1; t.im.setMatrixAt(i, t.yk ? yer(i) : M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, q[i][4] || TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
       B1.setScalar(1); for (const q of t.kardes || []) (q.count = t.im.count), (q.visible = t.im.visible); t.im.instanceMatrix.needsUpdate = true; if (t.im.instanceColor) t.im.instanceColor.needsUpdate = true;
     });
   }
@@ -153,6 +156,10 @@ export async function sahilKur(scene, sehir) {
     });
     cikma.forEach((li, ci) => {
       const [x, z, nx, nz, en, ad, tur, ust] = l[li], ist = sehir.M.adlar[ad], i = n + ci, x0 = (i % K) * CW, y0 = Math.floor(i / K) * S, w2 = S * 2, [zm] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); logoCiz(g, ist, x0, y0, w2, S, 0.8); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, w2 - 2, S - 2);
+      if (tur === 2 || tur === 6 || tur === 9) for (const [ax, az, bx, bz, h0] of l[li].serit || []) { // camdaki marka bandı: göz hizasında şerit, ortasında logo (yeri temsilî)
+        const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz2 = (bz - az) / L, sg = ux * nz - uz2 * nx < 0 ? -1 : 1, y = h0 - 1.33, bu = (x0 + w2 + 12) / c.width, bv = 1 - (y0 + S / 2) / c.height;
+        for (const [m, w, d, kk] of [[L / 2, L / 2 - 0.1, 0.035, 0], [L / 2, 0.3, 0.045, 1]]) { const q = p.length / 3; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const s = m + a * w * sg; p.push(ax + ux * s + nx * d, y + b * 0.3, az + uz2 * s + nz * d); no.push(nx, 0, nz); uv.push(...(kk ? [(x0 + (a < 0 ? 2 : w2 - 2)) / c.width, 1 - (y0 + (b ? 2 : S - 2)) / c.height] : [bu, bv])); } ix.push(q, q + 1, q + 2, q, q + 2, q + 3); }
+      }
       const rx = nz, rz = -nx, ox = x + rx * (en / 2 - 0.1), oz = z + rz * (en / 2 - 0.1), y1 = ust + 2.66, y2 = y1 + 0.56, a = 0.26, b = 1.38, u0 = (x0 + 1) / c.width, u1 = (x0 + w2 - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height, um = (x0 + w2 + 12) / c.width, vm = 1 - (y0 + S / 2) / c.height;
       const yuz = (P, N, UV) => { const q = p.length / 3; P.forEach((k, j) => { p.push(...k); no.push(...N); uv.push(...UV[j]); }); ix.push(q, q + 1, q + 2, q, q + 2, q + 3); }, nk = (d, t, h) => [ox + nx * d + rx * t, h, oz + nz * d + rz * t], T = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], D = Array(4).fill([um, vm]);
       yuz([nk(b, 0.09, y1), nk(a, 0.09, y1), nk(a, 0.09, y2), nk(b, 0.09, y2)], [rx, 0, rz], T); yuz([nk(a, -0.09, y1), nk(b, -0.09, y1), nk(b, -0.09, y2), nk(a, -0.09, y2)], [-rx, 0, -rz], T);

@@ -55,7 +55,7 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - `veri/rapor/<ilçe>.json`: son kontrolün sonucu ve sorunlu yerler. Atakum'un doğu sınırı şimdilik düz bir boylam çizgisidir (36,302), resmî ilçe sınırı değildir.
 
 ## Vitrin içleri ve kaplamalar
-- Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`comfy_cafe`, `decor_shop`, `phone_shop`, `warm_restaurant`, `st_fagans_interior`), `public/varlik/oda_0..5.webp`. Market ve giyim mağazası içi (`oda_6`, `oda_7`) `arac/oda.html` ile modellendi. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
+- Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`oda_0`, `oda_1`, `oda_2`, `oda_5`: `comfy_cafe`, `decor_shop`, `phone_shop` ve bir bekleme salonu). Kuaför, lokanta, market, giyim, eczane ve pastane içi (`oda_3`, `oda_4`, `oda_6`-`oda_9`) `arac/oda.html` ile modellendi. Camdaki logolu bandın ve tentenin yeri de temsilîdir. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
 - Bina kaplamaları 2048 piksel, `arac/yuzey.html` ile üretilir. Otopark çizgilerinin düzeni temsilî, otoparkın yeri OSM'dendir.
 
 ## Refüj, palmiye ve zemin

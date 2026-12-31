@@ -57,6 +57,7 @@ function leafMaterial(tint, sway) {
       .replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;",
         "vec3 irradiance = (dotNL * .85 + .13 + vec3(1.05, 1., .45) * pow(saturate(dot(-geometryViewDir, directLight.direction)), 3.) * .7) * directLight.color;"));
   };
+  const o2 = mat.onBeforeCompile; mat.onBeforeCompile = (s) => { o2(s); s.fragmentShader = s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse += diffuseColor.rgb * mix(vec3(.10, .11, .09), vec3(.19, .22, .25), normal.y * .5 + .5);"); }; // Lambert çevre ışığını almaz: gölgedeki taç gökten aydınlanır
   mat.customProgramCacheKey = () => "agac" + sway;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42 });
   return { mat, depth };

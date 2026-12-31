@@ -41,6 +41,7 @@ const ODA = `float gurh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p,
     vec3 q = p + d * t - vec3(0., 1.5, D * .42); float sat = floor(fract(uv.y) * 4.), s = floor(uv.x * 2.), k, a;
     if (kt < 5.) { k = sat < .5 ? 7. : sat < 1.5 ? 6. : sat < 2.5 ? 4. : 0.; a = sat < 1.5 ? .5 : sat < 2.5 ? .1 : .88; }
     else { k = sat < .5 ? 2. : sat < 1.5 ? 5. : sat < 2.5 ? 5. : 1.; a = sat < .5 ? .76 : sat < 1.5 ? .5 : sat < 2.5 ? .62 : .45; }
+    if (vOda > .5) { k = floor(vOda + .5); a = .5; } // türe özel oda
     vec3 c = textureLod(uOda, vec3(atan(q.x, q.z) / 6.2831853 + a, .5 - asin(clamp(q.y / length(q), -1., 1.)) / 3.14159265, k), clamp(log2(uz / 7.), 0., 6.)).rgb;
     return c * mix(1., .55, clamp(t / 12., 0., 1.)); }`;
 // Cephe derinliği: cam, çerçevenin 16 cm gerisinde çizilir; yandan bakınca pervazın içi görünür. Yakında sıvaya ince pütür eklenir
@@ -63,12 +64,12 @@ const DERIN = `
 /** Doku dizisinden "kat" özniteliğine göre okuyan malzeme */
 export async function diziMalzeme(kind, extra = {}) {
   const bina = kind === "bina", sira = (ad, n) => Array.from({ length: n }, (_, i) => `/varlik/${ad}_${i}.webp`);
-  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 8), 8, 2048, 1024, true, THREE.ClampToEdgeWrapping));
+  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 10), 10, 2048, 1024, true, THREE.ClampToEdgeWrapping));
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...extra });
   m.onBeforeCompile = (s) => {
     s.uniforms.uDizi = { value: renk }; s.uniforms.uKab = { value: kab }; if (oda) s.uniforms.uOda = { value: oda };
-    s.vertexShader = "attribute float kat; attribute vec2 doku; varying float vKat; varying vec2 vDoku;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vKat = kat; vDoku = doku;");
-    s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uDizi, uKab${bina ? ", uOda" : ""}; varying float vKat; varying vec2 vDoku; ${bina ? ODA : ""}\n` + s.fragmentShader
+    s.vertexShader = "attribute vec2 kat; attribute vec2 doku; varying float vKat, vOda; varying vec2 vDoku;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vKat = kat.x; vOda = kat.y; vDoku = doku;");
+    s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uDizi, uKab${bina ? ", uOda" : ""}; varying float vKat, vOda; varying vec2 vDoku; ${bina ? ODA : ""}\n` + s.fragmentShader
       .replace("void main() {", `vec3 egim(vec3 N, vec2 e) { vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition); vec2 s = dFdx(vDoku), t = dFdy(vDoku); vec3 p = cross(b, N), q = cross(N, a), T = p * s.x + q * t.x, B = p * s.y + q * t.y; float k = max(dot(T, T), dot(B, B)); if (k < 1e-20) return N; k = inversesqrt(k); return normalize(T * e.x * k + B * e.y * k + N * sqrt(max(.05, 1. - dot(e, e)))); }\nvoid main() {`)
       .replace("#include <map_fragment>", `${kind === "bina" ? DERIN : "vec3 dk = texture(uDizi, vec3(vDoku, floor(vKat + .5))).rgb, kb = texture(uKab, vec3(vDoku, floor(vKat + .5))).rgb;"} ${kind === "yol" ? "if (vKat > 6.5 && vKat < 7.5) dk = mix(dk, vec3(dot(dk, vec3(.333))), .55) * vec3(1.62, 1.56, 1.42);" : ""} float camlik = ${kind === "bina" ? "1. - smoothstep(.12, .3, kb.b)" : "0."}; diffuseColor.rgb *= mix(dk, dk / max(vColor.rgb, vec3(.3)), camlik);`) // cam sıva rengine boyanmaz
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = kb.b;").replace("#include <metalnessmap_fragment>", bina ? "float metalnessFactor = camlik * .35 * (1. - odaVar);" : "float metalnessFactor = 0.;").replace("#include <emissivemap_fragment>", bina ? "totalEmissiveRadiance += odaRenk;" : "")
