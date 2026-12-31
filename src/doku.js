@@ -27,6 +27,7 @@ export async function diziMalzeme(kind, extra = {}) {
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = kb.b;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = camlik * .35;")
       .replace("#include <normal_fragment_maps>", "normal = egim(normal, kb.rg * 2. - 1.004);");
   };
+  m.userData.renk = renk;
   m.customProgramCacheKey = () => "dizi-" + kind;
   return m;
 }

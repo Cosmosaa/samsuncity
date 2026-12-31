@@ -26,9 +26,9 @@ const SIS = new THREE.Color("#a9bccb");
 scene.fog = new THREE.Fog(SIS, 700, 9000);
 // Gökyüzü: ufka doğru sisle birleşir
 const gok = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gunes: { value: new THREE.Vector3() }, sis: { value: SIS } },
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gunes: { value: new THREE.Vector3() }, sis: { value: SIS }, foto: { value: null }, don: { value: 0 }, var_: { value: 0 } },
   vertexShader: "varying vec3 y; void main(){ y = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-  fragmentShader: `varying vec3 y; uniform vec3 gunes, sis;
+  fragmentShader: `varying vec3 y; uniform vec3 gunes, sis; uniform sampler2D foto; uniform float don, var_;
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     void main(){ vec3 d = normalize(y); float u = max(d.y, 0.);
@@ -36,6 +36,7 @@ const gok = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.Sh
       vec2 p = d.xz / (u + .16) * 1.25; float b = n(p)*.5 + n(p*2.1)*.26 + n(p*4.3)*.14 + n(p*8.9)*.07;
       c = mix(c, vec3(.78,.8,.82), smoothstep(.5, .8, b) * smoothstep(.02, .22, u) * .75);
       float g = max(dot(d, gunes), 0.); c += vec3(1.,.82,.55) * (pow(g, 900.) * 6. + pow(g, 12.) * .13);
+      if (var_ > .5) { vec2 q = vec2(fract(atan(d.z, d.x) * .15915494 + .5 + don), asin(clamp(d.y, -1., 1.)) * .31830989 + .5); vec3 f = min(textureLod(foto, q, 0.).rgb * 1.15, vec3(9.)); c = mix(sis, f, smoothstep(.0, .16, d.y)); }
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -45,14 +46,16 @@ gok.frustumCulled = false;
 scene.add(gok);
 const gunYon = new THREE.Vector3(-0.62, 0.56, 0.5).normalize(); // öğleden sonra, güneybatı
 gok.material.uniforms.gunes.value.copy(gunYon);
-const gunes = new THREE.DirectionalLight("#ffe2b8", 3.1);
+const gunes = new THREE.DirectionalLight("#ffe3bb", 3.7);
 gunes.castShadow = true;
 gunes.shadow.mapSize.set(2048, 2048);
 Object.assign(gunes.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 700 });
 gunes.shadow.bias = -0.0006;
 gunes.shadow.normalBias = 0.05;
-scene.add(gunes, gunes.target, new THREE.HemisphereLight("#bcd3ea", "#7a7060", 0.8));
-new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.42; t.dispose(); p.dispose(); });
+scene.add(gunes, gunes.target, new THREE.HemisphereLight("#c9d8e8", "#8f8268", 0.72));
+new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.62;
+  { const { width: w, height: hh, data } = t.image; let en = -1, ei = 0; for (let i = 0; i < w * hh; i++) if (data[i * 4] > en) { en = data[i * 4]; ei = i; } const u = gok.material.uniforms, ug = ((ei % w) + 0.5) / w; // fotoğraftaki güneş, oyundaki güneşin yönüne döndürülür
+    t.mapping = THREE.UVMapping; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; u.foto.value = t; u.don.value = ug - (Math.atan2(gunYon.z, gunYon.x) / (2 * Math.PI) + 0.5); u.var_.value = 1; console.info("gök", w, hh, "güneş", ug.toFixed(3), (Math.floor(ei / w) / hh).toFixed(3)); } p.dispose(); });
 
 // Karadeniz
 const dalga = (() => { const S = 256, d = new Uint8Array(S * S * 4), f = (x, y) => { let v = 0; for (const [a, b, g, q] of [[3, 2, 1, 0], [5, -4, 0.7, 1], [9, 7, 0.45, 2], [-13, 11, 0.3, 3], [21, -17, 0.2, 4], [31, 27, 0.14, 5]]) v += Math.sin(((x * a + y * b) / S) * 6.2832 + q) * g; return v; };

@@ -1,5 +1,5 @@
 // Cami, dükkân, apartman görünümü: [x, z, göz m, bakış x, z, m] -> .indir/gel/f*.png
-const N = [[-4570, -5075, 6, -4596, -5028, 12], [-4600, -4530, 9, -4637, -4466, 12], [-7070, -6365, 5, -7103, -6311, 9], [-5938, -5905, 1.8, -5900, -5850, 4], [-5640, -5780, 2, -5700, -5745, 5], [-5760, -5790, 26, -5850, -5700, 4]];
+const N = [[-4570, -5075, 6, -4596, -5028, 12], [-5480, -4870, 1.8, -5440, -4850, 4], [-5700, -4700, 1.8, -5660, -4720, 4], [-5905, -5870, 1.8, -5960, -5920, 4], [-5500, -5620, 1.8, -5560, -5585, 4], [-5760, -5790, 26, -5850, -5700, 4]];
 export default async ({ send, js, shot, sleep }) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 600, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: "http://localhost:4400/" }); for (let i = 0; i < 160 && !(await js("!!window.hazir&&!!sc.gel")); i++) await sleep(250);
