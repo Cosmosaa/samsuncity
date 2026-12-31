@@ -258,6 +258,7 @@ renderer.setAnimationLoop((t) => {
   wind.value = t / 1000; zaman.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
   hud(t);
   ayarla(); // tuvali sildiği için çizimden önce
+  if (window.sc?.sabit) { const k = window.sc.sabit; camera.position.set(k[0], sehir.yer(k[0], k[1]) + k[2], k[1]); camera.lookAt(k[3], sehir.yer(k[3], k[4]) + k[5], k[4]); } // sınama kamerası
   renderer.render(scene, kamR);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);

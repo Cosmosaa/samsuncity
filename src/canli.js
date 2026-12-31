@@ -143,14 +143,15 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
       y.X = t.i * T; y.Z = t.j * T; y.n2 = y.p.length / 2;
       for (let i = 0; i < y.n2; i++) { const k = ak(...nok(y, i)); (dugum.get(k) || dugum.set(k, []).get(k)).push([y, i]); }
       // Sokak kenarına park etmiş araçlar
-      if (y.k === 1 && y.w >= 5.4 && y.w < 9) {
+      const sahil = y.k === 0 && /^Adnan Menderes/.test(sehir.M.adlar[y.n] || ""); // uyduda deniz tarafı boydan boya park etmiş araç
+      if ((y.k === 1 && y.w >= 5.4 && y.w < 9) || sahil) {
         let s = 6 + R() * 10;
         for (let i = 1; i < y.n2; i++) {
           const [ax, az] = nok(y, i - 1), [bx, bz] = nok(y, i), L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
-          for (; s < L - 5; s += 5.6 + (R() < 0.45 ? R() * 40 : R() * 1.5)) {
-            if (R() < 0.35) continue;
-            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = y.w / 2 + 0.35, x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
-            if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3)) continue;
+          for (; s < L - 5; s += 5.6 + (R() < (sahil ? 0.12 : 0.28) ? R() * 30 : R() * 1.3)) {
+            if (R() < (sahil ? 0.12 : 0.22)) continue;
+            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
+            if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3) || (sahil && t.veri.a.some((v, q) => q % 3 === 0 && Math.hypot(v + y.X - x, t.veri.a[q + 1] + y.Z - z) < 1.7))) continue;
             const a = giydir(R, { tip: sec(R, AGIR.slice(0, 8)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
             otur(a, 1); l.push(a);
           }

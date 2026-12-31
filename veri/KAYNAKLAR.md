@@ -23,3 +23,9 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Pergola (3 m), sahne örtüsü (7 m), iskele tablası (1,2 m) ve sahil büfesi (3,4 m) yükseklikleri tahmindir.
 - `yeni-yapi-adaylari.json`: 2016 ile 2026 arasında yeşilden yapılaşmaya dönmüş, haritada binası olmayan yerler. Oyunda çizilmez.
 - Kat sayısı bilinmeyen binaların yüksekliği çevre yoğunluğundan tahmin edilir.
+
+## Fotoğraflar (yalnız bakılarak kullanıldı, oyuna konmadı)
+
+- Wikimedia Commons, CC BY-SA 4.0: "Atakum.jpg" (Atatürk Bulvarı üst geçidi, 3 Haziran 2022), "Atakum İnci Beach (1).jpg" (SAMSUNSPOR yazısı, 3 Haziran 2022), "Samsun Feb 2020 10 58 01 553000.jpeg" (yürüyüş yolu), "Samsun Tramway.jpg", "Yenimahalle Street in Atakum.jpg" (2019).
+- Fotoğraftan gelen: taş duvar, çift kollu lambalar, bank ve kova, SAMSUNSPOR yazısı, bulvar refüjü, palmiyeler, parke bina önleri, sıva ve süs renkleri, 4-6 kat aralığı.
+- Tahmin kalan: tek tek binaların katı, cephesi, balkonu, bacası ve çatı katı; lamba, bank ve ağaç aralıkları; duvarın fotoğrafı olmayan bölümleri; park etmiş araçlar.

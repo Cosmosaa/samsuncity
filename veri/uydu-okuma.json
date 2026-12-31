@@ -606,7 +606,7 @@
     "yol": 943251208,
     "boylam": [
      36.2697,
-     36.28
+     36.31
     ],
     "renk": 2,
     "en": 7
@@ -1012,7 +1012,20 @@
   ],
   "belirsiz": [
    "Türk-İş meydanının batısındaki yuvarlak koyu alan (yaklaşık 12 m yarıçap): havuz mu ağaçlık mı seçilemiyor, çizilmedi"
-  ]
+  ],
+  "yazi": [
+   {
+    "metin": "SAMSUNSPOR",
+    "kamera": [
+     41.3328,
+     36.2874
+    ],
+    "ileri": 13,
+    "yan": 4.5,
+    "kaynak": "Wikimedia Commons, Atakum İnci Beach (1).jpg, 3 Haziran 2022"
+   }
+  ],
+  "fotograf": "Duvar, lamba, bank, çöp kovası, palmiye ve refüj düzeni Commons fotoğraflarından (Atakum.jpg, Atakum İnci Beach (1).jpg, Samsun Feb 2020 10 58 01 553000.jpeg) okundu. Varlıkları gerçek, aralıkları yaklaşıktır."
  },
  "bina": {
   "1077746517": {
