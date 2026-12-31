@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { sehirKur } from "./sehir.js";
-import { arabaKur, surus } from "./araba.js";
+import { surus } from "./araba.js";
+import { canliKur } from "./canli.js";
 import { wind } from "./ortak.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
@@ -60,8 +61,34 @@ deniz.receiveShadow = true;
 scene.add(deniz);
 
 const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
-const araba = arabaKur(), sur = surus(sehir);
-scene.add(araba.kok);
+const canli = await canliKur(scene, sehir), sur = surus(sehir, canli);
+// Oyuncunun arabası ve kendisi
+const benim = { tip: "suv", boya: new THREE.Color("#b3261e") }, ben = { kim: 7, faz: 0, dur: true, boy: 1, x: 0, y: 0, z: 0, yon: 0, hiz: 0, yaya: true };
+let yaya = false;
+function arabaAl(a) { const t = canli.AM.tip[a.tip]; Object.assign(benim, { tip: a.tip, boya: a.boya, taksi: a.taksi }); Object.assign(sur, { on: t.on, arka: -t.arka, boy: t.boy }); }
+arabaAl(benim);
+/** F: arabadan in, en yakın araca bin */
+function inBin() {
+  if (bekle) return;
+  if (!yaya) {
+    if (Math.abs(sur.hiz) > 3) return duyur("Önce dur");
+    const c = Math.cos(sur.yon), s = Math.sin(sur.yon);
+    for (const u of [1.6, -1.6, 2.4, -2.4]) { const x = sur.x + c * u, z = sur.z - s * u; if (sehir.carp(x, z, 0.35) || canli.carp(x, z, 0.35)) continue; Object.assign(ben, { x, z, y: sehir.yer(x, z), yon: sur.yon, hiz: 0 }); yaya = true; canli.birak({ ...benim, x: sur.x, y: sur.y, z: sur.z, yon: sur.yon, egimX: sur.egimX, egimZ: sur.egimZ }); return; }
+    return duyur("Burada inecek yer yok");
+  }
+  const a = canli.bin(ben.x, ben.z);
+  if (!a) return duyur("Yakında araç yok");
+  arabaAl(a); Object.assign(sur, { x: a.x, y: a.y, z: a.z, yon: a.yon, vx: 0, vz: 0, hiz: 0, dum: 0 }); yaya = false;
+}
+function yuru(dt, gir) {
+  ben.yon += gir.yon * dt * 2.6;
+  const v = gir.gaz ? (gir.kos ? 4.6 : 1.7) : gir.fren ? -1 : 0; ben.hiz += (v - ben.hiz) * Math.min(1, dt * 9);
+  let x = ben.x + Math.sin(ben.yon) * ben.hiz * dt, z = ben.z + Math.cos(ben.yon) * ben.hiz * dt;
+  for (const kim of [sehir, canli]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
+  if (sehir.yer(x, z) > -0.25) { ben.x = x; ben.z = z; }
+  const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yer(ben.x, ben.z) + (y && y.d < y.w / 2 + 2 ? 0.15 : 0) - ben.y) * Math.min(1, dt * 14);
+  ben.dur = Math.abs(ben.hiz) < 0.15; ben.faz = (ben.faz + (ben.dur ? dt / 4 : (ben.hiz * dt) / (gir.kos ? 2.2 : 1.55)) + 1) % 1;
+}
 
 // ---- Yer seçme ----
 let bekle = null, son = null, bakis = 0;
@@ -73,7 +100,7 @@ function yerles() {
   if (y) { Object.assign(sur, { x: y.x + Math.cos(y.yon) * -y.w * 0.22, z: y.z + Math.sin(y.yon) * y.w * 0.22, yon: y.yon }); }
   sur.adim(2e-3, { yon: 0 });
   sur.y = sehir.yer(sur.x, sur.z) + 0.2;
-  ilk = true;
+  ilk = true; yaya = false; canli.bosalt();
   if (bekle.ad) duyur(bekle.ad);
   bekle = null;
   $("yukle").classList.add("bitti");
@@ -92,7 +119,8 @@ addEventListener("keydown", (e) => {
   if (k === "KeyG" && !e.repeat) { $("git").hidden = !$("git").hidden; if (!$("git").hidden) liste.firstChild.focus(); }
   else if (k === "Escape") $("git").hidden = true;
   else if (k === "KeyC" && !e.repeat) kam = (kam + 1) % 3;
-  else if (k === "KeyR" && !e.repeat) git(sur.x, sur.z);
+  else if (k === "KeyF" && !e.repeat) inBin();
+  else if (k === "KeyR" && !e.repeat) { const o = yaya ? ben : sur; git(o.x, o.z); }
   else tus.add(k);
   if ((k === "Space" || e.code.startsWith("Arrow")) && $("git").hidden) e.preventDefault();
 });
@@ -103,7 +131,15 @@ addEventListener("blur", () => tus.clear());
 let ilk = true;
 const bak = new THREE.Vector3(), yerK = new THREE.Vector3(), hK = new THREE.Vector3(), hB = new THREE.Vector3();
 function kamera(dt) {
-  if (window.kameraEl) return window.kameraEl(camera, sur);
+  if (window.kameraEl) return window.kameraEl(camera, yaya ? ben : sur);
+  if (yaya) {
+    let d = ben.yon - bakis; d = Math.atan2(Math.sin(d), Math.cos(d)); bakis += d * (1 - Math.exp(-dt * 5));
+    const s = Math.sin(bakis), c = Math.cos(bakis), g = [3.4, 6, 1.6][kam];
+    hK.set(ben.x - s * g - c * 0.45, 0, ben.z - c * g + s * 0.45); const e = sehir.carp(hK.x, hK.z, 0.3); if (e) { hK.x += e.nx * e.it; hK.z += e.nz * e.it; }
+    hK.y = Math.max(ben.y + 1.95, sehir.yer(hK.x, hK.z) + 0.5); hB.set(ben.x + s * 2 - c * 0.3, ben.y + 1.45, ben.z + c * 2 + s * 0.3);
+    yerK.lerp(hK, 1 - Math.exp(-dt * 9)); bak.lerp(hB, 1 - Math.exp(-dt * 12)); camera.position.copy(yerK); camera.lookAt(bak);
+    camera.fov += (58 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); return;
+  }
   const [geri, yuk, bakY] = [[6.4, 2.5, 1.15], [11, 5, 1.2], [-0.35, 1.32, 1.2]][kam], v = Math.abs(sur.hiz), k = ilk ? 1 : 1 - Math.exp(-dt * 6);
   let d = sur.yon - bakis; d = Math.atan2(Math.sin(d), Math.cos(d));
   bakis += d * (ilk || kam === 2 ? 1 : 1 - Math.exp(-dt * 4.5));
@@ -127,18 +163,19 @@ let hudAt = 0;
 function hud(t) {
   if (t < hudAt) return;
   hudAt = t + 100;
-  $("hiz").firstChild.textContent = Math.round(Math.abs(sur.hiz) * 3.6);
-  const y = sehir.yol(sur.x, sur.z, 30);
+  const o = yaya ? ben : sur;
+  $("hiz").firstChild.textContent = Math.round(Math.abs(o.hiz) * 3.6);
+  const y = sehir.yol(o.x, o.z, 30);
   if (y?.ad) $("sokak").textContent = y.ad;
-  $("semt").textContent = sehir.semt(sur.x, sur.z);
+  $("semt").textContent = sehir.semt(o.x, o.z);
   if (duyuru && t > duyuru) { $("bilgi").textContent = ""; duyuru = 0; }
   const O = 0.42, T = sehir.M.T;
   mini.setTransform(1, 0, 0, 1, 0, 0);
   mini.fillStyle = "#2b3a35"; mini.fillRect(0, 0, 220, 220);
-  mini.translate(110, 130); mini.rotate(Math.PI + sur.yon); mini.scale(O, O); mini.translate(-sur.x, -sur.z);
+  mini.translate(110, 130); mini.rotate(Math.PI + o.yon); mini.scale(O, O); mini.translate(-o.x, -o.z);
   mini.lineCap = mini.lineJoin = "round";
   for (const p of sehir.parca.values()) {
-    if (!p.veri || Math.abs((p.i + 0.5) * T - sur.x) > 560 || Math.abs((p.j + 0.5) * T - sur.z) > 560) continue;
+    if (!p.veri || Math.abs((p.i + 0.5) * T - o.x) > 560 || Math.abs((p.j + 0.5) * T - o.z) > 560) continue;
     mini.save(); mini.translate(p.i * T, p.j * T);
     for (const [renk, sec] of [["#7d8a92", (k) => k === 1], ["#ffd27a", (k) => k === 0]]) { mini.strokeStyle = renk; for (const r of p.veri.y) { if (!sec(r.k)) continue; mini.lineWidth = r.k ? 7 : 13; mini.beginPath(); for (let i = 0; i < r.p.length; i += 2) mini[i ? "lineTo" : "moveTo"](r.p[i], r.p[i + 1]); mini.stroke(); } }
     mini.restore();
@@ -146,7 +183,7 @@ function hud(t) {
   mini.setTransform(1, 0, 0, 1, 110, 130);
   mini.fillStyle = "#ff4a3a"; mini.strokeStyle = "#fff"; mini.lineWidth = 2;
   mini.beginPath(); mini.moveTo(0, -11); mini.lineTo(8, 9); mini.lineTo(0, 5); mini.lineTo(-8, 9); mini.closePath(); mini.fill(); mini.stroke();
-  if (Math.abs(sur.hiz) > 8) $("tuslar").classList.add("sil");
+  if (Math.abs(o.hiz) > 8) $("tuslar").classList.add("sil");
 }
 
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -168,26 +205,27 @@ const saat = new THREE.Clock();
 let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());
-  sehir.guncelle(sur.x, sur.z);
+  const o = yaya ? ben : sur;
+  sehir.guncelle(o.x, o.z);
   if (bekle) yerles();
   else {
-    const gir = window.surucu ? window.surucu(sur) : { gaz: tus.has("KeyW"), fren: tus.has("KeyS"), el: tus.has("Space"), yon: (tus.has("KeyA") ? 1 : 0) - (tus.has("KeyD") ? 1 : 0) };
+    const gir = window.surucu ? window.surucu(sur) : { gaz: tus.has("KeyW"), fren: tus.has("KeyS"), el: tus.has("Space"), kos: tus.has("ShiftLeft") || tus.has("ShiftRight"), yon: (tus.has("KeyA") ? 1 : 0) - (tus.has("KeyD") ? 1 : 0) };
+    if (yaya) yuru(dt, gir); else {
     const n = Math.max(1, Math.ceil(dt / 0.02));
     for (let i = 0; i < n; i++) sur.adim(dt / n, gir);
     // Son güvenli yol: denize düşünce oraya dönülür
     if (sur.asfalt && t > guvenli) { son = { x: sur.x, z: sur.z, yon: sur.yon }; guvenli = t + 1500; }
     if (sur.y < -1 && son) { Object.assign(sur, { ...son, vx: 0, vz: 0, y: sehir.yer(son.x, son.z) + 0.2 }); ilk = true; duyur("Denize düştün, yola geri kondun"); }
-    araba.stop.emissiveIntensity = gir.fren || gir.el ? 2.2 : 0.25;
+    benim.fren = gir.el || (gir.fren && sur.hiz > 0.3) ? 1 : 0;
+    }
   }
-  araba.kok.position.set(sur.x, sur.y, sur.z);
-  araba.kok.rotation.set(-sur.egimX, sur.yon, sur.egimZ, "YXZ");
-  araba.govde.rotation.z += (sur.don * sur.hiz * 0.006 - araba.govde.rotation.z) * Math.min(1, dt * 8);
-  araba.govde.rotation.x += (THREE.MathUtils.clamp(-(sur.ivme || 0) * 0.004, -0.05, 0.05) - araba.govde.rotation.x) * Math.min(1, dt * 6);
-  for (const w of araba.teker) { w.d.rotation.x += (sur.hiz * dt) / 0.32; if (w.on) w.g.rotation.y = sur.dum; }
+  Object.assign(benim, { x: sur.x, y: sur.y, z: sur.z, yon: sur.yon, egimX: sur.egimX + THREE.MathUtils.clamp((sur.ivme || 0) * 0.003, -0.03, 0.03), egimZ: sur.egimZ + sur.don * sur.hiz * 0.005, yol: sur.yol, dum: sur.dum });
   kamera(dt);
+  camera.updateMatrixWorld();
+  if (!bekle) canli.guncelle(dt, o.x, o.z, yaya ? [ben] : [sur], camera, yaya ? null : benim, yaya ? ben : null);
   // Gölge kutusu dokuya oturtulur ki yürürken titremesin
-  const q = 260 / 2048, sx = Math.round(sur.x / q) * q, sz = Math.round(sur.z / q) * q;
-  gunes.target.position.set(sx, sur.y, sz); gunes.position.copy(gunes.target.position).addScaledVector(gunYon, 330);
+  const q = 260 / 2048, sx = Math.round(o.x / q) * q, sz = Math.round(o.z / q) * q;
+  gunes.target.position.set(sx, o.y, sz); gunes.position.copy(gunes.target.position).addScaledVector(gunYon, 330);
   gok.position.copy(camera.position); deniz.position.set(Math.round(camera.position.x / 28.571) * 28.571, 0, Math.round(camera.position.z / 28.571) * 28.571);
   wind.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
   hud(t);
@@ -195,4 +233,4 @@ renderer.setAnimationLoop((t) => {
   ayarla();
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
-window.sc = { sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul() }) };
+window.sc = { canli, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };

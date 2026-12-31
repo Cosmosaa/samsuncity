@@ -239,7 +239,9 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     t.agac = agaclar(t.kok, v.a, X, Z, r);
     Object.assign(t, { veri: v, hazir: true });
     t.kok.updateMatrixWorld(true);
+    olay.kur?.(t, key);
   }
+  const olay = {};
   let ci = 1e9, cj = 1e9, bekleyen = 0;
   function guncelle(x, z) {
     const i = Math.floor(x / T), j = Math.floor(z / T);
@@ -249,6 +251,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       for (const [k, t] of parca) if (Math.abs(t.i - i) > yari || Math.abs(t.j - j) > yari) {
         t.kok.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else o.geometry?.dispose(); });
         scene.remove(t.kok);
+        olay.sil?.(t, k);
         parca.delete(k);
       }
       const yeni = [];
@@ -288,9 +291,9 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     return en;
   }
   /** Daireyi binalardan dışarı iter; çarpma varsa yüzey yönünü verir */
-  function carp(x, z, R) {
+  function carp(x, z, R, tek) {
     let sonuc = null;
-    for (const t of yanlar(x, z, 40)) {
+    for (const t of tek ? [tek] : yanlar(x, z, 40)) {
       const lx = x - t.i * T, lz = z - t.j * T;
       for (const b of t.veri.b) {
         const n = b.length;
@@ -310,5 +313,5 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     return sonuc;
   }
   const semt = (x, z) => { let b = [1500, ""]; for (const [ad, a, c] of M.semt) { const d = Math.hypot(a - x, c - z); if (d < b[0]) b = [d, ad]; } return b[1]; };
-  return { M, yer, yol, carp, semt, guncelle, parca, mesgul: () => bekleyen + sira.length };
+  return { M, olay, yer, yol, carp, semt, guncelle, parca, mesgul: () => bekleyen + sira.length };
 }

@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0"><script type="module">
+import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { FBXLoader } from "three/addons/loaders/FBXLoader.js"; import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js"; import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+Object.assign(window, { THREE, GLTFLoader, FBXLoader, GLTFExporter, mergeGeometries });
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1200, 800); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#7d8890"); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture; const g = new THREE.DirectionalLight("#fff", 2); g.position.set(3, 6, 4); s.add(g);
+Object.assign(window, { r, s, hazir: true });
+window.ciz = (w, h, gor) => { r.setSize(w, h); r.setScissorTest(true); for (const { k, x, y, W, H, o } of gor) { r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); for (const c of s.children) if (c.userData.sira) c.visible = c === o; r.render(s, k); } };
+</script></body>

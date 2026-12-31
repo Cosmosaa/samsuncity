@@ -1,0 +1,139 @@
+<!doctype html><body><script type="module">
+// Araçları ve insanları oyun biçimine çevirir (pisir.mjs çalıştırır). Çıktı: public/varlik/{arac,insan}.{bin,webp}
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { MeshoptSimplifier } from "meshoptimizer";
+
+const V3 = THREE.Vector3;
+const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
+/** Başlık (JSON) + ardışık diziler */
+class Paket {
+  constructor() { this.l = []; this.n = 0; }
+  koy(d) { const u = new Uint8Array(d.buffer, d.byteOffset, d.byteLength), at = this.n; this.l.push(u); this.n += u.length; const p = (4 - (this.n % 4)) % 4; if (p) { this.l.push(new Uint8Array(p)); this.n += p; } return [d.constructor.name, at, d.length]; }
+  bitir(j) { let t = JSON.stringify(j); while (new TextEncoder().encode(t).length % 4) t += " "; const h = new TextEncoder().encode(t), o = new Uint8Array(4 + h.length + this.n); new DataView(o.buffer).setUint32(0, h.length, true); o.set(h, 4); let k = 4 + h.length; for (const u of this.l) { o.set(u, k); k += u.length; } return o; }
+}
+async function serit(resimler, S) {
+  const c = document.createElement("canvas"); c.width = S; c.height = S * resimler.length;
+  const g = c.getContext("2d"); resimler.forEach((im, i) => g.drawImage(im, 0, i * S, S, S));
+  const b = await new Promise((r) => c.toBlob(r, "image/webp", 0.88));
+  return new Uint8Array(await b.arrayBuffer());
+}
+async function sade(pos, idx, hedef, hata) {
+  if (idx.length / 3 <= hedef) return idx;
+  await MeshoptSimplifier.ready;
+  const [o] = MeshoptSimplifier.simplify(idx, pos, 3, Math.floor(hedef) * 3, hata, []);
+  if (o.length / 3 < hedef * 1.7) return o;
+  const [q] = MeshoptSimplifier.simplifySloppy(idx, pos, 3, null, Math.floor(hedef) * 3, hata * 3);
+  return q.length ? q : o;
+}
+
+// ---- Araçlar ----
+const ARAC = { // on: modelin önü hangi eksende; boy: gerçek uzunluk
+  sedan: { on: "-x", boy: 4.45 }, hatch: { on: "-x", boy: 3.95 }, suv: { on: "-x", boy: 4.32 }, kompakt: { on: "-x", boy: 3.85 }, sedan83: { on: "-x", boy: 4.4 }, sedan80: { on: "-x", boy: 4.65 }, kupe: { on: "+z", boy: 4.3 }, kamyonet: { on: "-x", boy: 6.4 }, otobus: { on: "+x", boy: 10.8 },
+};
+window.araclar = async () => {
+  const P = new Paket(), resim = [], anahtar = new Map(), cikti = {}, rapor = [];
+  const katman = (map) => { const im = map.image; const c = document.createElement("canvas"); c.width = c.height = 24; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 24, 24); const k = [...g.getImageData(0, 0, 24, 24).data].map((v) => v >> 4).join(""); if (!anahtar.has(k)) anahtar.set(k, resim.push(im) - 1); return anahtar.get(k); };
+  for (const [ad, A] of Object.entries(ARAC)) {
+    const o = (await new GLTFLoader().loadAsync(`/.indir/varlik/glb/${ad}.glb`)).scene;
+    o.updateMatrixWorld(true);
+    const B0 = new THREE.Box3().setFromObject(o), z = B0.getSize(new V3()), m = B0.getCenter(new V3());
+    const uz = A.on[1] === "x" ? z.x : z.z, S = A.boy / uz, don = { "-x": Math.PI / 2, "+x": -Math.PI / 2, "+z": 0, "-z": Math.PI }[A.on];
+    const M = new THREE.Matrix4().makeRotationY(don).multiply(new THREE.Matrix4().makeScale(S, S, S)).multiply(new THREE.Matrix4().makeTranslation(-m.x, -B0.min.y, -m.z));
+    const pos = [], nor = [], uv = [], mal = [], ren = [], tek = [], idx = [];
+    o.traverse((q) => {
+      if (!q.isMesh) return;
+      const mt = q.material, mn = (mt.name || "").toLowerCase(), ql = q.name.toLowerCase(), hep = ql + " " + mn;
+      const teker = /wheel/.test(ql) && !/steering/.test(ql) || (ad === "otobus" && /^material(_4)?$/.test(mn));
+      const isik = /headl|riverside|krmlgt|lights|stopl|taill|turns|light/.test(hep);
+      const cam = /glass|windshield/.test(hep) && !/rim|trim/.test(mn);
+      if (/interior|gen4dr|void|engine|suspension|seat|dashboard|doorcard|inner|exhaust|sweepers|badge|wood/.test(hep) && !/body_color/.test(mn) && ad !== "otobus" && !/door_f|door_r|body_modern/.test(ql)) return;
+      if (ad === "hatch" && /interior/.test(mn)) return;
+      if (ad === "otobus" && /seat|wood/.test(mn)) return;
+      const g = q.geometry.index ? q.geometry : q.geometry, MM = M.clone().multiply(q.matrixWorld), NM = new THREE.Matrix3().getNormalMatrix(MM), ters = MM.determinant() < 0;
+      const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, at = pos.length / 3, v = new V3();
+      let kat = mt.map ? katman(mt.map) : -1, c = mt.color ? mt.color.clone() : new THREE.Color(1, 1, 1), pur = mt.roughness ?? 0.6, met = mt.metalness ?? 0, boya = 0;
+      const govde = /(^|_)body$|^bodycolor$|solar_body|dust_body/.test(mn) || (ad === "hatch" && /_body/.test(mn) && !teker);
+      if (govde) { boya = 1; pur = 0.32; met = 0.15; if (kat < 0) c.set("#ffffff"); }
+      if (cam && isik) { if (/stop|tail|brake/.test(ql) && kat < 0) { c.setRGB(0.35, 0.01, 0.01); kat = -1; pur = 0.15; } else if (kat < 0 || mt.opacity < 0.5) return; else pur = 0.12; }
+      else if (cam) { kat = -1; c.setRGB(0.012, 0.016, 0.018); pur = 0.04; met = 0; }
+      if (teker) met = Math.min(met, 0.5);
+      if (/chrome/.test(mn) && kat < 0) { c.setRGB(0.55, 0.56, 0.58); met = 0.9; pur = 0.2; }
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(MM); pos.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(n, i).applyMatrix3(NM).normalize(); nor.push(v.x, v.y, v.z);
+        uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0);
+        mal.push(kat, pur, met, boya); ren.push(c.r, c.g, c.b); tek.push(teker ? 1 : 0, 0);
+      }
+      const I = g.index ? g.index.array : Array.from({ length: p.count }, (_, i) => i);
+      for (let i = 0; i < I.length; i += 3) ters ? idx.push(at + I[i], at + I[i + 2], at + I[i + 1]) : idx.push(at + I[i], at + I[i + 1], at + I[i + 2]);
+    });
+    // Dingil merkezleri: tekerlek noktaları ön ve arka kümede
+    const dingil = [0, 1].map((on) => { const b = new THREE.Box2(); for (let i = 0; i < tek.length / 2; i++) if (tek[i * 2] && (pos[i * 3 + 2] > 0) === !!on) b.expandByPoint(new THREE.Vector2(pos[i * 3 + 1], pos[i * 3 + 2])); return b; });
+    const mrk = dingil.map((b) => b.getCenter(new THREE.Vector2())), R = (dingil[1].max.x - dingil[1].min.x) / 2;
+    for (let i = 0; i < tek.length / 2; i++) if (tek[i * 2]) { const q = mrk[pos[i * 3 + 2] > 0 ? 1 : 0]; tek[i * 2] = q.x; tek[i * 2 + 1] = q.y; }
+    const fp = new Float32Array(pos), fi = new Uint32Array(idx), yakin = idx.length / 3 > 11000 ? await sade(fp, fi, ad === "otobus" ? 12000 : 10000, 0.004) : fi, uzak = await sade(fp, fi, 1500, 0.03);
+    // Yalnız kullanılan noktalar
+    const map = new Int32Array(pos.length / 3).fill(-1); let nn = 0; const sec = [];
+    for (const l of [yakin, uzak]) for (const i of l) if (map[i] < 0) { map[i] = nn++; sec.push(i); }
+    const al = (d, w, T, k = 1) => { const o2 = new T(nn * w); sec.forEach((s, i) => { for (let q = 0; q < w; q++) o2[i * w + q] = d[s * w + q] * k; }); return P.koy(o2); };
+    const b = new THREE.Box3().setFromArray(fp), bs = b.getSize(new V3());
+    cikti[ad] = { n: nn, pos: al(pos, 3, Float32Array), nor: al(nor, 3, Int8Array, 127), uv: al(uv, 2, Float32Array), mal: al(mal, 4, Float32Array), ren: al(ren, 3, Float32Array), tek: al(tek, 2, Float32Array), yakin: P.koy(Uint32Array.from(yakin, (i) => map[i])), uzak: P.koy(Uint32Array.from(uzak, (i) => map[i])), en: bs.x, yuk: bs.y, boy: bs.z, on: mrk[1].y, arka: mrk[0].y, R };
+    rapor.push(`${ad} nokta ${nn} yakin ${yakin.length / 3} uzak ${uzak.length / 3} ${[bs.x, bs.y, bs.z].map((v) => v.toFixed(2))} dingil ${mrk.map((q) => q.y.toFixed(2))} R ${R.toFixed(2)}`);
+  }
+  window.sonuc = [b64(P.bitir({ araclar: cikti, katman: resim.length })), b64(await serit(resim, 512))];
+  return rapor.join("\n") + `\nkatman ${resim.length} ` + sonuc.map((s) => ((s.length * 0.75) / 1e6).toFixed(1) + "MB").join(" ");
+};
+
+// ---- İnsanlar: yürüyüş ve duruş, her kare için nokta konumu (köşe canlandırması) ----
+window.insanlar = async (liste) => {
+  const P = new Paket(), resim = [], cikti = [], rapor = [], L = new FBXLoader(), KARE = 20;
+  const bekle = (src) => new THREE.ImageLoader().loadAsync(src), bos = new THREE.Texture(), man = new THREE.LoadingManager(); man.addHandler(/./, { load: () => bos, setPath() { return this; } });
+  const F = new FBXLoader(man), klip = {};
+  for (const c of ["m", "f"]) for (const t of ["walk", "idle"]) { const a = await F.loadAsync(`/.indir/varlik/ins/${c}_${t}_neutral_01.fbx`); klip[c + t] = a.animations.sort((x, y) => y.tracks.length - x.tracks.length)[0]; }
+  rapor.push(Object.entries(klip).map(([k, c]) => `${k} ${c.duration.toFixed(2)}sn ${c.tracks.length} iz ${c.tracks[0].name}`).join(" | "));
+  for (const { ad, dokular } of liste) {
+    const o = await F.loadAsync(`/.indir/varlik/ins/${ad}__${ad}.fbx`), c = ad[0] === "F" ? "f" : "m";
+    o.updateMatrixWorld(true);
+    const ilk = resim.length, kat = {}; for (const [t, src] of Object.entries(dokular)) kat[t] = resim.push(await bekle(src)) - 1;
+    const parca = []; o.traverse((q) => q.isSkinnedMesh && parca.push(q));
+    const mix = new THREE.AnimationMixer(o), kareler = [], kemik = new Set(); o.traverse((q) => kemik.add(q.name));
+    const uy = (k) => { const t = k.clone(); t.tracks = t.tracks.filter((x) => kemik.has(x.name.split(".")[0]) && !(/position/.test(x.name) && !/Pelvis|Bip0?1\.|Bip02\./.test(x.name)) && !/scale/.test(x.name)); return t; };
+    const uv = [], kt = [], idx = []; let at = 0;
+    for (const q of parca) {
+      const g = q.geometry, mats = [].concat(q.material), gr = g.groups.length ? g.groups : [{ start: 0, count: g.index?.count ?? g.attributes.position.count, materialIndex: 0 }], n = g.attributes.position.count, k0 = kt.length;
+      for (let i = 0; i < n; i++) { uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i)); kt.push(kat.body); }
+      for (const r of gr) { const mn = (mats[r.materialIndex]?.name || "").toLowerCase(), k = /head/.test(mn) ? kat.head : /opac|hair/.test(mn) ? kat.opacity : kat.body; for (let i = r.start; i < r.start + r.count; i++) { const v = g.index ? g.index.array[i] : i; kt[k0 + v] = k ?? kat.body; idx.push(at + v); } }
+      at += n;
+    }
+    // Aynı noktaları birleştir
+    const an = new Map(), yeni = [], sec = [], p0 = []; const say = parca.flatMap((q) => Array.from({ length: q.geometry.attributes.position.count }, (_, i) => [q, i]));
+    say.forEach(([q, i], k) => { const a = q.geometry.attributes, s = [a.position.getX(i), a.position.getY(i), a.position.getZ(i), uv[k * 2], uv[k * 2 + 1], a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)].map((v) => v.toFixed(3)).join() + kt[k]; if (!an.has(s)) { an.set(s, sec.length); sec.push(k); p0.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); } yeni.push(an.get(s)); });
+    let I = Uint32Array.from(idx, (i) => yeni[i]); const tam = I.length / 3, fp = new Float32Array(p0);
+    const yakin = await sade(fp, I, 3800, 0.008), uzak = await sade(fp, I, 700, 0.04);
+    const m2 = new Int32Array(sec.length).fill(-1), son = []; for (const l of [yakin, uzak]) for (const i of l) if (m2[i] < 0) { m2[i] = son.length; son.push(sec[i]); }
+    const n = son.length, v = new V3(), POS = new Float32Array(n * 3 * KARE * 2), NOR = new Int8Array(n * 3 * KARE * 2);
+    let taban = 1e9, tepe = -1e9;
+    for (const [h, t] of ["walk", "idle"].entries()) {
+      const k = uy(klip[c + t]), a = mix.clipAction(k); mix.stopAllAction(); a.reset().play();
+      for (let f = 0; f < KARE; f++) {
+        mix.setTime((f / KARE) * (t === "idle" ? Math.min(k.duration, 4) : k.duration)); o.updateMatrixWorld(true); for (const q of parca) q.skeleton.update();
+        const O = (h * KARE + f) * n * 3; son.forEach((s, i) => { const [q, vi] = say[s]; q.getVertexPosition(vi, v).applyMatrix4(q.matrixWorld); POS.set([v.x, v.y, v.z], O + i * 3); if (!h && !f) { taban = Math.min(taban, v.y); tepe = Math.max(tepe, v.y); } });
+        // Karede yeniden hesaplanan yüzey yönleri
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(POS.slice(O, O + n * 3), 3)); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(yakin, (i) => m2[i]), 1)); g.computeVertexNormals();
+        // Dikişlerde aynı konumdaki noktaların yönü ortalanır
+        const N = g.attributes.normal.array, top = new Map(); for (let i = 0; i < n; i++) { const s = `${POS[O + i * 3].toFixed(2)}_${POS[O + i * 3 + 1].toFixed(2)}_${POS[O + i * 3 + 2].toFixed(2)}`, e = top.get(s) || top.set(s, [0, 0, 0]).get(s); e[0] += N[i * 3]; e[1] += N[i * 3 + 1]; e[2] += N[i * 3 + 2]; }
+        for (let i = 0; i < n; i++) { const s = `${POS[O + i * 3].toFixed(2)}_${POS[O + i * 3 + 1].toFixed(2)}_${POS[O + i * 3 + 2].toFixed(2)}`, e = top.get(s); v.set(...e).normalize(); NOR.set([v.x * 127, v.y * 127, v.z * 127], O + i * 3); }
+      }
+    }
+    const S = (c === "f" ? 1.66 : 1.77) / (tepe - taban), Q = new Int16Array(POS.length); for (let i = 0; i < POS.length; i += 3) { Q[i] = Math.round(POS[i] * S * 1e4); Q[i + 1] = Math.round((POS[i + 1] - taban) * S * 1e4); Q[i + 2] = Math.round(POS[i + 2] * S * 1e4); }
+    const U = new Float32Array(n * 2), KT = new Uint8Array(n); son.forEach((s, i) => { U[i * 2] = uv[s * 2]; U[i * 2 + 1] = uv[s * 2 + 1]; KT[i] = kt[s]; });
+    cikti.push({ ad, n, kare: KARE, sure: klip[c + "walk"].duration, pos: P.koy(Q), nor: P.koy(NOR), uv: P.koy(U), kat: P.koy(KT), yakin: P.koy(Uint32Array.from(yakin, (i) => m2[i])), uzak: P.koy(Uint32Array.from(uzak, (i) => m2[i])) });
+    rapor.push(`${ad} tam ${tam} yakin ${yakin.length / 3} uzak ${uzak.length / 3} nokta ${n} olcek ${S.toFixed(4)} mat ${parca.flatMap((q) => [].concat(q.material).map((m) => m.name)).join(",")} x ${Math.min(...Q.filter((_, i) => i % 3 === 0 && i < n * 3))}..${Math.max(...Q.filter((_, i) => i % 3 === 0 && i < n * 3))}`);
+  }
+  window.sonuc = [b64(P.bitir({ insanlar: cikti, katman: resim.length })), b64(await serit(resim, 512))];
+  return rapor.join("\n") + `\nkatman ${resim.length} ` + sonuc.map((s) => ((s.length * 0.75) / 1e6).toFixed(1) + "MB").join(" ");
+};
+window.hazir = true;
+</script></body>
