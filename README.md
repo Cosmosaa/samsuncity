@@ -8,7 +8,7 @@ Gerçek olan: yollar, sokak adları, bina yerleri ve tabanları, kıyı, tepeler
 
 ## Kaynaklar
 - Yollar, sahil, parklar, adlar ve binaların bir bölümü: © OpenStreetMap katkıcıları, ODbL
-- Atakum bütünüyle OSM'dendir (bina, yol, tramvay, durak, plaj, mekân adı; Overpass ile indirildi)
+- Atakum: yol, tramvay, durak, plaj ve binaların çoğu OSM'den (Overpass); OSM'de olmayan binalar Microsoft izlerinden tamamlandı
 - OSM'de binaları henüz çizilmemiş mahallelerde dolgu: Microsoft Global ML Building Footprints, ODbL
 - Zemin: Sentinel-2 cloudless 2016, s2maps.eu, EOX IT Services GmbH, CC BY 4.0 (değiştirilmiş Copernicus Sentinel verisi)
 - Yükseklik: Mapzen/AWS Terrain Tiles

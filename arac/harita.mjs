@@ -68,15 +68,15 @@ const nearRoad = (x, z, R) => { let b = [1e9, 9, 0]; const c = Math.ceil(R / RG)
 const B = [], cell = new Map(), CG = 60, put = (p, o) => { const m = mid(p); (cell.get(`${Math.floor(m[0] / CG)}_${Math.floor(m[1] / CG)}`) || cell.set(`${Math.floor(m[0] / CG)}_${Math.floor(m[1] / CG)}`, []).get(`${Math.floor(m[0] / CG)}_${Math.floor(m[1] / CG)}`)).push(p); B.push({ p, m, ...o }); };
 const clean = (p) => { p = p.slice(); const a = p[0], b = p.at(-1); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3) p.pop(); for (let k = p.length - 1; k >= 0 && p.length > 3; k--) { const q = p[(k - 1 + p.length) % p.length], s = p[(k + 1) % p.length], c = p[k], L = Math.hypot(s[0] - q[0], s[1] - q[1]) || 1; if (Math.abs((s[0] - q[0]) * (c[1] - q[1]) - (s[1] - q[1]) * (c[0] - q[0])) / L < 0.25) p.splice(k, 1); } return area(p) < 0 ? p.reverse() : p; };
 let skipped = 0, kesilen = 0;
-// OSM'nin eksiksiz çizildiği mahallelerde yalnızca OSM kullanılır
-const osmSay = new Map(), dolu = (m) => { let n = 0; const i = Math.floor(m[0] / 150), j = Math.floor(m[1] / 150); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n += osmSay.get(`${i + a}_${j + b}`) || 0; return n >= 25; };
+// OSM'de olmayan bina ikinci kaynaktan gelir; OSM binasıyla alanının %12'sinden fazlası çakışan alınmaz
+const cakisir = (p, m) => { const A = area(p), i = Math.floor(m[0] / CG), j = Math.floor(m[1] / CG); let s = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const q of cell.get(`${i + a}_${j + b}`) || []) { if (Math.max(...q.map((v) => v[0])) < Math.min(...p.map((v) => v[0])) || Math.min(...q.map((v) => v[0])) > Math.max(...p.map((v) => v[0])) || Math.max(...q.map((v) => v[1])) < Math.min(...p.map((v) => v[1])) || Math.min(...q.map((v) => v[1])) > Math.max(...p.map((v) => v[1]))) continue; try { for (const [d] of kirp.intersection([p], [q])) s += Math.abs(area(d)); } catch { return true; } if (s > A * 0.12) return true; } return false; };
 for (const e of osm) { const t = e.tags || {}; if (e.type !== "way" || !t.building || /roof|ruins|construction/.test(t.building)) continue; const p = clean(line(e)); if (p.length < 3 || area(p) < 12) continue; put(p, { h: parseFloat(t.height) || (parseFloat(t["building:levels"]) || 0) * 3.05, tip: t.building, ad: t.name, amac: t.amenity }); }
-const osmN = B.length; for (const b of B) { const k = `${Math.floor(b.m[0] / 150)}_${Math.floor(b.m[1] / 150)}`; osmSay.set(k, (osmSay.get(k) || 0) + 1); }
+const osmN = B.length;
 const taken = (m) => { const i = Math.floor(m[0] / CG), j = Math.floor(m[1] / CG); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const q of cell.get(`${i + a}_${j + b}`) || []) if (inside(q, m[0], m[1])) return true; return false; };
 for (const s of zlib.gunzipSync(fs.readFileSync(".indir/ms.csv.gz")).toString().split("\n")) {
   if (!s) continue; const c = JSON.parse(s).geometry.coordinates[0], [lo, la] = c[0]; if (lo < BOX[1] || lo > BOX[3] || la < BOX[0] || la > BOX[2]) continue;
   const p = clean(c.map(([lon, lat]) => xz(lat, lon))); if (p.length < 3 || area(p) < 20) continue;
-  if (taken(mid(p)) || dolu(mid(p))) { skipped++; continue; } put(p, { h: 0, tip: "ms" });
+  if (taken(mid(p)) || cakisir(p, mid(p))) { skipped++; continue; } put(p, { h: 0, tip: "ms" });
 }
 // Binanın içinden yol geçiyorsa yol payı kesilir, kalan parçalar ayrı bina olur
 for (let q = B.length - 1; q >= 0; q--) {
