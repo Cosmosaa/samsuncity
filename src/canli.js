@@ -137,6 +137,9 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   const giydir = (R, a) => { a.tip ||= sec(R); a.taksi = a.tip === "sedan" && R() < 0.3; a.boya = a.taksi ? TAKSI : a.tip === "kamyonet" || a.tip === "otobus" ? BOYA[0] : BOYA[(R() * BOYA.length) | 0]; return a; };
 
   // ---- Yol ağı: harita parçaları geldikçe düğümler eklenir ----
+  /** Aracın kaldırım yanı refüj çimine (11) geliyor mu */
+  const refujde = (a, t) => refujIci(a.x - Math.cos(a.yon) * 0.95, a.z + Math.sin(a.yon) * 0.95, t);
+  const refujIci = (wx, wz, t) => { const x = wx - t.i * T, z = wz - t.j * T; return (t.veri?.p || []).some((p) => { if (p[0] !== 11 || Math.abs(p[1] - x) > 60 || Math.abs(p[2] - z) > 60) return false; let c = false; for (let i = 1, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; }); };
   sehir.olay.kur = (t, key) => {
     const R = rng(t.i * 31 + t.j * 977 + 5), l = [];
     for (const y of t.veri.y) {
@@ -160,7 +163,10 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
         }
       }
     }
-    park.set(key, l);
+    // Refüje park edilmez; komşu parçadan taşan refüj de sayılır
+    const komsu = [...sehir.parca.values()].filter((q) => q !== t && q.veri && Math.abs(q.i - t.i) < 2 && Math.abs(q.j - t.j) < 2);
+    park.set(key, l.filter((a) => ![t, ...komsu].some((q) => refujde(a, q))));
+    for (const q of komsu) { const k = `${q.i}_${q.j}`, e = park.get(k); if (e) park.set(k, e.filter((a) => a.bos || !refujde(a, t))); }
   };
   sehir.olay.sil = (t, key) => {
     park.delete(key);
@@ -290,11 +296,14 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     const [y, i] = q, d = r() < 0.5 ? 1 : -1;
     const a = { kim: (r() * IM.kisi.length) | 0, y0: y, i: d > 0 ? i : i - 1, d, s: 0, hiz: 1.15 + r() * 0.45, faz: r(), yan: r() < 0.5 ? 1 : -1, pay: 0.7 + r() * 1.1, boy: 0.95 + r() * 0.09, dur: r() < 0.12, sure: 4 + r() * 12, yon: r() * 6.28 };
     if (!ilerlet(a, r() * 5, yayaYolu)) return;
-    yayaYer(a); a.x = a.hx; a.z = a.hz;
+    yayaYer(a); if (!kaldirimda(a)) return; a.x = a.hx; a.z = a.hz;
     if (sehir.carp(a.x, a.z, 0.3)) return;
     a.y = sehir.yer(a.x, a.z) + 0.12; if (a.y < 0.5) return;
     insan.push(a);
   }
+  const refujYaya = (a) => { for (const t of sehir.parca.values()) if (t.veri && a.hx > t.i * T - 40 && a.hx < t.i * T + T + 40 && a.hz > t.j * T - 40 && a.hz < t.j * T + T + 40 && refujIci(a.hx, a.hz, t)) return true; return false; };
+  /** Çitli refüjde yürünmez: yaya yolun öbür yanındaki kaldırıma geçer; orası da refüjse yürüyüş biter */
+  const kaldirimda = (a) => { if (!refujYaya(a)) return true; a.yan = -a.yan; yayaYer(a); return !refujYaya(a); };
   function yayaYer(a) { const w = a.y0.w, o = (a.y0.k === 2 ? w * 0.28 : w / 2 + a.pay) * a.yan; a.hx = a.px - a.uz * o; a.hz = a.pz + a.ux * o; }
   function yuru(a, dt, oy) {
     a.sure -= dt; if (a.sure < 0) { a.dur = !a.dur && r() < 0.25; a.sure = a.dur ? 4 + r() * 9 : 10 + r() * 25; }
@@ -306,7 +315,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     if (a.dur) { a.faz = (a.faz + dt / 4) % 1; return true; }
     const ileri = (a.hx - a.x) * a.ux + (a.hz - a.z) * a.uz;
     if (ileri < 1.4 && !ilerlet(a, (a.hiz + 0.4) * dt, yayaYolu)) return false;
-    yayaYer(a);
+    yayaYer(a); if ((a.say || 0) % 16 === 0 && !kaldirimda(a)) return false;
     const dx = a.hx - a.x, dz = a.hz - a.z, D = Math.hypot(dx, dz) || 1; if (D > 26) return false;
     let nx = a.x + (dx / D) * a.hiz * dt, nz = a.z + (dz / D) * a.hiz * dt;
     if ((a.say = (a.say || 0) + 1) % 4 === 0) { const k = sehir.carp(nx, nz, 0.3); if (k) { if (k.it > 1.5) return false; nx += k.nx * k.it; nz += k.nz * k.it; } }

@@ -47,3 +47,8 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 ## Vitrin içleri ve kaplamalar
 - Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`comfy_cafe`, `decor_shop`, `phone_shop`, `witsand_woolshop`, `warm_restaurant`, `st_fagans_interior`), `public/varlik/oda_*.webp`. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
 - Bina kaplamaları 2048 piksel, `arac/yuzey.html` ile üretilir. Otopark çizgilerinin düzeni temsilî, otoparkın yeri OSM'dendir.
+
+## Refüj, palmiye ve zemin
+- Palmiye türü (yelpaze yapraklı Washingtonia) ve boyu Atatürk Bulvarı ile Samsun parklarının fotoğraflarından; model bu projede yapıldı. Tek tek yerleri yaklaşık.
+- Refüj çiti ve bordürü: biçimi Commons "Atakum.jpg" fotoğrafından. Bulvar boyunca nerelerde devam ettiği doğrulanmadı; ana yol ile yan yol arasındaki refüjlere kuralla konur, palmiyeli bölümde fotoğrafta görülmediği için yoktur.
+- Kaplamalar: palmiye kabuğu `palm_tree_bark` ve otlu çakıl `grass_path_2` (Poly Haven, CC0), çim `Grass004` (ambientCG, CC0). Boş arsadaki ot ve çakıl temsilîdir.
