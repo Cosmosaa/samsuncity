@@ -62,7 +62,7 @@ export async function sahilKur(scene, sehir) {
   const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }), BR = new THREE.Color();
   const SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
-  let sx = 1e9, sz = 1e9, sn = -1;
+  let sx = 1e9, sz = 1e9, sn = -1, tahmini = false;
   function donat(x, z) {
     let n = 0; for (const t of sehir.parca.values()) if (t.veri) n++;
     if (Math.hypot(x - sx, z - sz) < 35 && n === sn) return;
@@ -70,7 +70,7 @@ export async function sahilKur(scene, sehir) {
     { const l = [[], []], U2 = 135; for (const t of sehir.parca.values()) { const d = t.balkon; if (!d || x < t.i * T - U2 || x > t.i * T + T + U2 || z < t.j * T - U2 || z > t.j * T + T + U2) continue; for (let i = 0; i < d.length; i += 7) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < U2) l[d[i + 5]].push([u, X, d[i + 1], Z, d[i + 3], d[i + 4], d[i + 6]]); } }
       BAL.forEach((m, k) => { const q = l[k]; if (q.length > 1300) q.sort((a, b) => a[0] - b[0]); m.count = Math.min(1300, q.length); m.visible = m.count > 0; for (let i = 0; i < m.count; i++) { const [, X, Y, Z, yon, en, c] = q[i]; m.setMatrixAt(i, M.compose(V.set(X, Y, Z), Q.setFromAxisAngle(U, yon), B1.set(en, 1, 1))); m.setColorAt(i, BR.setRGB(...c)); } B1.setScalar(1); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
     const l = TUR.map(() => []);
-    for (const t of sehir.parca.values()) { const d = t.veri?.n; if (!d) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
+    for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
       const q = l[k]; if (q.length > t.n) q.sort((a, b) => a[0] - b[0]); t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
       for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 ? 0.04 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); }
@@ -128,5 +128,5 @@ export async function sahilKur(scene, sehir) {
     }
     for (const m of [uc, orta]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   }
-  return { guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR };
+  return { /** Yeri doğrulanmamış lamba, bank, palmiye ve şemsiyeler (geliştirici modunda açılır) */ tahmin(v) { tahmini = v; sx = 1e9; }, guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR };
 }

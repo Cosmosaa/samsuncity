@@ -61,9 +61,28 @@ const dalga = (() => { const S = 256, d = new Uint8Array(S * S * 4), f = (x, y) 
 dalga.repeat.set(1400, 1400);
 const deniz = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#1d4a58", roughness: 0.16, metalness: 0.05, normalMap: dalga, normalScale: new THREE.Vector2(0.35, 0.35) }));
 deniz.receiveShadow = true;
+const zaman = { value: 0 };
 scene.add(deniz);
 
 const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
+// Deniz: sığda açık yeşil, derinde koyu; kıyıda gelip giden köpük. Derinlik haritanın yükseklik ızgarasından okunur
+{ const { W, H, G, GX, GZ } = sehir.M, d = new Uint8Array(W * H); for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) d[k] = Math.max(0, Math.min(255, 128 - sehir.yer(GX + i * G, GZ + j * G) * 25)); // 0,04 m adım, -5..+5 m
+  const t = new THREE.DataTexture(d, W, H, THREE.RedFormat); Object.assign(t, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 1, needsUpdate: true });
+  deniz.material.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uDerin: { value: t }, uZaman: zaman, uKutu: { value: new THREE.Vector4(GX, GZ, W * G, H * G) } });
+    s.vertexShader = "varying vec2 vYer;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYer = (modelMatrix * vec4(position, 1.)).xz;");
+    s.fragmentShader = `varying vec2 vYer; uniform sampler2D uDerin; uniform float uZaman; uniform vec4 uKutu; float kopuk;
+      float dh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+vec2(1,1)),f.x),f.y); }
+      ` + s.fragmentShader.replace("#include <map_fragment>", `float der = (texture2D(uDerin, (vYer - uKutu.xy + 12.5) / uKutu.zw).r * 255. - 128.) / 25.; float g1 = dn(vYer * .06 + uZaman * .03), g2 = dn(vYer * .9 - uZaman * .25), kiyi = max(der, 0.) / .055;
+        diffuseColor.rgb = mix(vec3(.085, .2, .17), diffuseColor.rgb, smoothstep(.1, 4.2, der)) * (.86 + .28 * g1);
+        // Kıyıya yürüyen üç sıra dalga: kiyi = çizgiye metre
+        float fz = kiyi / 13. + uZaman * .11 + g1 * 1.3, sira = smoothstep(.8, .97, fract(fz)) * smoothstep(1., .97, fract(fz)) * smoothstep(40., 8., kiyi);
+        kopuk = clamp(sira * smoothstep(.25, .65, g2) + smoothstep(3.2 + g1 * 2., .6, kiyi) * smoothstep(.15, .6, g2 + .2), 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.75, .79, .78), kopuk * .85);`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .8, kopuk);")
+      // İki ölçekte, farklı yönde akan dalga: tek dokunun tekrar çizgileri görünmez; uzakta dalga yumuşar
+      .replace("#include <normal_fragment_maps>", `vec2 q = vYer; float uz = length(vViewPosition); vec3 d1 = texture2D(normalMap, mat2(.87,.5,-.5,.87) * q * .021 + uZaman * vec2(.011,.006)).xyz * 2. - 1., d2 = texture2D(normalMap, mat2(.34,-.94,.94,.34) * q * .077 + uZaman * vec2(-.013,.017)).xyz * 2. - 1., d3 = texture2D(normalMap, mat2(-.6,.8,-.8,-.6) * q * .0057 + uZaman * .003).xyz * 2. - 1.;
+        vec2 e = (d1.xy * .5 + d2.xy * .45 * smoothstep(260., 20., uz) + d3.xy * .4) * mix(.34, .1, smoothstep(60., 1400., uz)); normal = normalize((viewMatrix * vec4(normalize(vec3(e.x, 1., e.y)), 0.)).xyz);`); };
+  deniz.material.needsUpdate = true; }
 const canli = await canliKur(scene, sehir), sahil = await sahilKur(scene, sehir), sur = surus(sehir, canli);
 // Oyuncunun arabası ve kendisi
 const benim = { tip: "suv", boya: new THREE.Color("#b3261e") }, ben = { kim: 7, faz: 0, dur: true, boy: 1, x: 0, y: 0, z: 0, yon: 0, hiz: 0, yaya: true };
@@ -88,10 +107,14 @@ function yuru(dt, gir) {
   const v = gir.gaz ? (gir.kos ? 4.6 : 1.7) : gir.fren ? -1 : 0; ben.hiz += (v - ben.hiz) * Math.min(1, dt * 9);
   let x = ben.x + Math.sin(ben.yon) * ben.hiz * dt, z = ben.z + Math.cos(ben.yon) * ben.hiz * dt;
   for (const kim of [sehir, canli]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
-  if (sehir.yer(x, z) > -0.25) { ben.x = x; ben.z = z; }
+  if (sehir.yer(x, z) > -0.25 || sehir.iskelede(x, z)) { ben.x = x; ben.z = z; }
   const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yuzey(ben.x, ben.z, y) - ben.y) * Math.min(1, dt * 14);
   ben.dur = Math.abs(ben.hiz) < 0.15; ben.faz = (ben.faz + (ben.dur ? dt / 4 : (ben.hiz * dt) / (gir.kos ? 2.2 : 1.55)) + 1) % 1;
 }
+
+// Geliştirici modu yalnız bu bilgisayarda açılır; yayında hiç yüklenmez
+let gel = null;
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) import("./gelistirici.js").then((m) => { gel = window.sc.gel = m.gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu: () => (yaya ? ben : sur), duyur }); });
 
 // ---- Yer seçme ----
 let bekle = null, son = null, bakis = 0;
@@ -208,11 +231,11 @@ const saat = new THREE.Clock();
 let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());
-  const o = yaya ? ben : sur;
-  sehir.guncelle(o.x, o.z);
+  const kus = !!gel?.kus, o = yaya ? ben : sur, mk = kus && !bekle ? gel.mrk : o, kamR = kus ? gel.kamera : camera; // kuş bakışında harita merkezi çevresi yüklenir
+  sehir.guncelle(mk.x, mk.z);
   if (bekle) yerles();
   else {
-    const gir = window.surucu ? window.surucu(sur) : { gaz: tus.has("KeyW"), fren: tus.has("KeyS"), el: tus.has("Space"), kos: tus.has("ShiftLeft") || tus.has("ShiftRight"), yon: (tus.has("KeyA") ? 1 : 0) - (tus.has("KeyD") ? 1 : 0) };
+    const gir = kus ? { yon: 0, el: true } : window.surucu ? window.surucu(sur) : { gaz: tus.has("KeyW"), fren: tus.has("KeyS"), el: tus.has("Space"), kos: tus.has("ShiftLeft") || tus.has("ShiftRight"), yon: (tus.has("KeyA") ? 1 : 0) - (tus.has("KeyD") ? 1 : 0) };
     if (yaya) yuru(dt, gir); else {
     const n = Math.max(1, Math.ceil(dt / 0.02));
     for (let i = 0; i < n; i++) sur.adim(dt / n, gir);
@@ -225,16 +248,17 @@ renderer.setAnimationLoop((t) => {
   Object.assign(benim, { x: sur.x, y: sur.y, z: sur.z, yon: sur.yon, egimX: sur.egimX + THREE.MathUtils.clamp((sur.ivme || 0) * 0.003, -0.03, 0.03), egimZ: sur.egimZ + sur.don * sur.hiz * 0.005, yol: sur.yol, dum: sur.dum });
   kamera(dt);
   camera.updateMatrixWorld();
-  if (!bekle) { sahil.guncelle(dt, o.x, o.z, o); canli.ek.length = 0; canli.ek.push(...sahil.parcalar); }
-  if (!bekle) canli.guncelle(dt, o.x, o.z, yaya ? [ben] : [sur], camera, yaya ? null : benim, yaya ? ben : null);
+  gel?.guncelle(dt, tus, camera, o);
+  if (!bekle) { sahil.guncelle(dt, mk.x, mk.z, o); canli.ek.length = 0; canli.ek.push(...sahil.parcalar); }
+  if (!bekle) canli.guncelle(dt, mk.x, mk.z, yaya ? [ben] : [sur], kamR, yaya ? null : benim, yaya ? ben : null);
   // Gölge kutusu dokuya oturtulur ki yürürken titremesin
-  const q = 260 / 2048, sx = Math.round(o.x / q) * q, sz = Math.round(o.z / q) * q;
-  gunes.target.position.set(sx, o.y, sz); gunes.position.copy(gunes.target.position).addScaledVector(gunYon, 330);
-  gok.position.copy(camera.position); deniz.position.set(Math.round(camera.position.x / 28.571) * 28.571, 0, Math.round(camera.position.z / 28.571) * 28.571);
-  wind.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
+  const q = 260 / 2048, sx = Math.round(mk.x / q) * q, sz = Math.round(mk.z / q) * q;
+  gunes.target.position.set(sx, kus ? sehir.yer(sx, sz) : o.y, sz); gunes.position.copy(gunes.target.position).addScaledVector(gunYon, 330);
+  gok.visible = !kus; scene.fog.near = kus ? 5000 : 700; gok.position.copy(kamR.position); deniz.position.set(Math.round(kamR.position.x / 28.571) * 28.571, 0, Math.round(kamR.position.z / 28.571) * 28.571);
+  wind.value = t / 1000; zaman.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
   hud(t);
   ayarla(); // tuvali sildiği için çizimden önce
-  renderer.render(scene, camera);
+  renderer.render(scene, kamR);
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
 window.sc = { bellek: () => { let g = 0, d = 0; const v = new Set(); scene.traverse((o) => { if (o.geometry && !v.has(o.geometry)) { v.add(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) if (a) g += a.count * a.itemSize * (a.array?.BYTES_PER_ELEMENT || 1); } const m = o.material?.map; if (m?.image && !v.has(m)) { v.add(m); d += (m.image.width || 0) * (m.image.height || 0) * 5.3; } }); return { geoMB: Math.round(g / 1e6), dokuMB: Math.round(d / 1e6), kayip: renderer.getContext().isContextLost() }; }, canli, sahil, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };
