@@ -1,0 +1,23 @@
+* { box-sizing: border-box; margin: 0; }
+body { overflow: hidden; background: #1c2730; color: #f4efe4; font: 500 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+#sahne canvas { display: block; }
+#yer, #hiz, #harita, #bilgi, #tuslar, #kaynak { position: fixed; pointer-events: none; text-shadow: 0 1px 3px #000a; }
+#yer { left: 24px; bottom: 262px; display: grid; }
+#yer b { font-size: 21px; }
+#harita { left: 20px; bottom: 28px; border-radius: 50%; border: 3px solid #f4efe4; background: #26323b; }
+#hiz { right: 30px; bottom: 30px; font-size: 17px; }
+#hiz b { font-size: 62px; line-height: 1; font-variant-numeric: tabular-nums; }
+#bilgi { top: 16%; left: 0; right: 0; text-align: center; font-size: 26px; font-weight: 700; }
+#tuslar { top: 20px; right: 24px; list-style: none; padding: 0; text-align: right; font-size: 13px; transition: opacity 1s; }
+#tuslar.sil { opacity: 0; }
+kbd { font: inherit; background: #000a; border-radius: 4px; padding: 1px 7px; margin-left: 3px; }
+#kaynak { left: 260px; right: 200px; bottom: 8px; font-size: 10px; opacity: .75; text-align: center; }
+#git { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #18222bf0; padding: 26px; border-radius: 10px; width: min(560px, 92vw); }
+#git[hidden] { display: none; }
+#git h2 { margin-bottom: 14px; }
+#git div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#git button { font: inherit; color: inherit; text-align: left; background: #2f404d; border: 0; border-radius: 6px; padding: 11px 14px; cursor: pointer; }
+#git button:hover, #git button:focus-visible { background: #c8372d; }
+#yukle { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #1c2730; transition: opacity .8s; }
+#yukle h1 { font-size: 84px; line-height: .9; font-weight: 900; }
+#yukle.bitti { opacity: 0; pointer-events: none; }

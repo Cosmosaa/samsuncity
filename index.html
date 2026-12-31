@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Samsun City</title>
+    <link rel="stylesheet" href="/src/stil.css" />
+  </head>
+  <body>
+    <div id="sahne"></div>
+    <div id="yer"><b id="sokak"></b><span id="semt"></span></div>
+    <div id="hiz"><b>0</b> km/sa</div>
+    <canvas id="harita" width="220" height="220"></canvas>
+    <div id="bilgi" role="status"></div>
+    <nav id="git" hidden><h2>Nereye gidelim?</h2><div></div></nav>
+    <ul id="tuslar"><li><kbd>W</kbd><kbd>S</kbd> gaz, fren</li><li><kbd>A</kbd><kbd>D</kbd> yön</li><li><kbd>Boşluk</kbd> el freni</li><li><kbd>G</kbd> yer seç</li><li><kbd>C</kbd> kamera</li><li><kbd>R</kbd> yola dön</li></ul>
+    <p id="kaynak">Harita © OpenStreetMap katkıcıları (ODbL). Binalar: Microsoft Building Footprints (ODbL). Uydu: Sentinel-2 cloudless 2016, s2maps.eu, EOX (değiştirilmiş Copernicus verisi). Yükseklik: Mapzen/AWS Terrain Tiles</p>
+    <div id="yukle"><h1>SAMSUN<br>CITY</h1><p>Şehir kuruluyor…</p></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
