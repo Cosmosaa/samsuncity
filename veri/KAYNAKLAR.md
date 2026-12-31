@@ -28,8 +28,9 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - İşletmeler: ad ve yer gerçektir, ama kaynaklarda kapanış bilgisi neredeyse yoktur; bugün açık oldukları tek tek doğrulanmadı. A101, ŞOK, Ekomini, Vodafone, Gratis ve QNB markanın kendi şube listesiyle karşılaştırıldı. 2022 öncesinden kalan OSM kayıtları ikinci kaynakta yoksa atıldı. Sayılar: `rapor/isletme.json`.
 - Tabela rengi yalnız bilinen zincirlerde markanın rengidir; diğerlerinde ve bütün vitrin içlerinde temsilîdir.
 - Zincirlerin tabelasında gerçek logo vardır (`public/varlik/logo.webp`). Kaynak sayfası ve lisansı tek tek `logo.json` içindedir: dosyaların çoğu kamu malı ya da CC, dokuzu Wikipedia'da "adil kullanım" ile duran dosyalardır (Koçtaş, Mudo, Starbucks, Turkcell, Yapı Kredi, PTT, TEB, Petrol Ofisi, Doğtaş); bunlar için markadan izin alınmadı. Logolar ve adlar marka sahiplerinindir, oyunun bu markalarla bir bağı yoktur.
-- Logosu bulunamayan zincirler (CarrefourSA, Ekomini, Vatan Bilgisayar, Tekzen, ING, Shell) marka renginde yazıyla gösterilir. Tabela zemini ve çıkma kutu tabela biçimi göz kararıdır, şubenin fotoğrafından alınmadı.
-- Yerel dükkânların kendi tabelası bilinmiyor; `logo-yerel/` klasörüne görsel konunca oyunda o kullanılır.
+- Logosu bulunamayan zincirler (CarrefourSA, Tekzen, ING, Shell) marka renginde yazıyla gösterilir. Tabela zemini ve çıkma kutu tabela biçimi göz kararıdır, şubenin fotoğrafından alınmadı.
+- Yerel işletme logoları (`public/varlik/logo-yerel.webp`): Overture ve OSM kaydındaki site adresinin yalnız ana sayfası 31 Aralık 2026'da bir kez açılarak alındı (robots.txt'ye uyuldu; Instagram, Facebook ve Google taranmadı). Her logonun sitesi `yerel-logo.json` içindedir. Logolar işletmelerindir, kullanım izni alınmadı. Hepsine gözle bakıldı; el değiştirmiş site ya da başka firmanın logosu çıkanlar `yerel-logo-ret.json` ile elendi. Tabela zemini logonun kendi zemini, saydamsa beyaz ya da koyu gridir; gerçek tabela farklı olabilir.
+- Sitesi olmayan yerel dükkânlar adıyla ve temsilî renkle durur. `logo-yerel/` klasörüne konan görseller arac/logo.mjs ile işlenir.
 - Balkon korkuluğu türü, klima ve yağmur borusu yerleri temsilîdir.
 - Kat sayısı bilinmeyen binaların yüksekliği çevre yoğunluğundan tahmin edilir.
 

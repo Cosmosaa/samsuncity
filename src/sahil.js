@@ -145,7 +145,7 @@ export async function sahilKur(scene, sehir) {
     l.forEach(([x, z, nx, nz, en, ad, tur, ust], i) => {
       const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; const [zm, yz, mr] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
       if (logoCiz(g, ist, x0, y0, CW, S)) {} else { g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53); }
-      const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.22, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
+      const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.29, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
       kos.forEach(([a, b], k) => { p.push(x + rx * a + nx * d, y + b, z + rz * a + nz * d); no.push(nx, 0, nz); uv.push(k === 1 || k === 2 ? u1 : u0, k > 1 ? v1 : v0); });
       kos.forEach(([a, b]) => { p.push(x + rx * a, y + b, z + rz * a); no.push(0, 1, 0); uv.push(u0, v0); });
       ix.push(q, q + 1, q + 2, q, q + 2, q + 3); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; ix.push(q + k, q + 4 + k, q + 4 + m, q + k, q + 4 + m, q + m); }

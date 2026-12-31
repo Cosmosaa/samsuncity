@@ -7,12 +7,13 @@ const ZEMIN = ["#27456b", "#c8102e", "#b5301c", "#7c2f1d", "#4a3527", "#8a5a22",
 const RENK = ["#27456b", "#20242a", "#8a1f2d", "#1f6b57", "#5b3a78", "#a3591c", "#31506e", "#e0ddd4", "#3c3f45", "#7a2e52"];
 /** [zemin, yazı, marka mı]. Marka değilse renk temsilîdir */
 export function tabelaRenk(ist, ad, tur) {
+  const yl = logo?.yer[ist]?.[5]; if (yl) return [yl, parseInt(yl.slice(3, 5), 16) > 140 ? "#1d1f22" : "#fdfaf2", true]; // yerel logo: zemin logonun kendi zeminidir
   const m = MARKA[ist]; if (m) return [m[0], m[1], true]; if (tur === 1) return [ZEMIN[1], "#ffffff", false];
   const i = (ad * 7) % RENK.length, z = tur && tur < 7 && ad % 3 ? ZEMIN[tur] : RENK[i]; return [z, z === "#e0ddd4" ? "#1d1f22" : "#fdfaf2", false];
 }
 let logo = null;
 /** Logolar açılışta bir kez okunur; okunamazsa tabelada ad yazılır */
-export const logoYukle = async () => { try { const [yer, b] = await Promise.all([fetch("/varlik/logo.json").then((r) => r.json()), fetch("/varlik/logo.webp").then((r) => r.blob())]); logo = { yer, im: await createImageBitmap(b) }; } catch (e) { console.warn("logo okunamadı", e.message); } };
+export const logoYukle = async () => { try { const oku = async (ad) => { const [yer, b] = await Promise.all([fetch(`/varlik/${ad}.json`).then((r) => r.json()), fetch(`/varlik/${ad}.webp`).then((r) => r.blob())]), im = await createImageBitmap(b); return Object.entries(yer).map(([k, q]) => [k, [...q.slice(0, 4), im, q[4]]]); }; const [zincir, yerel] = await Promise.all([oku("logo"), oku("logo-yerel")]); logo = { yer: Object.fromEntries([...yerel, ...zincir]) }; } catch (e) { console.warn("logo okunamadı", e.message); } };
 /** Logoyu verilen kutuya ortalar; logosu yoksa false döner */
-export function logoCiz(g, ad, x, y, w, h, pay = 0.84) { const q = logo?.yer[ad]; if (!q) return false; const s = Math.min((w * 0.94) / q[2], (h * pay) / q[3]), W = q[2] * s, H = q[3] * s; g.imageSmoothingQuality = "high"; g.drawImage(logo.im, q[0], q[1], q[2], q[3], x + (w - W) / 2, y + (h - H) / 2, W, H); return true; }
+export function logoCiz(g, ad, x, y, w, h, pay = 0.84) { const q = logo?.yer[ad]; if (!q) return false; const s = Math.min((w * 0.94) / q[2], (h * pay) / q[3]), W = q[2] * s, H = q[3] * s; g.imageSmoothingQuality = "high"; g.drawImage(q[4], q[0], q[1], q[2], q[3], x + (w - W) / 2, y + (h - H) / 2, W, H); return true; }
 export const logoVar = (ad) => !!logo?.yer[ad];
