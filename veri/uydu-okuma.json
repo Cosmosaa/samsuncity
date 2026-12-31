@@ -1,0 +1,565 @@
+{
+ "aciklama": "Esri World Imagery (29.05.2025, 0,34 m) üstünde gözle okunan bilgiler; yerinde doğrulanmadı. cizgisiz: şerit çizgisi görünmüyor. Genişlik payı yaklaşık 1 m, yolun ortasındaki 160 m'den okundu.",
+ "yol": {
+  "86094873": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "86094882": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "104523870": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "104523877": {
+   "ad": "Omü Caddesi",
+   "en": 10.5,
+   "cizgisiz": true
+  },
+  "159514151": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "168913344": {
+   "ad": "Adnan Menderes Bulvarı 1. Kısım",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "189108062": {
+   "ad": "Toplu Konut Bulvarı",
+   "en": 8.5,
+   "cizgisiz": true
+  },
+  "211570111": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "211570167": {
+   "ad": "Aydınlık Caddesi",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "211599365": {
+   "ad": "Adnan Menderes Bulvarı 2. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "211599406": {
+   "ad": "Azerbeycan Caddesi",
+   "en": 10,
+   "cizgisiz": true
+  },
+  "211599423": {
+   "ad": "Recep Tayyip Erdoğan Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "211599482": {
+   "ad": "Alparslan Bulvarı",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "211614503": {
+   "ad": "Alparslan Bulvarı",
+   "en": 12,
+   "cizgisiz": true
+  },
+  "212336913": {
+   "ad": "Recep Tayyip Erdoğan Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "212336921": {
+   "ad": "Recep Tayyip Erdoğan Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "212340833": {
+   "ad": "Mustafa Kemal Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "212364497": {
+   "ad": "Alparslan Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "212368058": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "230321553": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "263235100": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "263235107": {
+   "ad": "Vatan Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "263256290": {
+   "ad": "Toki Yolu Cadde",
+   "en": 9,
+   "serit": 2
+  },
+  "328969080": {
+   "ad": "Alparslan Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "328969086": {
+   "ad": "Atatürk Bulvarı",
+   "en": 8.3,
+   "cizgisiz": true
+  },
+  "328969846": {
+   "ad": "Atatürk Bulvarı Yanyolu",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "329105287": {
+   "ad": "Vatan Bulvarı",
+   "en": 9.5,
+   "serit": 3
+  },
+  "344106259": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "344106260": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "426749316": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 9,
+   "cizgisiz": true
+  },
+  "426749410": {
+   "ad": "Mustafa Kemal Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "426749411": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 9,
+   "cizgisiz": true
+  },
+  "426750457": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 9,
+   "cizgisiz": true
+  },
+  "426750459": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 9,
+   "cizgisiz": true
+  },
+  "427080684": {
+   "ad": "Şehit Pilot Gürcan Ulucan Caddesi",
+   "en": 10,
+   "cizgisiz": true
+  },
+  "427080685": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "427085024": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427085025": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427088044": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427088045": {
+   "ad": "Mustafa Kemal Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "427088046": {
+   "ad": "Mustafa Kemal Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "427088047": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427091000": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "427091008": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 13,
+   "cizgisiz": true
+  },
+  "427095407": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427095408": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "427095411": {
+   "ad": "Şehit Pilot Gürcan Ulucan Caddesi",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "427106452": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "427112401": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "427112403": {
+   "ad": "Aydınlık Caddesi",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "427112404": {
+   "ad": "Aydınlık Caddesi",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "427112405": {
+   "ad": "Aydınlık Caddesi",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "427371365": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427371366": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427371367": {
+   "ad": "Atatürk Bulvarı",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427371368": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "427375488": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "427388161": {
+   "ad": "Enes Caddesi",
+   "en": 7,
+   "serit": 2
+  },
+  "490565500": {
+   "ad": "Kamalı Caddesi",
+   "en": 10,
+   "cizgisiz": true
+  },
+  "493520153": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "494733904": {
+   "ad": "Adnan Menderes Bulvarı 3. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "494882082": {
+   "ad": "Mehmet Akif Ersoy Bulvarı",
+   "en": 7.5,
+   "cizgisiz": true
+  },
+  "497951410": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "499869253": {
+   "ad": "Toplu Konut Bulvarı",
+   "en": 15,
+   "cizgisiz": true
+  },
+  "499869257": {
+   "ad": "Soğuksu Bulvarı",
+   "en": 7.5,
+   "cizgisiz": true
+  },
+  "499869272": {
+   "ad": "Toplu Konut Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "499869273": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "499869274": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "499869892": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "502419634": {
+   "ad": "Kamalı Caddesi",
+   "en": 7
+  },
+  "502946762": {
+   "ad": "Recep Tayyip Erdoğan Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "503372959": {
+   "ad": "Kamalı Caddesi",
+   "en": 10,
+   "cizgisiz": true
+  },
+  "503654950": {
+   "ad": "Vatan Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "504405601": {
+   "ad": "Belediye Bulvarı",
+   "en": 17,
+   "cizgisiz": true
+  },
+  "534571984": {
+   "ad": "Alparslan Bulvarı",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "671296028": {
+   "ad": "Adnan Menderes Bulvarı 3. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "702639059": {
+   "ad": "Adnan Menderes Bulvarı 2. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "702639065": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "702639617": {
+   "ad": "Atatürk Bulvarı 3. Kısım",
+   "en": 10.5,
+   "serit": 3
+  },
+  "717906706": {
+   "ad": "Enes Caddesi",
+   "en": 5.5,
+   "cizgisiz": true
+  },
+  "806016058": {
+   "ad": "Enes Caddesi",
+   "en": 7,
+   "serit": 2
+  },
+  "806016059": {
+   "ad": "Enes Caddesi",
+   "en": 7,
+   "serit": 2
+  },
+  "807584016": {
+   "ad": "Enes Caddesi",
+   "en": 7,
+   "serit": 2
+  },
+  "894670224": {
+   "ad": "Omü Caddesi",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "900972975": {
+   "ad": "Enes Caddesi",
+   "en": 5.5,
+   "cizgisiz": true
+  },
+  "900972982": {
+   "ad": "Vatan Bulvarı",
+   "en": 9.5,
+   "serit": 3
+  },
+  "925002168": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925002173": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925002176": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "925002177": {
+   "ad": "Toplu Konut Bulvarı",
+   "en": 8.5
+  },
+  "925002202": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925002205": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925437956": {
+   "ad": "Adnan Menderes Bulvarı 2. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "925437966": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "925437968": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "925437972": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925437975": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925438059": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 6.5,
+   "cizgisiz": true
+  },
+  "925438063": {
+   "ad": "3417. Cadde",
+   "en": 7
+  },
+  "925438066": {
+   "ad": "3417. Cadde",
+   "en": 9.5
+  },
+  "925438067": {
+   "ad": "Atakent Bulvarı",
+   "en": 7,
+   "serit": 2
+  },
+  "925438070": {
+   "ad": "Atakent Bulvarı",
+   "en": 7,
+   "serit": 2
+  },
+  "926026698": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "926026699": {
+   "ad": "Atakent Bulvarı",
+   "en": 7
+  },
+  "926026700": {
+   "ad": "Vatan Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "937086941": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5
+  },
+  "937086943": {
+   "ad": "Atatürk Bulvarı 5. Kısım",
+   "en": 10.5
+  },
+  "1077746509": {
+   "ad": "Adnan Menderes Bulvarı 1. Kısım",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "1124245485": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 9,
+   "cizgisiz": true
+  },
+  "1124347233": {
+   "ad": "Abdullah Gül Bulvarı",
+   "en": 8,
+   "cizgisiz": true
+  },
+  "1391847424": {
+   "ad": "Bostancı Bulvarı",
+   "en": 10,
+   "cizgisiz": true
+  },
+  "1391847451": {
+   "ad": "Pamuklu Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "1391847454": {
+   "ad": "Pamuklu Bulvarı",
+   "en": 7,
+   "cizgisiz": true
+  },
+  "1410873793": {
+   "ad": "Kamalı Caddesi",
+   "en": 7
+  },
+  "1410873794": {
+   "ad": "Toki Yolu Cadde",
+   "en": 9,
+   "serit": 2
+  },
+  "1481072737": {
+   "ad": "İsmet İnönü Bulvarı",
+   "en": 6.5,
+   "cizgisiz": true
+  }
+ }
+}

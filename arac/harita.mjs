@@ -8,8 +8,9 @@ const xz = (lat, lon) => [(lon - LON0) * KX, (LAT0 - lat) * KZ], r1 = (v) => Mat
 const [X0, Z1] = xz(BOX[0], BOX[1]), [X1, Z0] = xz(BOX[2], BOX[3]);
 const tx0 = Math.ceil(X0 / T), tx1 = Math.floor(X1 / T) - 1, tz0 = Math.ceil(Z0 / T), tz1 = Math.floor(Z1 / T) - 1;
 const osm = JSON.parse(fs.readFileSync(".indir/osm.json")).elements;
+{ const g = new Map(JSON.parse(fs.readFileSync(".indir/atakum-genis.json")).elements.map((e) => [e.type + e.id, e])); osm.forEach((e, i) => { const y = g.get(e.type + e.id); if (y && e.type !== "relation") osm[i] = y; }); } // Atakum'da en yeni sürüm
 // Atakum'un bütün OSM ayrıntısı (Overpass): dükkân, durak, plaj, iskele, bank
-{ const var_ = new Set(osm.map((e) => e.type + e.id)); for (const e of JSON.parse(fs.readFileSync(".indir/atakum.json")).elements.concat(JSON.parse(fs.readFileSync(".indir/durak.json")).elements, JSON.parse(fs.readFileSync(".indir/sokak.json")).elements)) if (e.type !== "relation" && !var_.has(e.type + e.id)) { osm.push(e); var_.add(e.type + e.id); } }
+{ const var_ = new Set(osm.map((e) => e.type + e.id)); for (const e of JSON.parse(fs.readFileSync(".indir/atakum.json")).elements.concat(JSON.parse(fs.readFileSync(".indir/atakum-genis.json")).elements, JSON.parse(fs.readFileSync(".indir/durak.json")).elements, JSON.parse(fs.readFileSync(".indir/sokak.json")).elements)) if (e.type !== "relation" && !var_.has(e.type + e.id)) { osm.push(e); var_.add(e.type + e.id); } }
 const tiles = new Map(), tile = (x, z) => { const i = Math.floor(x / T), j = Math.floor(z / T); if (i < tx0 || i > tx1 || j < tz0 || j > tz1) return null; const k = `${i}_${j}`; if (!tiles.has(k)) tiles.set(k, { i, j, b: [], y: [], a: [], p: [], r: [], n: [], s: [], k: [], g: [], m: [] }); return tiles.get(k); };
 const area = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
@@ -58,6 +59,9 @@ const ground = (x, z) => { const u = Math.max(0, Math.min(W - 1.001, (x - GX) / 
 const YOL = { motorway: 11, trunk: 10.5, primary: 9.5, secondary: 8.5, tertiary: 7.5, unclassified: 6.5, residential: 6.2, living_street: 5.5, trunk_link: 6, primary_link: 5.5, secondary_link: 5.5, tertiary_link: 5.5, service: 4.5, pedestrian: 6, footway: 2.4, cycleway: 2.4, path: 1.6, track: 3, steps: 2.4 };
 // Oyunun geliştirici modunda elle girilen, yerinde doğrulanmış bilgiler
 const DUZ = fs.existsSync("veri/duzeltme.json") ? JSON.parse(fs.readFileSync("veri/duzeltme.json")) : { yol: {}, bina: {} };
+// Uydu görüntüsünden gözle okunanlar: yalnız OSM'de yazmayan bilgiyi doldurur, elle girilen düzeltme hepsinden önce gelir
+const OKU = JSON.parse(fs.readFileSync("veri/uydu-okuma.json")).yol;
+for (const e of osm) { const d = e.type === "way" && e.tags?.highway && OKU[e.id]; if (d) { if (d.serit && !e.tags.lanes) e.tags.lanes = String(d.serit); if (d.en && !e.tags.width) e.tags.width = String(d.en); } }
 for (const e of osm) { const d = e.type === "way" && e.tags?.highway && DUZ.yol[e.id]; if (d) { if (d.serit) e.tags.lanes = String(d.serit); if (d.tekyon !== undefined) e.tags.oneway = d.tekyon ? "yes" : "no"; if (d.en) e.tags.width = String(d.en); } }
 const yolEn = (t) => { const g = parseFloat(t.width), l = +t.lanes || 0; if (g > 1.5 && g < 40) return g; if (l && !/foot|cycle|path|steps|pedestrian|track/.test(t.highway)) return Math.max(l * 3.25 + (/trunk|primary/.test(t.highway) ? 1 : 0.4), 3.6); return YOL[t.highway]; };
 const names = [], nameId = new Map(), nid = (s) => { if (!s) return -1; if (!nameId.has(s)) nameId.set(s, names.push(s) - 1); return nameId.get(s); };
@@ -112,23 +116,28 @@ araziBitir();
 const D = 125, yog = new Map(); for (const b of B) { b.al = area(b.p); const k = `${Math.floor(b.m[0] / D)}_${Math.floor(b.m[1] / D)}`; yog.set(k, (yog.get(k) || 0) + b.al); }
 const dens = (m) => { let s = 0; const i = Math.floor(m[0] / D), j = Math.floor(m[1] / D); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) s += yog.get(`${i + a}_${j + b}`) || 0; return s / (9 * D * D); };
 for (const [m, kat] of elle) { const b = B.find((q) => inside(q.p, ...m)); if (b) b.h = kat * 3.05; else console.warn("Düzeltmedeki bina bulunamadı", m); }
-let known = 0; const TIP = { mosque: 3, industrial: 2, warehouse: 2, hangar: 2, retail: 2 };
+// Çatı rengi: Sentinel-2 gerçek renk görüntüsünün bina ortasındaki pikseli (10 m). 1 kiremit, 2 gri, 3 beyaz, 4 mavi, 5 yeşil, 6 koyu, 0 seçilemedi
+const UY = execFileSync(FF, ["-v", "error", "-i", ".indir/uydu.jpg", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 6e7 }), catiSay = {};
+const catiRenk = (b) => { if (b.al < 150) return 0; const u = Math.round(((b.m[0] - X0) / (X1 - X0)) * 4096 - 0.5), v = Math.round(((b.m[1] - Z0) / (Z1 - Z0)) * 3296 - 0.5), i = (v * 4096 + u) * 3, r = UY[i], g = UY[i + 1], m = UY[i + 2], L = (r + g + m) / 3, k = r / g; return k >= 1.45 ? 1 : Math.min(r, g, m) > 185 ? 3 : m >= g * 0.97 && k <= 1.03 ? 4 : g > r * 1.05 && g > m * 1.08 ? 5 : L < 85 && k < 1.25 ? 6 : k <= 1.2 ? 2 : 0; };
+// Atakum'da büyük bina okul, hastane ya da sitedir; sac cephe yalnız sanayi etiketli binada
+const ATAKUM = xz(0, 36.302)[0]; let known = 0; const TIP = { mosque: 3, industrial: 2, warehouse: 2, hangar: 2, retail: 2 };
 for (const b of B) {
   const g = tile(...b.m); if (!g) continue; let H = b.h, bilinen = H > 0 ? 200 : 0, tip = TIP[b.tip] || (b.amac === "place_of_worship" ? 3 : 0);
   if (H > 0) known++; else {
     const d = dens(b.m), r = nearRoad(b.m[0], b.m[1], 40), v = rnd();
-    if (tip === 3) H = 9; else if (b.al > 1400) { H = 7 + v * 4; tip = 2; } else if (b.al < 70) H = 3.1 * (1 + (v > 0.6)); else {
+    if (tip === 3) H = 9; else if (b.al > 1400) { H = 7 + v * 4; if (b.m[0] > ATAKUM) tip = 2; } else if (b.al < 70) H = 3.1 * (1 + (v > 0.6)); else {
       let k = 1.4 + d * 13 + (r[1] === 0 ? 1.6 : 0) + (b.al > 220 ? 1.4 : 0) + (v - 0.5) * 2.6; H = Math.max(1, Math.min(10, Math.round(k))) * 3.05;
     }
   }
-  if (!tip) tip = H > 10 ? 0 : 1; // 0 apartman, 1 ev, 2 düz/sanayi, 3 cami
+  if (!tip) tip = H > 10 || b.al > 1400 ? 0 : 1; // 0 apartman, 1 ev, 2 düz/sanayi, 3 cami
   let lo = 1e9, hi = -1e9; for (const q of b.p) { const y = ground(...q); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-  // Kod: birler tür, onlar işletme, yüzler kaynak (1 Microsoft izi) + 2 yüksekliği bilinen
-  g.b.push(b.veri = [tip + (b.ms ? 100 : 0) + bilinen, r1(H), r1(lo), r1(hi), b.ad ? nid(b.ad) : -1, ...b.p.flatMap((q) => [r1(q[0] - g.i * T), r1(q[1] - g.j * T)])]);
+  // Kod: birler tür, onlar işletme, yüzler kaynak (1 Microsoft izi) + 2 yüksekliği bilinen, binler çatı rengi
+  const cr = catiRenk(b); catiSay[cr] = (catiSay[cr] || 0) + 1;
+  g.b.push(b.veri = [cr * 1000 + tip + (b.ms ? 100 : 0) + bilinen, r1(H), r1(lo), r1(hi), b.ad ? nid(b.ad) : -1, ...b.p.flatMap((q) => [r1(q[0] - g.i * T), r1(q[1] - g.j * T)])]);
 }
 
 // ---- Meydanlar (0), otoparklar (1), sahalar (2) ----
-for (const e of osm) { const t = e.tags || {}, tur = t.highway === "pedestrian" || t.place === "square" || (t.highway === "footway" && t.area === "yes") ? 0 : t.amenity === "parking" && !/underground|multi/.test(t.parking || "") ? 1 : t.leisure === "pitch" ? 2 : -1; if (e.type !== "way" || tur < 0 || !e.geometry) continue; const l = line(e), a = l[0], b = l.at(-1); if (l.length < 4 || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5 || (tur === 0 && t.area !== "yes" && !t.place)) continue; const p = clean(l), g = tile(...mid(p)); if (g && area(p) > 30) g.p.push([tur, ...p.flatMap((q) => [r1(q[0] - g.i * T), r1(q[1] - g.j * T)])]); }
+for (const e of osm) { const t = e.tags || {}, tur = t.highway === "pedestrian" || t.place === "square" || (t.highway === "footway" && t.area === "yes") ? 0 : t.amenity === "parking" && !/underground|multi/.test(t.parking || "") ? 1 : t.leisure === "pitch" ? (/basketball|tennis|volleyball|skate/.test(t.sport || "") || /asphalt|concrete|tartan|acrylic|hard/.test(t.surface || "") ? 6 : 2) : -1; if (e.type !== "way" || tur < 0 || !e.geometry) continue; const l = line(e), a = l[0], b = l.at(-1); if (l.length < 4 || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5 || (tur === 0 && t.area !== "yes" && !t.place)) continue; const p = clean(l), g = tile(...mid(p)); if (g && area(p) > 30) g.p.push([tur, ...p.flatMap((q) => [r1(q[0] - g.i * T), r1(q[1] - g.j * T)])]); }
 
 // ---- Ağaçlar: haritadakiler + park, orman ve mezarlık alanlarına serpilenler ----
 let real = 0, spread = 0, olculen = 0; const AG = fs.existsSync(".indir/agac.bin") && { ...JSON.parse(fs.readFileSync(".indir/agac.json")), a: fs.readFileSync(".indir/agac.bin") };
@@ -145,9 +154,12 @@ const yolYak = (x, z) => { let en = null; for (const [a, b, c, d, w] of yolSeg.g
 const kenara = (x, z) => { const y = yolYak(x, z); if (!y || y[0] >= 0.5) return [x, z]; const L = Math.hypot(y[1], y[2]), it = 0.8 - y[0]; return L < 0.05 || it > 4 ? [x, z] : [x + (y[1] / L) * it, z + (y[2] / L) * it]; };
 if (AG) { // Tepe noktaları: çevresinin en yükseği olan 3 m üstü pikseller. Yükseklik metre olarak yazılır (3 ve üstü)
   const { G: w, K: hh, a, px: P } = AG, m2 = P * Math.cos((41.34 * Math.PI) / 180), izg = new Map();
-  const aday = []; for (let v = 3; v < hh - 3; v++) for (let u = 3; u < w - 3; u++) { const q = a[v * w + u]; if (q < 2 || q > 30) continue; let top = true, s = 0, n = 0; for (let b = -3; b <= 3 && top; b++) for (let c = -3; c <= 3; c++) { const k = a[(v + b) * w + u + c]; if (k > q) { top = false; break; } if (k >= 1) n++; s += k; } if (top && n > 5) aday.push([q + s / 1000, u, v, q]); }
-  aday.sort((p, q) => q[0] - p[0]);
-  for (const [, u, v, q] of aday) { const lo = ((AG.x0 + (u + 0.5) * P) * 180) / MER, la = (Math.atan(Math.exp(((AG.y0 - (v + 0.5) * P) / MER) * Math.PI)) * 360) / Math.PI - 90, [xh, zh] = xz(la, lo), [x, z] = kenara(xh, zh), D = Math.max(3.2, q * 0.55), i = Math.floor(x / 10), j = Math.floor(z / 10); let ok = true; for (let b = -1; b <= 1 && ok; b++) for (let c = -1; c <= 1; c++) if ((izg.get(`${i + b}_${j + c}`) || []).some((t) => Math.hypot(t[0] - x, t[1] - z) < D)) { ok = false; break; } if (!ok) continue; if (yolIci(x, z, 0.35) || taken([x, z]) || ground(x, z) < 0.3) continue; (izg.get(`${i}_${j}`) || izg.set(`${i}_${j}`, []).get(`${i}_${j}`)).push([x, z]); tree(x, z, Math.max(3, q)); olculen++; }
+  // Tepe araması yalnız örtü verisi değişince yapılır, sonucu .indir/agac-tepe.json içinde saklanır
+  const TP = ".indir/agac-tepe.json", taze = fs.existsSync(TP) && fs.statSync(TP).mtimeMs > fs.statSync(".indir/agac.bin").mtimeMs; let aday = taze ? JSON.parse(fs.readFileSync(TP)) : null;
+  if (!aday) { aday = []; for (let v = 3; v < hh - 3; v++) for (let u = 3; u < w - 3; u++) { const q = a[v * w + u]; if (q < 2 || q > 30) continue; let top = true, s = 0, n = 0; for (let b = -3; b <= 3 && top; b++) for (let c = -3; c <= 3; c++) { const k = a[(v + b) * w + u + c]; if (k > q) { top = false; break; } if (k >= 1) n++; s += k; } if (top && n > 5) aday.push([q + s / 1000, u, v, q]); }
+  aday.sort((p, q) => q[0] - p[0]); fs.writeFileSync(TP, JSON.stringify(aday)); }
+  const kentM = new Map(), kentte = (x, z) => { const k = Math.floor(x / 10) * 1e5 + Math.floor(z / 10); let v = kentM.get(k); if (v === undefined) kentM.set(k, (v = nearRoad(Math.floor(x / 10) * 10 + 5, Math.floor(z / 10) * 10 + 5, 45)[0] < 45)); return v; };
+  for (const [, u, v, q] of aday) { const lo = ((AG.x0 + (u + 0.5) * P) * 180) / MER, la = (Math.atan(Math.exp(((AG.y0 - (v + 0.5) * P) / MER) * Math.PI)) * 360) / Math.PI - 90, [xh, zh] = xz(la, lo), [x, z] = kenara(xh, zh), D = kentte(xh, zh) ? Math.max(3.2, q * 0.55) : 11, i = Math.floor(x / 10), j = Math.floor(z / 10); let ok = true; for (let b = -1; b <= 1 && ok; b++) for (let c = -1; c <= 1; c++) if ((izg.get(`${i + b}_${j + c}`) || []).some((t) => Math.hypot(t[0] - x, t[1] - z) < D)) { ok = false; break; } if (!ok) continue; if (yolIci(x, z, 0.35) || taken([x, z]) || ground(x, z) < 0.3) continue; (izg.get(`${i}_${j}`) || izg.set(`${i}_${j}`, []).get(`${i}_${j}`)).push([x, z]); tree(x, z, Math.max(3, q)); olculen++; }
 }
 // ---- Plaj (3) ve çim alanlar (4) ----
 const plaj = [];
@@ -237,5 +249,5 @@ fs.writeFileSync("public/harita/tramvay.json", JSON.stringify({ hat: hatlar.map(
 const uv = { x0: X0, x1: X1, z0: Z0, z1: Z1 };
 fs.writeFileSync("public/harita/sehir.json", JSON.stringify({ T, G, GX, GZ, W, H, tx0, tx1, tz0, tz1, uv, adlar: names, yer, semt, parca: list }));
 fs.copyFileSync(".indir/uydu.jpg", "public/harita/zemin.jpg");
-console.log({ boyut: `${((tx1 - tx0 + 1) * T) / 1000} x ${((tz1 - tz0 + 1) * T) / 1000} km`, parca: list.length, MB: (bytes / 1e6).toFixed(1), enBuyukKB: big >> 10, bina: B.length, osmN, tekrar: skipped, sahteIz: sahte, yolKesen: kesilen, donati: say, iskele, olculenAgac: olculen, gecit, kaldirimKm: Math.round(kalM / 1000), tabela, yersiz, plaj: plaj.length, tramvayKm: hatlar.map((p) => +(boy(p) / 1000).toFixed(1)), durak: durak.length, yuksekligiBilinen: known, yolKm: Math.round(km), adliYol: names.length, agac: [real, spread], denizYuzde: Math.round((sea / W / H) * 100), enYuksek: Math.max(...Array.from(h).filter((_, i) => i % 50 === 0)) | 0 });
+console.log({ boyut: `${((tx1 - tx0 + 1) * T) / 1000} x ${((tz1 - tz0 + 1) * T) / 1000} km`, parca: list.length, MB: (bytes / 1e6).toFixed(1), enBuyukKB: big >> 10, bina: B.length, osmN, tekrar: skipped, sahteIz: sahte, cati: catiSay, yolKesen: kesilen, donati: say, iskele, olculenAgac: olculen, gecit, kaldirimKm: Math.round(kalM / 1000), tabela, yersiz, plaj: plaj.length, tramvayKm: hatlar.map((p) => +(boy(p) / 1000).toFixed(1)), durak: durak.length, yuksekligiBilinen: known, yolKm: Math.round(km), adliYol: names.length, agac: [real, spread], denizYuzde: Math.round((sea / W / H) * 100), enYuksek: Math.max(...Array.from(h).filter((_, i) => i % 50 === 0)) | 0 });
 for (const y of yer) console.log(y.ad, y.x, y.z, "yükseklik", ground(y.x, y.z).toFixed(1));

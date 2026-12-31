@@ -61,8 +61,14 @@ const cephe = (balkon) => {
 };
 // Yeni yapı: bej-gri taş kaplama bantları, koyu çerçeveli geniş camlar, ahşap görünümlü paneller
 const modern = () => { const k = katman(SIVA, 2, "brightness(1.18)", 0.9, 0.8), B = 256; for (let j = 0; j < 4; j++) { const y = j * B; k.kut(0, y + 226, S, 30, "rgba(70,72,76,.5)", 0.35, 0.7); for (let i = 0; i < 4; i++) { const x = i * B, b = i % 2; k.kut(x + 4, y + 30, b ? 40 : 30, 196, b ? "#8a5f3e" : "rgba(60,62,66,.35)", 0.15, 0.6); if (b) for (let q = 0; q < 196; q += 14) k.kut(x + 4, y + 30 + q, 40, 2, "rgba(30,18,10,.5)", -0.2); const X = x + (b ? 54 : 48), W = b ? 186 : 160, Y0 = y + (b ? 36 : 56), H = b ? 188 : 142; pencere(k, X, Y0, W, H, b ? 3 : 2); k.c.strokeStyle = "#2c3034"; k.c.lineWidth = 9; k.c.strokeRect(X + 2, Y0 + 2, W - 4, H - 4); k.c.lineWidth = 6; const n = b ? 3 : 2; for (let q = 1; q < n; q++) { k.c.beginPath(); k.c.moveTo(X + (W * q) / n, Y0); k.c.lineTo(X + (W * q) / n, Y0 + H); k.c.stroke(); } } } leke(k, 25, 0.08); return k; };
-// Eski yapı: kabarmış sıva, küçük dikey pencereler, ahşap kepenk, dışarıda kablo
-const eski = () => { const k = katman(SIVA, 1, "brightness(1.08) contrast(1.35) sepia(.12)", 0.95, 2), B = 256; leke(k, 150, 0.24); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = i * B + 82, y = j * B + 58; pencere(k, x, y, 92, 140, 2); if ((i * 5 + j * 3) % 4 < 2) for (const q of [x - 50, x + 98]) { k.kut(q, y, 44, 140, ["#5b6b52", "#6a4a34", "#50606b"][(i + j) % 3], 0.4, 0.8); for (let v = 6; v < 136; v += 9) k.kut(q + 5, y + v, 34, 3, "rgba(0,0,0,.3)", 0.1); } } for (let i = 0; i < 7; i++) { const x = r() * S, w = 60 + r() * 120, y = r() * S; k.c.fillStyle = "rgba(150,146,138,.3)"; k.c.fillRect(x, y, w, 40 + r() * 90); } k.c.strokeStyle = "rgba(20,20,20,.6)"; k.c.lineWidth = 3; for (const y of [250, 762]) { k.c.beginPath(); k.c.moveTo(0, y); k.c.bezierCurveTo(300, y + 16, 700, y - 8, S, y); k.c.stroke(); } return k; };
+// Mantolamalı apartman: geniş salon penceresi, yatak odası, küçük banyo penceresi, renkli düşey bant, kat silmesi, klima
+const apartman = () => { const k = katman(SIVA, 2, "brightness(1.22) contrast(1.05)", 0.92, 0.7), B = 256; leke(k, 35, 0.09);
+  for (const x of [0, 512]) k.kut(x + 262, 0, 236, S, "rgba(116,98,84,.42)", 0.18, 0.85); // iki tonlu boya
+  for (let j = 0; j < 4; j++) { const y = j * B; k.kut(0, y + 238, S, 12, "rgba(250,248,242,.75)", 0.45, 0.7); k.golge(0, y + 250, S, 12, 0.25);
+    for (const x of [0, 512]) { pencere(k, x + 34, y + 62, 188, 130, 3); // salon
+      pencere(k, x + 296, y + 62, 104, 130, 2); pencere(k, x + 432, y + 74, 40, 56, 1); // yatak odası, banyo
+      if (r() < 0.55) { const a = x + 418, b = y + 176; k.kut(a, b, 58, 42, "#e6e4de", 0.9, 0.5); k.c.fillStyle = "#46494c"; k.c.beginPath(); k.c.arc(a + 22, b + 21, 16, 0, 7); k.c.fill(); k.golge(a, b + 42, 58, 24, 0.45); } } }
+  k.kut(504, 0, 9, S, "#d3d0c8", 0.7, 0.5); k.golge(513, 0, 8, S, 0.25, "yan"); return k; };
 const bordur = () => { const k = katman(BETON, 1, "brightness(1.12)", 0.85, 0.8); for (let i = 0; i < 5; i++) k.kut(0, (i * S) / 5, S, 9, "rgba(40,38,34,.55)", -0.6); return k; };
 const zebra = () => { const k = asfalt([]); for (let i = 0; i < 4; i++) for (let y = 0; y < S; y += 4) for (let x = i * 256 + 64; x < i * 256 + 192; x += 4) { const a = r(); if (a > 0.06) { k.c.fillStyle = `rgba(232,229,219,${0.68 + a * 0.28})`; k.c.fillRect(x, y, 4, 4); } } return k; };
 const sanayi = () => {
@@ -105,7 +111,7 @@ function asfalt(cizgiler) {
 }
 const ray = () => { const k = katman(ASF, 3, "brightness(3) saturate(.5) sepia(.25) contrast(1.4)", 0.95, 2); for (let i = 0; i < 9000; i++) { const v = 90 + r() * 110, s = 5 + r() * 9; k.kut(r() * S, r() * S, s, s, `rgba(${v},${v - 5},${v - 12},.75)`, r() * 0.7 - 0.35); } for (let i = 0; i < 6; i++) { const y = i * S / 6 + 50; k.kut(90, y, S - 180, 72, "#a7a49c", 0.5, 0.85); k.golge(90, y + 72, S - 180, 14, 0.5); } for (const u of [0.261, 0.739]) { k.kut(u * S - 24, 0, 48, S, "rgba(50,40,34,.75)", 0.5, 0.8); k.kut(u * S - 12, 0, 24, S, "#b9bcbe", 1, 0.22); } return k; };
 const duz = (f, t, fl, p, g) => katman(f, t, fl, p, g);
-const BINA = [cephe(false), cephe(true), sanayi(), dukkan(), tas(), duz(KIREMIT, 1, "none", 0.85, 0), duz(BETON, 1, "brightness(.74)", 0.95, 1), kursun(), modern(), eski()];
+const BINA = [cephe(false), cephe(true), sanayi(), dukkan(), tas(), duz(KIREMIT, 1, "none", 0.85, 0), duz(BETON, 1, "brightness(.74)", 0.95, 1), kursun(), modern(), apartman()];
 const YOL = [asfalt([[0.028, 18, 1], [0.972, 18, 1], [0.5, 18, 0.45]]), asfalt([[0.028, 18, 1], [0.972, 18, 1], [1 / 3, 16, 0.4], [2 / 3, 16, 0.4]]), asfalt([]), duz(TAS, 1, "saturate(.4) contrast(.55) brightness(1.05)", 0.85, 1), duz(TOPRAK, 2, "saturate(.55) brightness(1.9)", 1, 1), duz(CIMEN, 2, "brightness(1.15)", 1, 0), ray(), duz(KUM, 2, "brightness(1.05)", 1, 1), bordur(), zebra()];
 const b64 = async (c, q) => { const b = await new Promise((a) => c.toBlob(a, "image/webp", q)), f = new FileReader(); return new Promise((a) => { f.onload = () => a(f.result.split(",")[1]); f.readAsDataURL(b); }); };
 const N = 512;

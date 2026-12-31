@@ -1,0 +1,8 @@
+// Ana caddelerden inceleme noktaları: .indir/serit.json [{id,ad,la,lo,yon}]
+import fs from "fs";
+const l = JSON.parse(fs.readFileSync(".indir/atakum-genis.json")).elements.filter((e) => e.type === "way" && /^(trunk|primary|secondary|tertiary)$/.test(e.tags?.highway || "") && e.tags.name && !e.tags.lanes && e.geometry?.length > 1), g = {};
+for (const e of l) { let L = 0; const q = e.geometry, s = [0]; for (let i = 1; i < q.length; i++) s.push((L += Math.hypot((q[i].lat - q[i - 1].lat) * 111070, (q[i].lon - q[i - 1].lon) * 83600))); let i = s.findIndex((v) => v >= L / 2) || 1; const t = (L / 2 - s[i - 1]) / (s[i] - s[i - 1] || 1), a = q[i - 1], b = q[i]; (g[e.tags.name] ||= []).push({ p: q.map((v) => [v.lat, v.lon]), id: e.id, ad: e.tags.name, tur: e.tags.highway, tek: e.tags.oneway === "yes", L: Math.round(L), la: a.lat + (b.lat - a.lat) * t, lo: a.lon + (b.lon - a.lon) * t, yon: Math.atan2((b.lon - a.lon) * 83600, (b.lat - a.lat) * 111070) }); }
+// deniz tarafı ve kent içi: köy yolları dışarıda
+const ANA = /^(İsmet İnönü|Atatürk|Adnan Menderes|Alparslan|Atakent|Recep Tayyip|Abdullah Gül|Omü C|3417|Toplu Konut|Mustafa Kemal B|Vatan|Aydınlık|Lozan|Azerbeycan|Toki|Pamuklu|Kamalı|Şehit Pilot|Enes|Alaçam|Anadolu B|Belediye B|Hürriyet|Bostancı|Soğuksu|Mehmet Akif)/;
+const o = Object.values(g).flatMap((v) => v.filter((q) => q.L > 150 && ANA.test(q.ad) && q.la > 41.318 && (q.lo > 36.2 || q.la > 41.35))).sort((a, b) => a.ad.localeCompare(b.ad, "tr") || b.L - a.L);
+fs.writeFileSync(".indir/serit.json", JSON.stringify(o)); console.log(o.length); console.log(o.map((q, i) => i + " " + q.ad + " " + q.id).join("; "));

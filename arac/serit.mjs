@@ -1,0 +1,2 @@
+import fs from "fs";
+export default async ({ send, js, shot, sleep }) => { await send("Emulation.setDeviceMetricsOverride", { width: 1800, height: 1080, deviceScaleFactor: 1, mobile: false }); const n = JSON.parse(fs.readFileSync("E:/askergame/samsuncity/.indir/serit.json")).length; for (let s = 0; s < n; s += 15) { await send("Page.navigate", { url: "http://localhost:4401/arac/serit.html?s=" + s }); await sleep(300); for (let i = 0; i < 80 && !(await js("!!window.hazir")); i++) await sleep(200); await shot(`E:/askergame/samsuncity/.indir/gel/y${s / 15}.png`); } };

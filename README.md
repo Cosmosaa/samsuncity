@@ -2,13 +2,13 @@
 Gerçek Samsun haritasında tarayıcıda açık dünya oyunu (27 x 22 km).
 
 - Çalıştır: `npx vite build` ve `node arac/sunucu.mjs`, sonra http://localhost:4400
-- Haritayı yeniden üret: `.indir` içine `osm.json`, `atakum.json`, `durak.json`, `sokak.json`, `ms.csv.gz`, `isletme.json`, `dem/glo30.tif`; sonra `node arac/agac-indir.mjs`, `node arac/zemin.mjs`, `node arac/harita.mjs`. İndirme adresleri betiklerin başında
+- Haritayı yeniden üret: `.indir` içine `osm.json`, `atakum.json`, `durak.json`, `sokak.json`, `ms.csv.gz`, `isletme.json`, `dem/glo30.tif`; sonra `node arac/atakum-indir.mjs`, `node arac/agac-indir.mjs`, `node arac/zemin.mjs`, `node arac/harita.mjs`. İndirme adresleri betiklerin başında
 - Geliştirici modu karşılaştırma verisi: `node arac/gel-veri.mjs`
 
 ## Geliştirici modu (yalnız localhost)
 F1 kuş bakışı (sürükle, tekerlekle yaklaş), F2 uydu, F3 ham OSM yolları, F4 ham bina izleri, F5 yükseklik ve eş yükselti, F6 enlem ve boylam, F7 uydu + oyun bindirme. Panelde saydamlık, iki nokta arası ölçüm ve tahmini donatı var. F3 veya F4 açıkken kuş bakışında bir yola ya da binaya tıklayınca şerit ya da kat sayısı girilir; `veri/duzeltme.json` dosyasına yazılır, `node arac/harita.mjs` ile oyuna girer. Uydu görüntüsü (Esri World Imagery) yalnız doğrulama için ekrana akar, dosyaya yazılmaz.
 
-Veriden gelen: yollar, sokak adları, bina yerleri ve tabanları, kıyı, iskeleler, tepeler, Atakum'daki ağaçlar, işletme adları. Tahmin olan: bina yükseklikleri (257 bina dışında), cephe ve çatı biçimi, renkler, kaldırım genişlikleri, yol genişliklerinin çoğu, iskele yüksekliği (1,2 m), tramvay direkleri. Şerit çizgisi yalnız şerit sayısı bilinen yola çizilir. Yeri bilinmeyen lamba, palmiye, şemsiye ve banklar oyunda gösterilmez.
+Veriden gelen: yollar, sokak adları, bina yerleri ve tabanları, kıyı, iskeleler, tepeler, Atakum'daki ağaçlar, işletme adları. 150 m²'den büyük binaların çatı rengi Sentinel-2 görüntüsünden (10 m) okundu, seçilemeyenler tahmindir. Atakum'da 116 ana cadde parçasının genişliği ve görünen şerit sayısı uydu görüntüsünden gözle okundu, yerinde doğrulanmadı (`veri/uydu-okuma.json`). Tahmin olan: bina yükseklikleri (257 bina dışında), cephe biçimi, küçük binaların çatısı, renkler, kaldırım genişlikleri, yol genişliklerinin çoğu, iskele yüksekliği (1,2 m), tramvay direkleri. Şerit çizgisi yalnız şerit sayısı bilinen yola çizilir. Yeri bilinmeyen lamba, palmiye, şemsiye ve banklar oyunda gösterilmez.
 
 ## Kaynaklar
 - Yollar, sahil, parklar, adlar ve binaların bir bölümü: © OpenStreetMap katkıcıları, ODbL
