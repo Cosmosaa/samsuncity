@@ -186,6 +186,35 @@ function kamera(dt) {
 // ---- Göstergeler ----
 const mini = $("harita").getContext("2d");
 let hudAt = 0;
+// Harita OSM'deki gibi: kuzey yukarıda, deniz mavi, kumsal, yeşil alan, bina ve yollar kendi renginde
+function parcaHaritasi(p) {
+  if (p.kucuk) return p.kucuk;
+  const T = sehir.M.T, K = 0.8, c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), X = p.i * T, Z = p.j * T, A = 10; c.width = c.height = T * K; g.scale(K, K);
+  g.fillStyle = "#f2efe9"; g.fillRect(0, 0, T, T); g.fillStyle = "#aad3df";
+  for (let x = 0; x < T; x += A) for (let z = 0; z < T; z += A) if (sehir.yer(X + x + A / 2, Z + z + A / 2) < 0) g.fillRect(x, z, A + 0.5, A + 0.5);
+  const cok = (l, b) => { g.beginPath(); for (let i = b; i < l.length; i += 2) g[i > b ? "lineTo" : "moveTo"](l[i], l[i + 1]); g.closePath(); g.fill(); };
+  const AL = ["#e6e2da", "#e4e4ea", "#c8e6b4", "#dcdcdc", "#c8e6b4", "#d9d0c4", "#aae0cb", "#f3e6c8", "#ecc9c4", "#ddd8d0", "#ddd8d0"];
+  for (const a of p.veri.p) { g.fillStyle = AL[a[0]] || "#e6e2da"; cok(a, 1); }
+  g.lineCap = g.lineJoin = "round"; const cizgi = (l, w, r) => { g.lineWidth = w; g.strokeStyle = r; g.beginPath(); for (let i = 0; i < l.length; i += 2) g[i ? "lineTo" : "moveTo"](l[i], l[i + 1]); g.stroke(); };
+  const Y = p.veri.y; for (const y of Y) if (y.k === 1) cizgi(y.p, y.w + 2.5, "#c4beb4"); for (const y of Y) if (y.k === 0) cizgi(y.p, y.w + 3, "#c98a3c");
+  for (const y of Y) if (y.k === 2) cizgi(y.p, 1.8, y.b ? "#7a7af0" : "#f0a08c"); for (const y of Y) if (y.k === 1) cizgi(y.p, y.w, "#ffffff"); for (const y of Y) if (y.k === 0) cizgi(y.p, y.w, "#fcd6a4");
+  for (const r of p.veri.r || []) cizgi(r, 1.6, "#4a4a4a");
+  g.lineWidth = 0.7; g.strokeStyle = "#b3a596"; g.fillStyle = "#d9d0c9"; for (const b of p.veri.b) { cok(b, 5); g.stroke(); }
+  return (p.kucuk = c);
+}
+function haritaCiz(g, N, O, o, buyuk) {
+  const T = sehir.M.T, H = N / 2; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#e3e0da"; g.fillRect(0, 0, N, N); g.setTransform(O, 0, 0, O, H - o.x * O, H - o.z * O);
+  const yakin = [...sehir.parca.values()].filter((p) => p.veri && Math.abs((p.i + 0.5) * T - o.x) < H / O + T / 2 && Math.abs((p.j + 0.5) * T - o.z) < H / O + T / 2);
+  for (const p of yakin) g.drawImage(parcaHaritasi(p), p.i * T, p.j * T, T + 0.6, T + 0.6);
+  if (buyuk) { // sokak adları: her ad bir kez, en uzun düz parçasına yazılır
+    const en = new Map(); for (const p of yakin) for (const y of p.veri.y) { const ad = y.k < 2 && sehir.M.adlar[y.n]; if (!ad) continue; for (let i = 2; i < y.p.length; i += 2) { const a = [y.p[i - 2] + p.i * T, y.p[i - 1] + p.j * T, y.p[i] + p.i * T, y.p[i + 1] + p.j * T], L = Math.hypot(a[2] - a[0], a[3] - a[1]), x = (a[0] + a[2]) / 2, z = (a[1] + a[3]) / 2; if (Math.abs(x - o.x) > H / O - 60 || Math.abs(z - o.z) > H / O - 30) continue; if (L > (en.get(ad)?.L || 0)) en.set(ad, { L, a, x, z, k: y.k }); } }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const dolu = [];
+    for (const [ad, e] of [...en].sort((a, b) => a[1].k - b[1].k || b[1].L - a[1].L)) { const px = (e.k ? 10 : 13) / O, w = ad.length * px * 0.28; if (dolu.some((d) => Math.hypot(d[0] - e.x, d[1] - e.z) < (d[2] + w) * 0.75)) continue; dolu.push([e.x, e.z, w]); let a = Math.atan2(e.a[3] - e.a[1], e.a[2] - e.a[0]); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; g.save(); g.translate(e.x, e.z); g.rotate(a); g.font = `600 ${px}px "Segoe UI",Arial`; g.lineWidth = 3 / O; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(ad, 0, 0); g.fillStyle = "#3a3a3a"; g.fillText(ad, 0, 0); g.restore(); }
+  }
+  g.setTransform(1, 0, 0, 1, H, H); g.rotate(Math.PI - o.yon); g.fillStyle = "#e0261b"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 5); g.lineTo(-8, 9); g.closePath(); g.fill(); g.stroke();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 13px "Segoe UI",Arial'; g.lineWidth = 3; g.strokeStyle = "#fff"; g.fillStyle = "#b3122a"; g.strokeText("K", H, 13); g.fillText("K", H, 13);
+}
+addEventListener("keydown", (e) => { if (e.code === "KeyM" && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) $("buyuk").hidden = !$("buyuk").hidden; });
 function hud(t) {
   if (t < hudAt) return;
   hudAt = t + 100;
@@ -195,20 +224,8 @@ function hud(t) {
   $("sokak").textContent = y ? y.ad || "Adsız yol" : ""; // OSM'de adı yoksa eskisi ekranda kalmaz
   $("semt").textContent = sehir.semt(o.x, o.z);
   if (duyuru && t > duyuru) { $("bilgi").textContent = ""; duyuru = 0; }
-  const O = 0.42, T = sehir.M.T;
-  mini.setTransform(1, 0, 0, 1, 0, 0);
-  mini.fillStyle = "#2b3a35"; mini.fillRect(0, 0, 220, 220);
-  mini.translate(110, 130); mini.rotate(Math.PI + o.yon); mini.scale(O, O); mini.translate(-o.x, -o.z);
-  mini.lineCap = mini.lineJoin = "round";
-  for (const p of sehir.parca.values()) {
-    if (!p.veri || Math.abs((p.i + 0.5) * T - o.x) > 560 || Math.abs((p.j + 0.5) * T - o.z) > 560) continue;
-    mini.save(); mini.translate(p.i * T, p.j * T);
-    for (const [renk, sec] of [["#7d8a92", (k) => k === 1], ["#ffd27a", (k) => k === 0]]) { mini.strokeStyle = renk; for (const r of p.veri.y) { if (!sec(r.k)) continue; mini.lineWidth = r.k ? 7 : 13; mini.beginPath(); for (let i = 0; i < r.p.length; i += 2) mini[i ? "lineTo" : "moveTo"](r.p[i], r.p[i + 1]); mini.stroke(); } }
-    mini.restore();
-  }
-  mini.setTransform(1, 0, 0, 1, 110, 130);
-  mini.fillStyle = "#ff4a3a"; mini.strokeStyle = "#fff"; mini.lineWidth = 2;
-  mini.beginPath(); mini.moveTo(0, -11); mini.lineTo(8, 9); mini.lineTo(0, 5); mini.lineTo(-8, 9); mini.closePath(); mini.fill(); mini.stroke();
+  haritaCiz(mini, 220, 0.42, o, false);
+  if (!$("buyuk").hidden) { const c = $("buyuk"), k = Math.round(Math.min(innerWidth, innerHeight) * 0.9); if (c.width !== k) c.width = c.height = k; haritaCiz(c.getContext("2d"), k, k / 1500, o, true); }
   if (Math.abs(o.hiz) > 8) $("tuslar").classList.add("sil");
 }
 

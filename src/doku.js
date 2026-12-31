@@ -2,7 +2,7 @@
 // Görselleri arac/yuzey.html üretir: renk (1024) ve kabartma (512; kırmızı-yeşil eğim, mavi pürüz)
 import * as THREE from "three";
 
-const SAY = { bina: 10, yol: 10 };
+const SAY = { bina: 12, yol: 10 };
 /** Alt alta dizilmiş kareleri doku dizisine çevirir; satır satır okunur ki bellek şişmesin */
 export async function katmanlar(src, N, S, renk = true) {
   const im = await new THREE.ImageLoader().loadAsync(src), c = document.createElement("canvas"), veri = new Uint8Array(S * S * 4 * N);

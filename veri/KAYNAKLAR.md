@@ -29,3 +29,9 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Wikimedia Commons, CC BY-SA 4.0: "Atakum.jpg" (Atatürk Bulvarı üst geçidi, 3 Haziran 2022), "Atakum İnci Beach (1).jpg" (SAMSUNSPOR yazısı, 3 Haziran 2022), "Samsun Feb 2020 10 58 01 553000.jpeg" (yürüyüş yolu), "Samsun Tramway.jpg", "Yenimahalle Street in Atakum.jpg" (2019).
 - Fotoğraftan gelen: taş duvar, çift kollu lambalar, bank ve kova, SAMSUNSPOR yazısı, bulvar refüjü, palmiyeler, parke bina önleri, sıva ve süs renkleri, 4-6 kat aralığı.
 - Tahmin kalan: tek tek binaların katı, cephesi, balkonu, bacası ve çatı katı; lamba, bank ve ağaç aralıkları; duvarın fotoğrafı olmayan bölümleri; park etmiş araçlar.
+
+## Fotoğraftan işlenen binalar (31 Aralık 2026)
+- `veri/cephe.json`: Elina by Dedeman (eski Janti Boutique, 2023'te yenilendi), Diyarbakır Ocakbaşı ve çevresindeki sekiz bina. Otel sitelerindeki dış cephe fotoğraflarına yalnız bakıldı; fotoğraf dosyaları oyunda yok. Kat, renk ve biçim fotoğraftan, metre ölçüleri göz kararı.
+- Çobanlı İskelesi: yeri OSM 942831445; şemsiye, direk ve korkuluk Ağustos 2026 haber fotoğrafına göre, sayıları yaklaşık.
+- Temsilî olanlar: apartman giriş kapısının yeri, çatıdaki güneş enerjisi ve çanak antenler, tente ve masalar, vitrin içleri. İşletme adı, türü ve yeri gerçek veridir.
+- Camiler: taban izi ve adı gerçek; kubbe, minare ve son cemaat yeri klasik plana göre temsilî.

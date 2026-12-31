@@ -248,3 +248,23 @@ export const cali = (seed, height, { cell = DAL.bozkir, tint = [1.5, 1.35, 1.1],
   tiers: [{ n: 3, from: 0.25, angle: 0.6, r: 0.008, up: 0.2, len: () => height * 0.38 }],
   leaf: { cell, per, from: 0.15, along: 1.3, size, droop: 0.2, every: 4 }, tint,
 });
+
+/** Çam: dik gövde, aralıklı dal katları, koyu iğne kümeleri; Atatürk Bulvarı refüjündeki gibi seyrek ve düzensiz */
+export const cam = (seed, height) => grow(seed, {
+  height, radius: height * 0.02, lean: 0.07, wob: 0.03, bark: "#7a6858", dark: 0.32,
+  tiers: [
+    { n: 26, from: 0.24, to: 0.99, angle: 1.15, r: height * 0.007, up: 0.35, bend: 0.12, len: (t) => height * 0.3 * (1.12 - t) + 0.35 },
+    { n: 4, from: 0.35, angle: 0.75, r: 0.014, up: 0.3, len: (t) => height * 0.075 },
+  ],
+  leaf: { cell: [DAL.dar, DAL.igde], per: 5, from: 0.1, along: 1.1, size: height * 0.085, droop: 0.05, also: 1, every: 2 }, tint: [0.62, 0.86, 0.5],
+});
+
+/** Yuvarlak taçlı cadde ağacı: ince düz gövde, top gibi sık taç */
+export const yuvarlak = (seed, height) => grow(seed, {
+  height: height * 0.62, radius: height * 0.018, lean: 0.05, wob: 0.03, bark: "#8b7d6d", dark: 0.38,
+  tiers: [
+    { n: 11, from: 0.55, angle: 0.95, r: height * 0.009, up: 0.75, len: (t) => height * 0.3 * (1.15 - t * 0.35) },
+    { n: 5, from: 0.3, angle: 0.8, r: 0.014, up: 0.35, len: () => height * 0.13 },
+  ],
+  leaf: { cell: [DAL.kayisi, DAL.kavak], per: 7, from: 0.1, along: 0.7, size: height * 0.13, also: 2, every: 2 }, tint: [0.85, 1.05, 0.62],
+});

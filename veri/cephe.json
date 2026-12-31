@@ -1,0 +1,18 @@
+{
+  "aciklama": "Fotoğrafa bakılarak tek tek işlenen binalar. Kat sayısı, renk, çatı ve ön eklenti fotoğraftan; metre ölçüleri göz kararıdır. ek.yon: eklentinin baktığı yön (derece, 0 kuzey, 90 doğu).",
+  "bina": [
+    { "ad": "Elina by Dedeman (eski Janti Boutique)", "yer": [41.34244, 36.25989], "boy": 9.6, "renk": [0.2, 0.225, 0.26], "sus": [0.24, 0.26, 0.3], "doku": 9, "cati": 1, "catiRenk": [0.55, 0.42, 0.42], "isyeri": 0,
+      "ek": [{ "yon": 30, "d": 5, "h": 4.3, "renk": [0.2, 0.225, 0.26] }, { "yon": 30, "d": 6.2, "h": 6.4, "en": 5, "kay": 0.4, "renk": [0.74, 0.17, 0.2], "yazi": "Elina by Dedeman Samsun", "tur": 7, "yaziY": 1.9 }, { "yon": 30, "d": 1.4, "h": 11.4, "en": 4.4, "kay": 0.12, "vitrin": 0, "renk": [0.74, 0.17, 0.2] }],
+      "kaynak": "Otel sitesindeki dış cephe fotoğrafı (2023 yenilemesinden sonra)" },
+    { "ad": "Elina teras lokantası", "yer": [41.34237, 36.26006], "boy": 4.6, "renk": [0.2, 0.225, 0.26], "sus": [0.24, 0.26, 0.3], "doku": 4, "cati": 3, "catiRenk": [0.78, 0.6, 0.58], "vitrin": 1, "kaynak": "Aynı fotoğraf; çatı rengi uydudan" },
+    { "ad": "Diyarbakır Ocakbaşı", "yer": [41.34259, 36.2596], "boy": 9.4, "renk": [0.97, 0.97, 0.96], "sus": [0.92, 0.92, 0.9], "kemer": 1, "baca": 0, "doku": 4, "silme": 1, "cati": 3, "cekme": 0,
+      "ek": [{ "yon": 30, "d": 5, "h": 3.9, "renk": [0.95, 0.95, 0.94], "yazi": "Diyarbakır Ocakbaşı", "tur": 8, "yaziY": 0.75 }, { "yon": 120, "d": 3, "h": 3.9, "renk": [0.95, 0.95, 0.94] }], "kaynak": "Janti drone fotoğrafı (2023 öncesi)" },
+    { "ad": "Pembe sıra ev 1", "yer": [41.34228, 36.25978], "boy": 9.1, "renk": [0.86, 0.66, 0.65], "sus": [0.93, 0.86, 0.84], "doku": 9, "cati": 1, "baca": 3, "kaynak": "Drone fotoğrafı" },
+    { "ad": "Pembe sıra ev 2", "yer": [41.34214, 36.25965], "boy": 9.1, "renk": [0.88, 0.73, 0.66], "sus": [0.95, 0.9, 0.86], "doku": 9, "cati": 1, "baca": 3, "kaynak": "Drone fotoğrafı" },
+    { "ad": "Sıra ev 3", "yer": [41.34198, 36.25954], "boy": 9.1, "renk": [0.9, 0.82, 0.68], "sus": [0.95, 0.92, 0.86], "doku": 9, "cati": 1, "baca": 3, "kaynak": "Drone fotoğrafı" },
+    { "ad": "Bordo panelli apartman", "yer": [41.34211, 36.26015], "boy": 12.2, "renk": [0.86, 0.87, 0.89], "sus": [0.95, 0.95, 0.95], "panel": [0.42, 0.13, 0.14], "doku": 8, "silme": 1, "cati": 3, "cekme": 1, "kaynak": "Drone fotoğrafı" },
+    { "ad": "Kırmızı çatılı apartman", "yer": [41.34193, 36.26002], "boy": 12.2, "renk": [0.84, 0.83, 0.84], "doku": 8, "cati": 1, "catiRenk": [1, 0.62, 0.7], "kaynak": "Drone fotoğrafında yalnız çatısı ve arka cephesi görünüyor" },
+    { "ad": "Yarı teraslı ev", "yer": [41.34244, 36.25949], "boy": 9.1, "renk": [0.8, 0.66, 0.58], "sus": [0.92, 0.88, 0.84], "doku": 9, "cati": 3, "cekme": 0, "kaynak": "Drone fotoğrafı" },
+    { "ad": "Yeşil çatılı apartman", "yer": [41.34227, 36.25934], "boy": 12.2, "renk": [0.74, 0.72, 0.78], "sus": [0.9, 0.9, 0.92], "panel": [0.3, 0.1, 0.1], "doku": 8, "cati": 5, "cekme": 1, "kaynak": "Drone fotoğrafı" }
+  ]
+}
