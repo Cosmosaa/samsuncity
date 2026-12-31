@@ -6,12 +6,12 @@ import * as THREE from "three";
 export const SIKISTIR = " gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(0.)); gl_FragColor.rgb /= 1. + max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));\n";
 THREE.ShaderChunk.dithering_fragment += "\n" + SIKISTIR;
 
-export function goruntuKur(renderer) {
+export function goruntuKur(renderer, A = {}) {
   const boy = renderer.getDrawingBufferSize(new THREE.Vector2());
   const derin = new THREE.DepthTexture(boy.x, boy.y, THREE.FloatType);
   const ana = new THREE.WebGLRenderTarget(boy.x, boy.y, { type: THREE.HalfFloatType, samples: 4, depthTexture: derin });
   const ao = new THREE.WebGLRenderTarget(boy.x, boy.y, { type: THREE.UnsignedByteType, depthBuffer: false });
-  const u = { tRenk: { value: ana.texture }, tDerin: { value: derin }, tAo: { value: ao.texture }, uTers: { value: new THREE.Matrix4() }, uIz: { value: new THREE.Matrix4() }, uBoy: { value: new THREE.Vector2() }, uYakin: { value: 0.4 }, uUzak: { value: 16000 } };
+  const u = { tRenk: { value: ana.texture }, tDerin: { value: derin }, tAo: { value: ao.texture }, uTers: { value: new THREE.Matrix4() }, uIz: { value: new THREE.Matrix4() }, uBoy: { value: new THREE.Vector2() }, uYakin: { value: 0.4 }, uUzak: { value: 16000 }, uDoy: { value: A.doygunluk ?? 1 } };
   const vs = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }";
   const ortak = `varying vec2 vUv; uniform sampler2D tDerin; uniform mat4 uTers, uIz; uniform vec2 uBoy; uniform float uYakin, uUzak;
     float uzak(float d) { return uYakin * uUzak / (uUzak - d * (uUzak - uYakin)); }`;
@@ -31,12 +31,13 @@ export function goruntuKur(renderer) {
       gl_FragColor = vec4(vec3(mix(clamp(1. - top, .18, 1.), 1., smoothstep(120., 260., z))), 1.);
     }` });
   const mSon = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: ortak + `
-    uniform sampler2D tRenk, tAo;
+    uniform sampler2D tRenk, tAo; uniform float uDoy;
     void main() {
       vec2 e = 1. / uBoy; float z = uzak(textureLod(tDerin, vUv, 0.).r), t = 0., w = 0.;
       for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 v = vUv + vec2(float(i), float(j)) * e; float k = max(.001, 1. - abs(uzak(textureLod(tDerin, v, 0.).r) - z) / (.02 * z + .12)); t += texture2D(tAo, v).r * k; w += k; }
       vec3 c = texture2D(tRenk, vUv).rgb; c /= max(.004, 1. - max(c.r, max(c.g, c.b))); float a = t / w, isik = dot(c, vec3(.3, .55, .15));
       c *= mix(vec3(a), vec3(1.), .35 * smoothstep(.3, 1.4, isik)) * mix(vec3(1.), vec3(1.03, 1., .96), 1. - a); // güneş alan yüzde gölge hafifler
+      c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, uDoy), 0.);
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

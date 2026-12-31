@@ -63,7 +63,7 @@ async function aracModelleri(scene) {
   return {
     tip,
     /** Boyaya ve cama gökyüzü yansır */
-    ortam(env) { for (const m of [mat, matCam]) { m.envMap = env; m.envMapIntensity = 0.95; } },
+    ortam(env) { for (const m of [mat, matCam]) { m.envMap = env; m.envMapIntensity = 0.95; m.envMapRotation.copy(scene.environmentRotation); } },
     basla() { for (const t of Object.values(tip)) t.y.count = t.u.count = 0; lv.count = temas.count = 0; },
     /** a: { tip, x, y, z, yon, egimX, egimZ, boya, yol, dum, fren, taksi } */
     ciz(a, uzaklik) {

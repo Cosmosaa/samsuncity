@@ -179,7 +179,7 @@ function grow(seed, { height, radius, lean = 0.06, wob = 0.05, tiers, leaf, tint
     spray(near[1], c, 1, mid, size, dark, fine);
     if (i % every === 0) spray(far[1], c, Math.sqrt(every) * 1.02, mid, size, dark, 2);
   });
-  const swap = stems > 1 ? 14 : 34; // sade modele geçiş uzaklığı
+  const swap = stems > 1 ? 14 : 48; // sade modele geçiş uzaklığı
   return [
     { near: swap, geo: geometry(near[0]), far: stems > 1 ? null : geometry(far[0]), mat: material("govde", [1, 1], { color: bark }), shadow: shadow && stems === 1 },
     { near: swap, geo: geometry(near[1]), far: geometry(far[1]), ...leafMaterial(tint, sway), shadow },
@@ -203,7 +203,7 @@ export const kayisi = (seed, height, { tint = [1.05, 0.95, 0.75], cell = DAL.kay
     { n: 6, from: 0.62, angle: 0.85, r: height * 0.018, up: 0.55, len: () => height * 0.42 },
     { n: 6, from: 0.3, angle: 0.7, r: 0.025, up: 0.35, len: (t) => height * 0.24 * (1.25 - t * 0.5) },
   ],
-  leaf: { cell, per: 10, from: 0.1, along: 0.7, size, also: 2, every: 2 }, tint,
+  leaf: { cell, per: 14, from: 0.1, along: 0.7, size: size * 0.84, also: 2, every: 3 }, tint,
 });
 
 /** İğde: eğri gövde, gümüşi dar yaprak, dağınık taç */
@@ -233,7 +233,7 @@ export const orman = (seed, height, { cell = [DAL.kayisi, DAL.kavak], tint = [1.
     { n: 9, from: 0.5, angle: 0.95, r: height * 0.013, up: 0.45, len: (t) => height * 0.4 * (1.2 - t * 0.4) },
     { n: 5, from: 0.35, angle: 0.75, r: 0.035, up: 0.25, len: () => height * 0.17 },
   ],
-  leaf: { cell, per: 9, from: 0.1, along: 0.7, size: height * 0.115, also: 2, every: 3 }, tint,
+  leaf: { cell, per: 14, from: 0.1, along: 0.7, size: height * 0.092, also: 2, every: 4 }, tint,
 });
 
 /** Bağ kütüğü: kalın boğumlu kısa gövde, yere yayılan asma */
@@ -267,5 +267,5 @@ export const yuvarlak = (seed, height) => grow(seed, {
     { n: 11, from: 0.55, angle: 0.95, r: height * 0.009, up: 0.75, len: (t) => height * 0.3 * (1.15 - t * 0.35) },
     { n: 5, from: 0.3, angle: 0.8, r: 0.014, up: 0.35, len: () => height * 0.13 },
   ],
-  leaf: { cell: [DAL.kayisi, DAL.kavak], per: 7, from: 0.1, along: 0.7, size: height * 0.13, also: 2, every: 2 }, tint: [0.85, 1.05, 0.62],
+  leaf: { cell: [DAL.kayisi, DAL.kavak], per: 11, from: 0.1, along: 0.7, size: height * 0.104, also: 2, every: 3 }, tint: [0.85, 1.05, 0.62],
 });

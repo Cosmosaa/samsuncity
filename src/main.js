@@ -1,12 +1,13 @@
 // Samsun City: gerçek Samsun haritasında serbest sürüş
 import * as THREE from "three";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { sehirKur } from "./sehir.js";
 import { surus } from "./araba.js";
 import { canliKur } from "./canli.js";
 import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
-import { goruntuKur, SIKISTIR } from "./goruntu.js";
+import { goruntuKur } from "./goruntu.js";
+import { havaKur } from "./hava.js";
+import varsayilan from "../ilce/varsayilan.json";
 import { ciziciVer } from "./doku.js";
 
 const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
@@ -20,44 +21,10 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; ciziciVer(renderer);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.88;
 $("sahne").append(renderer.domElement);
 
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.4, 16000);
-const SIS = new THREE.Color("#a9bccb");
-scene.fog = new THREE.Fog(SIS, 700, 9000);
-// Gökyüzü: ufka doğru sisle birleşir
-const gok = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gunes: { value: new THREE.Vector3() }, sis: { value: SIS }, foto: { value: null }, don: { value: 0 }, var_: { value: 0 } },
-  vertexShader: "varying vec3 y; void main(){ y = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-  fragmentShader: `varying vec3 y; uniform vec3 gunes, sis; uniform sampler2D foto; uniform float don, var_;
-    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-    void main(){ vec3 d = normalize(y); float u = max(d.y, 0.);
-      vec3 c = mix(sis, vec3(.13,.29,.53), pow(smoothstep(0., .62, u), .62));
-      vec2 p = d.xz / (u + .16) * 1.25; float b = n(p)*.5 + n(p*2.1)*.26 + n(p*4.3)*.14 + n(p*8.9)*.07;
-      c = mix(c, vec3(.78,.8,.82), smoothstep(.5, .8, b) * smoothstep(.02, .22, u) * .75);
-      float g = max(dot(d, gunes), 0.); c += vec3(1.,.82,.55) * (pow(g, 900.) * 6. + pow(g, 12.) * .13);
-      if (var_ > .5) { vec2 q = vec2(fract(atan(d.z, d.x) * .15915494 + .5 + don), asin(clamp(d.y, -1., 1.)) * .31830989 + .5); vec3 f = min(textureLod(foto, q, 0.).rgb * 1.15, vec3(9.)); c = mix(sis, f, smoothstep(.0, .16, d.y)); }
-      gl_FragColor = vec4(c, 1.);${SIKISTIR}
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-}));
-gok.frustumCulled = false; gok.renderOrder = 4;
-scene.add(gok);
-const gunYon = new THREE.Vector3(-0.62, 0.56, 0.5).normalize(); // öğleden sonra, güneybatı
-gok.material.uniforms.gunes.value.copy(gunYon);
-const gunes = new THREE.DirectionalLight("#ffe0b4", 4.1);
-gunes.castShadow = true;
-gunes.shadow.mapSize.set(4096, 4096);
-Object.assign(gunes.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 700 });
-gunes.shadow.bias = -0.00012; // 700 m derinlikte 8 cm: gölge nesnenin dibinden başlar
-gunes.shadow.normalBias = 0.05; const goruntu = goruntuKur(renderer); renderer.info.autoReset = false;
-scene.add(gunes, gunes.target, new THREE.HemisphereLight("#c9d8e8", "#8f8268", 0.42));
-new HDRLoader().load("/varlik/gok_ikindi.hdr", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; scene.environmentIntensity = 0.55;
-  { const { width: w, height: hh, data } = t.image; let en = -1, ei = 0; for (let i = 0; i < w * hh; i++) if (data[i * 4] > en) { en = data[i * 4]; ei = i; } const u = gok.material.uniforms, ug = ((ei % w) + 0.5) / w; // fotoğraftaki güneş, oyundaki güneşin yönüne döndürülür
-    t.mapping = THREE.UVMapping; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; u.foto.value = t; u.don.value = ug - (Math.atan2(gunYon.z, gunYon.x) / (2 * Math.PI) + 0.5); u.var_.value = 1; console.info("gök", w, hh, "güneş", ug.toFixed(3), (Math.floor(ei / w) / hh).toFixed(3)); } p.dispose(); });
+const hava = havaKur(scene, renderer, varsayilan.hava), goruntu = goruntuKur(renderer, varsayilan.hava); renderer.info.autoReset = false;
 
 // Karadeniz
 const dalga = (() => { const S = 256, d = new Uint8Array(S * S * 4), f = (x, y) => { let v = 0; for (const [a, b, g, q] of [[3, 2, 1, 0], [5, -4, 0.7, 1], [9, 7, 0.45, 2], [-13, 11, 0.3, 3], [21, -17, 0.2, 4], [31, 27, 0.14, 5]]) v += Math.sin(((x * a + y * b) / S) * 6.2832 + q) * g; return v; };
@@ -86,7 +53,7 @@ const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .8, kopuk);")
       // İki ölçekte, farklı yönde akan dalga: tek dokunun tekrar çizgileri görünmez; uzakta dalga yumuşar
       .replace("#include <normal_fragment_maps>", `vec2 q = vYer; float uz = length(vViewPosition); vec3 d1 = texture2D(normalMap, mat2(.87,.5,-.5,.87) * q * .021 + uZaman * vec2(.011,.006)).xyz * 2. - 1., d2 = texture2D(normalMap, mat2(.34,-.94,.94,.34) * q * .077 + uZaman * vec2(-.013,.017)).xyz * 2. - 1., d3 = texture2D(normalMap, mat2(-.6,.8,-.8,-.6) * q * .0057 + uZaman * .003).xyz * 2. - 1.;
-        vec2 e = (d1.xy * .5 + d2.xy * .45 * smoothstep(260., 20., uz) + d3.xy * .4) * mix(.34, .1, smoothstep(60., 1400., uz)); normal = normalize((viewMatrix * vec4(normalize(vec3(e.x, 1., e.y)), 0.)).xyz);`); };
+        vec2 e = (d1.xy * .5 + d2.xy * .45 * smoothstep(120., 15., uz) + d3.xy * .4 * (.4 + 1.2 * dn(vYer * .004))) * mix(.34, .1, smoothstep(60., 1400., uz)); normal = normalize((viewMatrix * vec4(normalize(vec3(e.x, 1., e.y)), 0.)).xyz);`); };
   deniz.material.needsUpdate = true; }
 const canli = await canliKur(scene, sehir), sahil = await sahilKur(scene, sehir), sur = surus(sehir, canli);
 // Oyuncunun arabası ve kendisi
@@ -278,10 +245,7 @@ renderer.setAnimationLoop((t) => {
   gel?.guncelle(dt, tus, camera, o);
   if (!bekle) { sahil.guncelle(dt, mk.x, mk.z, o); canli.ek.length = 0; canli.ek.push(...sahil.parcalar); }
   if (!bekle) canli.guncelle(dt, mk.x, mk.z, yaya ? [ben] : [sur], kamR, yaya ? null : benim, yaya ? ben : null);
-  // Gölge kutusu dokuya oturtulur ki yürürken titremesin
-  const q = 260 / 2048, sx = Math.round(mk.x / q) * q, sz = Math.round(mk.z / q) * q;
-  gunes.target.position.set(sx, kus ? sehir.yer(sx, sz) : o.y, sz); gunes.position.copy(gunes.target.position).addScaledVector(gunYon, 330);
-  gok.visible = !kus; scene.fog.near = kus ? 5000 : 700; gok.position.copy(kamR.position); deniz.position.set(Math.round(kamR.position.x / 28.571) * 28.571, 0, Math.round(kamR.position.z / 28.571) * 28.571);
+  hava.guncelle(kamR, mk.x, kus ? sehir.yer(mk.x, mk.z) : o.y, mk.z, kus); deniz.position.set(Math.round(kamR.position.x / 28.571) * 28.571, 0, Math.round(kamR.position.z / 28.571) * 28.571);
   wind.value = t / 1000; zaman.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
   hud(t);
   ayarla(); // tuvali sildiği için çizimden önce
