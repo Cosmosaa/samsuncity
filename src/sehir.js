@@ -1,7 +1,7 @@
 // Şehir: gerçek Samsun haritası 400 metrelik parçalar hâlinde oyuncunun çevresinde kurulur
 import * as THREE from "three";
 import { tabelaRenk, cerceve } from "./isyeri.js";
-import { ilceKur, xz } from "./ilce.js";
+import { ilceKur, xz, SEHIR } from "./ilce.js";
 import { diziMalzeme } from "./doku.js";
 import { doku, rng } from "./ortak.js";
 import { orman, kayisi, cam, yuvarlak } from "./agac.js";
@@ -10,7 +10,8 @@ const al = (yol, tur) => fetch(`/harita/${yol}`).then((r) => { if (!r.ok) throw 
 // İlçe kuralları (sıva ve süs renkleri, klima, bahçe...) ilce/*.json, fotoğraftan işlenen binalar veri/cephe/*.json
 const kisa = (g) => Object.fromEntries(Object.entries(g).map(([k, v]) => [k.split("/").pop().slice(0, -5), v]));
 const ilceBul = ilceKur(kisa(import.meta.glob("../ilce/*.json", { eager: true, import: "default" })));
-const CEPHE = Object.values(import.meta.glob("../veri/cephe/*.json", { eager: true, import: "default" })).flatMap((c) => c.bina);
+import { simgeKur, yaziMesh } from "./simge.js";
+const CEPHE = Object.values(import.meta.glob(["../veri/cephe/*.json", "../veri/simge/*.json"], { eager: true, import: "default" })).flatMap((c) => c.bina);
 
 export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   const [M, ham] = await Promise.all([al("sehir.json", "json"), al("yukseklik.bin", "arrayBuffer")]);
@@ -168,6 +169,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   function bina(o, veri, r, tabela, X, Z, balkon, klima) {
     const oz = veri.oz || {}, [kod, boy, alt, ust] = veri, tip = kod % 10 === 3 && /kilise/i.test(M.adlar[veri[4]] || "") ? 1 : kod % 10, n = (veri.length - 5) / 2, P = [];
     for (let i = 0; i < n; i++) P.push([veri[5 + i * 2], veri[6 + i * 2]]);
+    if (oz.katman) return simge(o, P, oz, alt - 1, ust, simgeYazi);
     const y0 = alt - 1, top = ust + boy, s = IL.siva[(r() * IL.siva.length) | 0], t = 0.78 + r() * 0.2, c0 = oz.renk || (tip === 3 ? [0.95, 0.95, 0.95] : tip === 2 ? [0.8 * t + 0.1, 0.85 * t, 0.9 * t] : s.map((v) => v * t));
     const zar = r(), kat = oz.doku ?? (tip === 3 ? 4 : tip === 2 ? 2 : cepheSec(IL.cephe, zar, boy)), c = kat === 12 && !oz.renk ? [0.95, 0.92, 0.88].map((v) => v * t) : c0, dip = c.map((v) => v * 0.74), bt0 = IL.sus[(r() * IL.sus.length) | 0], bt = oz.sus || bt0, silme0 = IL.silme && tip < 2 && boy > 8 && r() < IL.silme, silme = veri.oz ? oz.silme : silme0, isyeri = Math.floor(kod / 10) % 10 === 1;
     const kay = kat === 9 ? ((r() * 2) | 0) / 2 : ((r() * 4) | 0) / 4;
@@ -275,7 +277,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     if (v.islendi) return; v.islendi = true;
     for (const c of ozel) {
       if (c.x < X - 5 || c.x > X + T + 5 || c.z < Z - 5 || c.z > Z + T + 5) continue;
-      const b = v.b.find((b) => { let x = 0, z = 0; const n = (b.length - 5) / 2; for (let i = 0; i < n; i++) { x += b[5 + i * 2] / n; z += b[6 + i * 2] / n; } return Math.hypot(x + X - c.x, z + Z - c.z) < 4; });
+      const b = v.b.find((b) => { let x = 0, z = 0; const n = (b.length - 5) / 2; for (let i = 0; i < n; i++) { x += b[5 + i * 2] / n; z += b[6 + i * 2] / n; } return Math.hypot(x + X - c.x, z + Z - c.z) < (c.yakin || 4) && (!c.yakin || n > 3 && Math.abs(THREE.ShapeUtils.area(Array.from({ length: n }, (_, i) => ({ x: b[5 + i * 2], y: b[6 + i * 2] })))) > 900); });
       if (!b) continue;
       b.oz = c; b[1] = c.boy; cepheler.push(c.ad); const n = (b.length - 5) / 2, P = Array.from({ length: n }, (_, i) => [b[5 + i * 2], b[6 + i * 2]]);
       for (const e of c.ek || []) {
@@ -297,6 +299,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       if (i) for (let s = 0; s < S; s++) { const a = q + (i - 1) * (S + 1) + s, b = a + S + 1; o.ix.push(a, b, a + 1, a + 1, b, b + 1); }
     });
   }
+  const simge = simgeKur({ nokta, dort, duvarda, donel, CAM, DUZ }), simgeYazi = [];
   /** Cami: iki sıra kemerli pencere, kasnaklı kurşun kubbe, köşe kuleleri, kuzeyde kubbeli son cemaat yeri, şerefeli minare. Taban izi gerçek; biçim klasik Osmanlı planına göre temsilî */
   function cami(o, P, top, alt, alan) {
     const n = P.length, m = P.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]), TAS = [0.98, 0.96, 0.9], SOVE = [0.97, 0.96, 0.93], KUR = [0.92, 0.97, 1], ALTIN = [1, 0.78, 0.3], R = Math.min(12, Math.sqrt(alan) * 0.37);
@@ -407,11 +410,11 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = a.distanceTo(b); if (L < 0.1) return; const nx = (b.y - a.y) / L, nz = -(b.x - a.x) / L, yuz = (x0, z0, x1, z1, y0, y1) => { const k = nokta(o, x0, y0, z0, nx, 0, nz, 0, 0, 8, [0.5, 0.43, 0.35]); nokta(o, x1, y0, z1, nx, 0, nz, 1, 0, 8, [0.5, 0.43, 0.35]); nokta(o, x1, y1, z1, nx, 0, nz, 1, 0.3, 8, c); nokta(o, x0, y1, z0, nx, 0, nz, 0, 0.3, 8, c); o.ix.push(k, k + 2, k + 1, k, k + 3, k + 2); };
       yuz(a.x, a.y, b.x, b.y, TABLA - 0.35, TABLA); for (let s = 1; s < L; s += 5) { const x = a.x + ((b.x - a.x) * s) / L, z = a.y + ((b.y - a.y) * s) / L, w = 0.15; yuz(x - (w * (b.x - a.x)) / L, z - (w * (b.y - a.y)) / L, x + (w * (b.x - a.x)) / L, z + (w * (b.y - a.y)) / L, dip, TABLA - 0.3); } });
   }
-  const ozelXZ = (e, b) => [(b - 36.33225) * 111320 * Math.cos((41.28939 * Math.PI) / 180), (41.28939 - e) * 111070];
+  const ozelXZ = xz;
   /** Meydandaki gölgelik: uydudan yeri ve rengi okundu, yüksekliği tahmin (sahne 7 m, pergola 3 m) */
   function golgelik(o, [tur, ...p], X, Z) { const y = yer(p[0] + X, p[1] + Z); iskeleKur(o, p, y + (tur === 9 ? 7 : 3), tur === 9 ? [2, 2, 2] : [0.72, 0.42, 0.34], y); }
   /** Meydan, otopark, saha: üçgenlere bölünür, büyükler zemine otursun diye parçalanır */
-  const MEYDAN = [ozelXZ(41.3425, 36.2605), 170]; // Türk-İş otoparkı: fotoğrafta gri parke, krem bordür ve sarı durdurucular
+  const PM = SEHIR.parkeMeydan, MEYDAN = PM ? [ozelXZ(PM[0], PM[1]), PM[2]] : [[0, 0], -1]; // Türk-İş otoparkı: fotoğrafta gri parke, krem bordür ve sarı durdurucular
   function alan(o, [tur, ...p], X, Z) {
     const refuj = tur === 11 ? 0.17 : 0; if (refuj) tur = 4; // refüj çimi bordürün üst kotuna yakın
     const parke = tur === 1 && Math.hypot(p[0] + X - MEYDAN[0][0], p[1] + Z - MEYDAN[0][1]) < MEYDAN[1];
@@ -488,6 +491,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       serit(Y, y, X, Z, w, k === 2 ? 0.08 : k === 0 ? 0.12 : 0.1, k === 3 ? 4 : y.b ? 2 : k === 2 || y.c === 3 ? 3 : y.s > 2 ? 1 : y.s === 2 ? 0 : 2, y.b ? [1.75, 1.05, 0.78] : y.c ? KAPLAMA[y.c] : k === 2 ? 1.08 : 0.74, true); // bisiklet yolu uyduda turuncu görünüyor
     }
     for (const p of v.r || []) serit(Y, { p }, X, Z, 3, 0.135, 6, 1, false);
+    for (const y of simgeYazi.splice(0)) t.kok.add(yaziMesh(y));
     if (B.ix.length) { const m = bitir(B, matBina); m.castShadow = m.receiveShadow = true; t.kok.add(m); }
     if (Y.ix.length) { const m = bitir(Y, matYol); m.receiveShadow = true; t.kok.add(m); }
     t.agac = agaclar(t.kok, v.a, X, Z, r);

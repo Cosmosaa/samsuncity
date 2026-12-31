@@ -1,0 +1,26 @@
+{
+  "aciklama": "Şehir kartı: motorun şehre bağlı bütün ayarları. merkez oyunun sıfır noktası, kutu haritanın sınırı [güney, batı, kuzey, doğu]. Yeni şehir: node arac/yeni-sehir.mjs",
+  "kod": "samsun",
+  "ad": "Samsun",
+  "oyunAdi": "Samsun City",
+  "merkez": [41.28939, 36.33225],
+  "kutu": [41.2, 36.17, 41.4, 36.5],
+  "osm": ["atakum.json", "atakum-genis.json", "durak.json", "sokak.json"],
+  "osmGuncel": "atakum-genis.json",
+  "sahilYolu": "^Adnan Menderes Bulvarı",
+  "refujluYol": "^Atatürk Bulvarı",
+  "refujDoguSinir": 36.309,
+  "refujCitsiz": [36.283, 36.296],
+  "sahilCitsiz": [36.2594, 36.2697],
+  "agacEnlem": 41.34,
+  "agacKutu": [41.300959, 36.157637, 41.400023, 36.309997],
+  "gelKutu": [41.305, 36.17, 41.39, 36.302],
+  "parkeMeydan": [41.3425, 36.2605, 170],
+  "uyduBilgi": "Atakum çekimi 29.05.2025, 0,34 m/piksel, konum doğruluğu 5 m.",
+  "canli": { "arac": 46, "yaya": 130 },
+  "baslangic": "Atakum Sahil",
+  "yerler": {
+    "Cumhuriyet Meydanı": [41.28939, 36.33225], "Bandırma Gemi-Müze": [41.2929, 36.33894], "Tütün İskelesi": [41.293, 36.34048], "Amisos Tepesi": [41.31919, 36.32355], "Samsun Garı": [41.28634, 36.34226], "Büyük Cami": [41.29453, 36.33273],
+    "Piazza AVM": [41.27743, 36.3524], "Samsun Otogar": [41.28658, 36.28974], "Atakum Sahil": [41.33905, 36.26935], "Ondokuz Mayıs Üniversitesi": [41.35971, 36.18041], "Tekkeköy Otogarı": [41.21755, 36.45354]
+  }
+}

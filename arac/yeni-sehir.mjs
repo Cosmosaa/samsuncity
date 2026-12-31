@@ -1,0 +1,27 @@
+// Yeni şehir: motorun temiz bir kopyasını ayrı klasöre açar, şehir ve ilçe kartlarını yazar. Bu klasöre dokunmaz.
+// node arac/yeni-sehir.mjs <kod> "<Ad>" <merkez enlem,boylam> <güney,batı,kuzey,doğu> [hedef klasör]
+// ör. node arac/yeni-sehir.mjs ordu "Ordu" 40.984,37.879 40.96,37.84,41.0,37.92 E:/askergame/ordu-city
+import fs from "fs"; import path from "path";
+const [kod, ad, m, k, hedef] = process.argv.slice(2), sayi = (s, n) => { const l = (s || "").split(",").map(Number); return l.length === n && l.every(Number.isFinite) ? l : null; }, merkez = sayi(m, 2), kutu = sayi(k, 4);
+const dur = (s) => { console.error(s); process.exit(1); };
+if (!/^[a-z-]+$/.test(kod || "") || !ad || !merkez || !kutu) dur('Kullanım: node arac/yeni-sehir.mjs <kod> "<Ad>" <enlem,boylam> <güney,batı,kuzey,doğu> [hedef klasör]');
+if (!(kutu[0] < merkez[0] && merkez[0] < kutu[2] && kutu[1] < merkez[1] && merkez[1] < kutu[3])) dur("Merkez kutunun içinde değil");
+const H = path.resolve(hedef || `../${kod}-city`); if (fs.existsSync(H)) dur("Klasör zaten var, dokunulmadı: " + H);
+const yaz = (f, v) => { fs.mkdirSync(path.dirname(path.join(H, f)), { recursive: true }); fs.writeFileSync(path.join(H, f), typeof v === "string" ? v : JSON.stringify(v, null, 2) + "\n"); };
+for (const f of ["src", "arac", "public/varlik", "package.json", "package-lock.json", "vite.config.js", "index.html", "MOTOR.md", ".gitignore", "ilce/varsayilan.json", "veri/logo.json", "veri/KAYNAKLAR.md"]) if (fs.existsSync(f)) fs.cpSync(f, path.join(H, f), { recursive: true });
+yaz("veri/sehir.json", { aciklama: "Şehir kartı. merkez oyunun sıfır noktası, kutu haritanın sınırı [güney, batı, kuzey, doğu]", kod, ad, oyunAdi: `${ad} City`, merkez, kutu, osm: [`${kod}.json`], osmGuncel: `${kod}.json`, sahilYolu: "", refujluYol: "", canli: { arac: 46, yaya: 130 }, baslangic: "Merkez", yerler: { Merkez: merkez } });
+const ornek = JSON.parse(fs.readFileSync("ilce/atakum.json")); // görünüm kuralları Türkiye apartmanları için başlangıç değeri olur; şehre göre düzeltilir
+yaz(`ilce/${kod}.json`, { ad, durum: "yapiliyor", sinir: { guney: kutu[0], bati: kutu[1], kuzey: kutu[2], dogu: kutu[3] }, osm: { kutu, dosya: `${kod}.json` }, gorunum: ornek.gorunum, yapi: { ...ornek.yapi, kiyiKat: [] } });
+yaz("veri/uydu-okuma.json", { aciklama: "Uydudan ve fotoğraftan gözle okunan bilgiler", yol: {}, sahil: { kaplama: [], krem: [], yuruyus: [], kumBoylam: [180, 180], yuzey: [], agacSira: [], belirsiz: [], yazi: [], iskele: [] }, bina: {}, catiYer: [] });
+yaz("veri/dukkan-cephe.json", {}); yaz(`veri/cephe/${kod}.json`, { bina: [] }); yaz(`veri/simge/${kod}.json`, { aciklama: "Biçim: src/simge.js", bina: [] });
+// Yerel işletme logoları önceki şehrindir; aynı adlı başka dükkâna yapışmasın
+fs.writeFileSync(path.join(H, "public/varlik/logo-yerel.json"), "{}"); { const f = path.join(H, "index.html"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/<title>[^<]*/, `<title>${ad} City`).replace(/SAMSUN<br>CITY/, `${ad.toLocaleUpperCase("tr")}<br>CITY`)); }
+if (fs.existsSync(".indir/duck/duckdb.exe")) { fs.cpSync(".indir/duck/duckdb.exe", path.join(H, ".indir/duck/duckdb.exe")); if (fs.existsSync(".indir/duck/ext")) fs.cpSync(".indir/duck/ext", path.join(H, ".indir/duck/ext"), { recursive: true }); }
+{ const o = fs.readFileSync("README.md", "utf8"), i = o.indexOf("## Kaynaklar"); yaz("README.md", `# ${ad} City\nSamsun City motoruyla kuruldu. Kullanım: [MOTOR.md](MOTOR.md)\n\nAşağıdaki kaynak ve lisans listesi motorla geldi; şehre özgü satırlar (uydu tarihi, sürümler) güncellenmeli.\n\n` + o.slice(i)); const p = path.join(H, "package.json"); fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace('"samsuncity"', `"${kod}city"`)); }
+fs.mkdirSync(path.join(H, ".indir/dem"), { recursive: true });
+// Yükseklik: Copernicus GLO-30 (1 derecelik karo)
+const la = Math.floor(kutu[0]), lo = Math.floor(kutu[1]); if (Math.floor(kutu[2]) !== la || Math.floor(kutu[3]) !== lo) console.warn("UYARI: kutu birden çok yükseklik karosuna giriyor; .indir/dem/glo30.tif elle birleştirilmeli");
+else { const a = `Copernicus_DSM_COG_10_N${String(la).padStart(2, "0")}_00_E${String(lo).padStart(3, "0")}_00_DEM`, r = await fetch(`https://copernicus-dem-30m.s3.amazonaws.com/${a}/${a}.tif`, { headers: { "user-agent": "game-map-builder/1.0" } }); if (r.ok) { fs.writeFileSync(path.join(H, ".indir/dem/glo30.tif"), Buffer.from(await r.arrayBuffer())); console.log("yükseklik indi", a); } else console.warn("yükseklik inmedi", r.status); }
+// Uydu zemini: en yeni bulutsuz Sentinel-2 sahnesi bulunur, büyük olduğu için adresi yazılır
+try { const r = await fetch("https://earth-search.aws.element84.com/v1/search", { method: "POST", headers: { "content-type": "application/json", "user-agent": "game-map-builder/1.0" }, body: JSON.stringify({ collections: ["sentinel-2-l2a"], bbox: [kutu[1], kutu[0], kutu[3], kutu[2]], limit: 20, query: { "eo:cloud_cover": { lt: 3 } }, sortby: [{ field: "properties.datetime", direction: "desc" }] }) }), j = await r.json(), s = j.features.find((f) => /-0[5-9]-/.test(f.properties.datetime)) || j.features[0]; const t = `${s.properties.datetime.slice(0, 10)}, bulut %${s.properties["eo:cloud_cover"].toFixed(1)}\ncurl -C - -o .indir/s2/TCI.tif ${s.assets.visual.href}\n`; yaz(".indir/s2/OKU.txt", t); console.log("uydu sahnesi:", t); } catch (e) { console.warn("uydu sahnesi bulunamadı:", e.message); }
+console.log(`Hazır: ${H}\nSıradaki adımlar MOTOR.md dosyasında.`);

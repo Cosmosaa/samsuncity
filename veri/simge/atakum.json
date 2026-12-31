@@ -1,0 +1,31 @@
+{
+  "aciklama": "Simge yapılar. Taban izi OpenStreetMap'ten gerçek. Katman düzeni ve renkler fotoğrafa bakılarak; metre ölçüleri göz kararıdır (kütüphanenin 30 m'si OSM'den). Biçim açıklaması: src/simge.js",
+  "bina": [
+    {"ad":"Mustafa Demir Şehir Kütüphanesi","yer":[41.33166,36.27087],"boy":30,"yakin":25,
+      "katman":[
+        {"y":[0.2,4.6],"ic":1.2,"tur":"cam","ara":2.6,"renk":[0.3,0.3,0.3],"cam":[0.5,0.6,0.64]},
+        {"y":[4.6,9.6],"ic":0,"tur":"lamel","ara":0.9,"renk":[0.27,0.15,0.1],"zemin":[0.1,0.07,0.06],"ust":[0.7,0.69,0.66],"cam":[0.5,0.6,0.64]},
+        {"y":[9.6,13],"ic":4,"tur":"cam","ara":2.6,"renk":[0.5,0.5,0.48],"cam":[0.5,0.6,0.64]},
+        {"y":[13,30],"ic":0.2,"tur":"izgara","ara":1.5,"sira":0.95,"dolu":0.34,"ince":0.09,"derin":0.16,"renk":[0.62,0.64,0.66],"ust":[0.3,0.31,0.32],"cam":[0.5,0.6,0.64]}],
+      "kubbe":{"r":9,"y":30,"yuk":3,"renk":[0.5,0.62,0.68]},
+      "yazi":[{"yon":284,"s":0.5,"y":7.2,"h":1.5,"metin":"MUSTAFA DEMİR ŞEHİR KÜTÜPHANESİ","renk":"#f4f0e6","d":0.55,"not":"Yazının yeri temsilî"}],
+      "kaynak":"gazetevatan.com ve gazetebirlik.com'daki drone fotoğrafı (bitmiş cephe), yalnız bakıldı"},
+    {"ad":"CityMall AVM","yer":[41.33587,36.27345],"boy":25,"yakin":25,
+      "katman":[
+        {"y":[0.2,4.2],"ic":-2.5,"tur":"cam","ara":2.8,"renk":[0.62,0.05,0.08],"doseme":[0.62,0.05,0.08],"ust":[0.16,0.16,0.18],"cam":[0.3,0.58,0.64]},
+        {"y":[4.2,5.4],"ic":-2.8,"tur":"duz","renk":[0.62,0.05,0.08],"ust":[0.16,0.16,0.18],"cam":[0.3,0.58,0.64]},
+        {"y":[5.4,25],"ic":1.2,"tur":"cam","kat":4.9,"ara":3.4,"ince":0.1,"renk":[0.62,0.63,0.64],"doseme":[0.62,0.63,0.64],"kayit":[0.55,0.56,0.57],"ust":[0.42,0.42,0.42],"cam":[0.3,0.58,0.64]}],
+      "bantYon":{"yon":20,"yay":75,"ic":-0.6,"y":[9.6,14.5,19.4,24.2],"h":1.25,"renk":[0.16,0.17,0.19]},
+      "serit":[{"yon":283,"en":2.6,"derin":0.9,"renk":[0.96,0.96,0.95],"nokta":[[0.02,5.4],[0.035,9],[0.06,13],[0.1,17],[0.15,20.4],[0.21,22.8],[0.28,24],[0.36,24.4],[0.6,24.4],[0.99,24.4]]}],
+      "yazi":[{"yon":283,"s":0.085,"y":15.4,"h":1.7,"metin":"CITYMALL","renk":"#c8202c","d":1,"egim":62},{"yon":20,"s":0.6,"y":5,"h":1.3,"metin":"CITYMALL","renk":"#ffffff","d":3.2}],
+      "kaynak":"habergazetesi.com.tr ve halktv.com.tr'deki dış cephe fotoğrafları, yalnız bakıldı. Şeridin üstündeki mağaza adları okunaklı olmadığı için konmadı"},
+    {"ad":"Medical Park Samsun Hastanesi","yer":[41.33356,36.27182],"boy":30,"yakin":25,
+      "katman":[
+        {"y":[0.2,4.4],"ic":0.8,"tur":"cam","ara":2.6,"renk":[0.3,0.32,0.34],"cam":[0.28,0.5,0.52]},
+        {"y":[4.4,26.4],"ic":0,"tur":"bant","kat":3.67,"oran":0.52,"ara":1.8,"renk":[0.9,0.89,0.86],"cam":[0.28,0.5,0.52]},
+        {"y":[26.4,30],"ic":-0.5,"tur":"duz","renk":[0.9,0.89,0.85],"ust":[0.6,0.6,0.58],"cam":[0.28,0.5,0.52]}],
+      "kutu":[{"yon":296,"s":[0.955,1],"y":[0.2,30.4],"d":[0,1.3],"renk":[0.78,0.07,0.08]},{"yon":296,"s":[0.45,0.53],"y":[4.4,26.4],"d":[0,0.35],"renk":[0.16,0.2,0.23]},{"yon":296,"s":[0,1],"y":[4.2,4.7],"d":[0,0.9],"renk":[0.78,0.07,0.08]}],
+      "yazi":[{"yon":296,"s":0.5,"y":28.2,"h":1.7,"metin":"MEDICAL PARK HASTANESİ","renk":"#c8202c","d":0.7}],
+      "kaynak":"medikalakademi.com.tr'deki dış cephe fotoğrafı, yalnız bakıldı. Hangi cephenin yola baktığı haritadaki Alparslan Bulvarı'na göre seçildi"}
+  ]
+}

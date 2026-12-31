@@ -7,6 +7,7 @@ import { sahilKur } from "./sahil.js";
 import { wind } from "./ortak.js";
 import { goruntuKur } from "./goruntu.js";
 import { havaKur } from "./hava.js";
+import { SEHIR } from "./ilce.js";
 import varsayilan from "../ilce/varsayilan.json";
 import { ciziciVer } from "./doku.js";
 
@@ -55,7 +56,7 @@ const sehir = await sehirKur(scene, { yari: Number(par.get("yari")) || 3 });
       .replace("#include <normal_fragment_maps>", `vec2 q = vYer; float uz = length(vViewPosition); vec3 d1 = texture2D(normalMap, mat2(.87,.5,-.5,.87) * q * .021 + uZaman * vec2(.011,.006)).xyz * 2. - 1., d2 = texture2D(normalMap, mat2(.34,-.94,.94,.34) * q * .077 + uZaman * vec2(-.013,.017)).xyz * 2. - 1., d3 = texture2D(normalMap, mat2(-.6,.8,-.8,-.6) * q * .0057 + uZaman * .003).xyz * 2. - 1.;
         vec2 e = (d1.xy * .5 + d2.xy * .45 * smoothstep(120., 15., uz) + d3.xy * .4 * (.4 + 1.2 * dn(vYer * .004))) * mix(.34, .1, smoothstep(60., 1400., uz)); normal = normalize((viewMatrix * vec4(normalize(vec3(e.x, 1., e.y)), 0.)).xyz);`); };
   deniz.material.needsUpdate = true; }
-const canli = await canliKur(scene, sehir), sahil = await sahilKur(scene, sehir), sur = surus(sehir, canli);
+const canli = await canliKur(scene, sehir, SEHIR.canli), sahil = await sahilKur(scene, sehir), sur = surus(sehir, canli);
 // Oyuncunun arabası ve kendisi
 const benim = { tip: "suv", boya: new THREE.Color("#b3261e") }, ben = { kim: 7, faz: 0, dur: true, boy: 1, x: 0, y: 0, z: 0, yon: 0, hiz: 0, yaya: true };
 let yaya = false;
@@ -221,7 +222,7 @@ function ayarla() {
 }
 
 const saat = new THREE.Clock();
-{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === "Atakum Sahil"); par.has("x") ? git(+par.get("x"), +par.get("z")) : git(m.x, m.z, m.ad); }
+{ const m = sehir.M.yer.find((y) => y.ad === par.get("yer")) || sehir.M.yer.find((y) => y.ad === SEHIR.baslangic) || sehir.M.yer[0]; par.has("x") ? git(+par.get("x"), +par.get("z")) : git(m.x, m.z, m.ad); }
 let guvenli = 0;
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.1, saat.getDelta());

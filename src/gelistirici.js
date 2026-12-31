@@ -5,7 +5,8 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
-const LAT0 = 41.28939, LON0 = 36.33225, KZ = 111070, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180), MER = 20037508.342789244;
+import { SEHIR, LAT0, LON0, KX, KZ } from "./ilce.js";
+const MER = 20037508.342789244;
 export const xz = (la, lo) => [(lo - LON0) * KX, (LAT0 - la) * KZ], ll = (x, z) => [LAT0 - z / KZ, LON0 + x / KX];
 /** WGS84 elipsoidinde iki nokta arası [doğu, kuzey] metre: oyun ölçeğinden bağımsız */
 export function gercekMetre([a, b], [c, d]) { const f = (((a + c) / 2) * Math.PI) / 180; return [(d - b) * (111412.84 * Math.cos(f) - 93.5 * Math.cos(3 * f)), (c - a) * (111132.92 - 559.82 * Math.cos(2 * f) + 1.175 * Math.cos(4 * f))]; }
@@ -34,7 +35,7 @@ export function gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu, duyur })
     olcB.setAttribute("aria-pressed", D.olc); tahB.setAttribute("aria-pressed", D.tahmin); surgu.value = D.saydam * 100; yuzde.textContent = `%${Math.round(D.saydam * 100)}`;
     panel.hidden = !(D.kus || D.uydu || D.yol || D.bina || D.yukseklik || D.bilgi); cizgi.hidden = !D.kus; document.body.classList.toggle("kusbakisi", D.kus);
     lejant.replaceChildren(...[...(D.yol ? [["#34e07a", "Yol: şerit sayısı biliniyor"], ["#d6ff3d", "Yol: şerit uydudan okundu"], ["#ffa11f", "Yol: şerit sayısı bilinmiyor"], ["#35c8ff", "Yaya, bisiklet yolu"], ["#ff4df0", "Tramvay"], ["#ffffff", "Kıyı çizgisi, iskele"]] : []), ...(D.bina ? [["#34e07a", "Bina: kat sayısı biliniyor"], ["#ffe14a", "Bina: OSM izi, kat sayısı tahmini"], ["#ff5a45", "Bina: Microsoft izi, kat sayısı tahmini"]] : [])].map(([r, y]) => el("span", {}, Object.assign(el("i"), { style: `background:${r}` }), y)));
-    kap.textContent = D.uydu ? "Uydu: Esri, Vantor, Earthstar Geographics ve GIS kullanıcıları. Atakum çekimi 29.05.2025, 0,34 m/piksel, konum doğruluğu 5 m. Yalnız doğrulama içindir." : D.yol || D.bina ? "Yol ve bina: © OpenStreetMap katkıcıları (ODbL), Microsoft Building Footprints (ODbL)." : "";
+    kap.textContent = D.uydu ? `Uydu: Esri, Vantor, Earthstar Geographics ve GIS kullanıcıları. ${SEHIR.uyduBilgi || "Çekim tarihi bu şehir için okunmadı."} Yalnız doğrulama içindir.` : D.yol || D.bina ? "Yol ve bina: © OpenStreetMap katkıcıları (ODbL), Microsoft Building Footprints (ODbL)." : "";
     for (const m of [cizgiYol, cizgiBina]) if (m) m.visible = m === cizgiYol ? D.yol : D.bina;
     uyduK.visible = D.uydu; yukM.visible = D.yukseklik;
     const ustte = !D.kus; for (const m of [matYol, matBina]) m.depthTest = ustte;
@@ -74,7 +75,7 @@ export function gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu, duyur })
   function cizgiler(l, renk, mat) { const p = [], c = [], C = new THREE.Color(); for (const q of l) { C.set(renk(q)); for (let i = 2; i < q.w.length; i += 2) { const [a, b, d, e] = [q.w[i - 2], q.w[i - 1], q.w[i], q.w[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(d - a, e - b) / 15)); for (let s = 0; s < n; s++) for (const t of [s / n, (s + 1) / n]) { const x = a + (d - a) * t, z = b + (e - b) * t; p.push(x, Math.max(0, sehir.yer(x, z)) + 0.6, z); c.push(C.r, C.g, C.b); } } }
     const g = new LineSegmentsGeometry(); g.setPositions(p); g.setColors(c); const m = new LineSegments2(g, mat); m.renderOrder = 70; m.frustumCulled = false; kok.add(m); return m; }
   function ciz() { for (const m of [cizgiYol, cizgiBina]) if (m) { m.geometry.dispose(); kok.remove(m); } for (const b of veri.bina) b.duz = Object.keys(duz.bina).some((k) => { const [x, z] = xz(...k.split(",").map(Number)); return icinde(b.w, x, z); }); cizgiYol = cizgiler([...veri.yol, ...veri.kiyi], (y) => (y.tur ? renkYol(y) : "#ffffff"), matYol); cizgiBina = cizgiler(veri.bina, renkBina, matBina); yaz(); }
-  const yukle = () => (veriIs ||= Promise.all([fetch("/gel/atakum.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch("/gel/duzeltme").then((r) => r.json())]).then(([v, d]) => { for (const q of [...v.yol, ...v.bina, ...v.kiyi]) { q.w = []; for (let i = 0; i < q.p.length; i += 2) q.w.push(...xz(q.p[i], q.p[i + 1])); } veri = v; Object.assign(duz, d); ciz(); }).catch((e) => { veriIs = null; duyur("Karşılaştırma verisi okunamadı: " + e.message); }));
+  const yukle = () => (veriIs ||= Promise.all([fetch("/gel/sehir.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch("/gel/duzeltme").then((r) => r.json())]).then(([v, d]) => { for (const q of [...v.yol, ...v.bina, ...v.kiyi]) { q.w = []; for (let i = 0; i < q.p.length; i += 2) q.w.push(...xz(q.p[i], q.p[i + 1])); } veri = v; Object.assign(duz, d); ciz(); }).catch((e) => { veriIs = null; duyur("Karşılaştırma verisi okunamadı: " + e.message); }));
 
   // ---- Yükseklik katmanı: renk + 1 m ve 5 m eş yükselti eğrileri ----
   const yukM = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: "varying float y; attribute float ger; void main(){ y = ger; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",

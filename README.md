@@ -1,8 +1,10 @@
 # Samsun City
 Gerçek Samsun haritasında tarayıcıda açık dünya oyunu (27 x 22 km).
 
+**Başka bir şehir kurmak için: [MOTOR.md](MOTOR.md)**
+
 - Çalıştır: `npx vite build` ve `node arac/sunucu.mjs`, sonra http://localhost:4400
-- Haritayı yeniden üret: `.indir` içine `osm.json`, `atakum.json`, `durak.json`, `sokak.json`, `ms.csv.gz`, `isletme.json`, `dem/glo30.tif`; sonra `node arac/atakum-indir.mjs`, `node arac/agac-indir.mjs`, `node arac/zemin.mjs`, `node arac/harita.mjs`. İndirme adresleri betiklerin başında
+- Haritayı yeniden üret: `.indir` içine `osm.json`, `atakum.json`, `durak.json`, `sokak.json`, `ms.csv.gz`, `isletme.json`, `dem/glo30.tif`; sonra `node arac/veri-indir.mjs`, `node arac/isletme.mjs`, `node arac/atakum-indir.mjs`, `node arac/agac-indir.mjs`, `node arac/zemin.mjs`, `node arac/harita.mjs`. İndirme adresleri betiklerin başında
 - Geliştirici modu karşılaştırma verisi: `node arac/gel-veri.mjs`
 
 ## Geliştirici modu (yalnız localhost)
@@ -17,7 +19,8 @@ Veriden gelen: yollar, sokak adları, bina yerleri ve tabanları, kıyı, iskele
 - Zemin rengi: Sentinel-2 L2A, 6 Haziran 2026, 10 m; değiştirilmiş Copernicus Sentinel verisi 2026
 - Yükseklik: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 ve © Airbus Defence and Space GmbH 2014-2018, Copernicus kapsamında Avrupa Birliği ve ESA tarafından sağlanır; binalar ayıklandı, kıyı OSM çizgisine oturtuldu
 - Atakum ağaçları: Meta ve World Resources Institute, Global Canopy Height Map v1, CC BY 4.0
-- Kiremit, çimen, gök, yaprak ve kabuk: Horn Rush projesinden (Poly Haven ve ambientCG, CC0)
+- Gökyüzü: "Kloofendal 48d Partly Cloudy (Pure Sky)", Poly Haven, CC0
+- Kiremit, çimen, yaprak ve kabuk: Horn Rush projesinden (Poly Haven ve ambientCG, CC0)
 
 - İşletme adları: OpenStreetMap ve Overture Maps Foundation places 2026-12-16 (Meta, Foursquare, AllThePlaces, Microsoft ve diğerleri; CDLA Permissive 2.0, Apache 2.0, CC0), https://docs.overturemaps.org/attribution/
 
@@ -39,5 +42,5 @@ Tucson ve Ducato'nun marka armaları çıkarıldı. Minibüs, Ducato'ya yan cam 
 
 ## Yüzeyler
 ambientCG, CC0: PaintedPlaster017, Concrete034, Asphalt025C, PavingStones128, Ground048. Pencere, balkon, vitrin ve yol çizgileri arac/yuzey.html içinde çizildi.
-Kum: Poly Haven coast_sand_01, CC0.
+Kum: Poly Haven dense_sand, CC0.
 Tramvay modeli birebir kopya değildir.

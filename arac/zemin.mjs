@@ -2,8 +2,9 @@
 // curl -C - -o .indir/s2/TCI.tif https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/36/T/YL/2026/6/S2C_36TYL_20260606_0_L2A/TCI.tif
 import { fromFile } from "geotiff"; import fs from "fs"; import { execFileSync } from "child_process"; import { BOX } from "./kutu.mjs";
 const FF = "E:/askergame/_araclar/ffmpeg/node_modules/ffmpeg-static/ffmpeg.exe", W = 4096, H = 3296;
-/** WGS84 -> UTM 36K (merkez 33 derece) */
-function utm(la, lo) { const f = (la * Math.PI) / 180, l = ((lo - 33) * Math.PI) / 180, a = 6378137, e2 = 0.00669437999014, ep = e2 / (1 - e2), N = a / Math.sqrt(1 - e2 * Math.sin(f) ** 2), T = Math.tan(f) ** 2, C = ep * Math.cos(f) ** 2, A = l * Math.cos(f);
+const ORTA = Math.floor((BOX[1] + BOX[3]) / 12) * 6 + 3; // UTM diliminin orta boylamı
+/** WGS84 -> UTM */
+function utm(la, lo) { const f = (la * Math.PI) / 180, l = ((lo - ORTA) * Math.PI) / 180, a = 6378137, e2 = 0.00669437999014, ep = e2 / (1 - e2), N = a / Math.sqrt(1 - e2 * Math.sin(f) ** 2), T = Math.tan(f) ** 2, C = ep * Math.cos(f) ** 2, A = l * Math.cos(f);
   const M = a * ((1 - e2 / 4 - (3 * e2 ** 2) / 64 - (5 * e2 ** 3) / 256) * f - ((3 * e2) / 8 + (3 * e2 ** 2) / 32 + (45 * e2 ** 3) / 1024) * Math.sin(2 * f) + ((15 * e2 ** 2) / 256 + (45 * e2 ** 3) / 1024) * Math.sin(4 * f) - ((35 * e2 ** 3) / 3072) * Math.sin(6 * f));
   return [500000 + 0.9996 * N * (A + ((1 - T + C) * A ** 3) / 6 + ((5 - 18 * T + T * T + 72 * C - 58 * ep) * A ** 5) / 120), 0.9996 * (M + N * Math.tan(f) * (A * A / 2 + ((5 - T + 9 * C + 4 * C * C) * A ** 4) / 24 + ((61 - 58 * T + T * T + 600 * C - 330 * ep) * A ** 6) / 720))]; }
 const im = await (await fromFile(".indir/s2/TCI.tif")).getImage(), [ox, oy] = im.getOrigin(), px = im.getResolution()[0];

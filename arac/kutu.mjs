@@ -1,1 +1,1 @@
-export const BOX = [41.2, 36.17, 41.4, 36.5]; // güney, batı, kuzey, doğu
+import { SEHIR } from "../src/ilce.js"; export const BOX = SEHIR.kutu; // güney, batı, kuzey, doğu (veri/sehir.json)

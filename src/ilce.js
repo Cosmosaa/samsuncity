@@ -1,6 +1,8 @@
 // İlçe kartları: ilce/*.json. Oyun da harita üreticisi de kuralları buradan okur; kodda ilçe adı geçmez
-// Eksen: x doğu, z güney, metre. Sıfır noktası Cumhuriyet Meydanı
-export const LAT0 = 41.28939, LON0 = 36.33225, KZ = 111070, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180);
+// Eksen: x doğu, z güney, metre. Sıfır noktası şehir kartındaki merkez (veri/sehir.json)
+import SEHIR from "../veri/sehir.json" with { type: "json" };
+export { SEHIR };
+export const [LAT0, LON0] = SEHIR.merkez, KZ = 111070, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180);
 export const xz = (lat, lon) => [(lon - LON0) * KX, (LAT0 - lat) * KZ];
 /** kartlar: { dosyaAdı: kart }. Dönen işlev bir noktanın ilçe kartını verir; hiçbir sınıra girmeyen yer varsayilan kartını alır */
 export function ilceKur(kartlar) {
