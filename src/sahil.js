@@ -1,6 +1,14 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+/** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
+async function model(ad, sirt) {
+  const g = await new GLTFLoader().loadAsync(`/varlik/${ad}.glb`), m = new Map(), k = new THREE.Box3(); g.scene.updateMatrixWorld(true);
+  g.scene.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.clone().applyMatrix4(o.matrixWorld); if (sirt) q.rotateY(Math.PI); for (const a of Object.keys(q.attributes)) if (!["position", "normal", "uv"].includes(a)) q.deleteAttribute(a); (m.get(o.material) || m.set(o.material, []).get(o.material)).push(q); });
+  const l = [...m].map(([mat, q]) => ({ mat, geo: q.length > 1 ? mergeGeometries(q) : q[0] })); for (const q of l) { q.geo.computeBoundingBox(); k.union(q.geo.boundingBox); }
+  for (const q of l) q.geo.translate(-(k.min.x + k.max.x) / 2, sirt ? -(k.min.y + k.max.y) / 2 : -k.min.y, sirt ? -k.min.z : -(k.min.z + k.max.z) / 2); return l;
+}
 
 const R = (g, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
   g = g.index ? g.toNonIndexed() : g; g.deleteAttribute("uv");
@@ -37,7 +45,6 @@ const kol = (yay) => { const l = []; for (const s of [1, -1]) { const p = yay ? 
 const ciftLamba = (yay) => mergeGeometries([R(sil(0.06, 0.11, yay ? 6.7 : 8.7), "#8d9396", 0, yay ? 3.35 : 4.35), R(sil(0.15, 0.19, 0.4), "#7a8083", 0, 0.2), ...kol(yay)]);
 const kova = () => { const l = [R(sil(0.2, 0.17, 0.6, 10), "#3a2a20", 0, 0.42)]; for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832; l.push(R(kutu(0.09, 0.72, 0.025), "#6e4029", Math.sin(a) * 0.23, 0.44, Math.cos(a) * 0.23, 0, a)); } return mergeGeometries(l); };
 // Kaldırım masası: yuvarlak masa ve dört sandalye. Tente: duvardan 1,5 m çıkan eğik kumaş, beyaz yüzü boyanır
-const masa = () => { const l = [R(sil(0.4, 0.4, 0.04, 14), "#d8d0c0", 0, 0.74), R(sil(0.035, 0.035, 0.72, 6), "#33373a", 0, 0.37), R(sil(0.22, 0.24, 0.03, 10), "#33373a", 0, 0.02)]; for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.785, x = Math.sin(a) * 0.78, z = Math.cos(a) * 0.78; l.push(R(kutu(0.42, 0.04, 0.42), "#5d4634", x, 0.45, z, 0, a), R(kutu(0.42, 0.42, 0.04), "#5d4634", x + Math.sin(a) * 0.2, 0.7, z + Math.cos(a) * 0.2, 0, a)); for (const [p, q] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) l.push(R(kutu(0.03, 0.44, 0.03), "#2c2f31", x + p, 0.22, z + q)); } return mergeGeometries(l); };
 const tente = () => { const l = [R(kutu(3.6, 0.03, 1.55), "#ffffff", 0, 1.98, 0.75, 0.27), R(kutu(3.6, 0.2, 0.02), "#ffffff", 0, 1.68, 1.49), R(kutu(3.6, 0.05, 0.05), "#3a3f42", 0, 2.19, 0.03)]; for (const x of [-1.7, 1.7]) l.push(R(kutu(0.03, 0.03, 1.4), "#3a3f42", x, 1.84, 0.72, 0.1)); return mergeGeometries(l); };
 // Balkon: eni 1 birim (örnekte büyür), +Z dışarı. Beyaz yüzler bina rengine boyanır
 const balkonG = (cam) => { const l = [R(kutu(1, 0.14, 1.05), "#ffffff", 0, -0.02, 0.5), R(kutu(1, 0.05, 0.07), cam ? "#9aa3a8" : "#ffffff", 0, 1.0, 1)]; if (cam) l.push(R(kutu(1, 0.86, 0.03), "#7f9aa3", 0, 0.5, 1), R(kutu(0.012, 0.86, 1), "#7f9aa3", -0.49, 0.5, 0.5), R(kutu(0.012, 0.86, 1), "#7f9aa3", 0.49, 0.5, 0.5)); else { l.push(R(kutu(1, 0.42, 0.08), "#ffffff", 0, 0.25, 1), R(kutu(0.024, 0.95, 1), "#ffffff", -0.488, 0.5, 0.5), R(kutu(0.024, 0.95, 1), "#ffffff", 0.488, 0.5, 0.5)); for (let i = 0; i < 9; i++) l.push(R(kutu(0.01, 0.55, 0.03), "#2f3336", -0.44 + i * 0.11, 0.72, 1)); } return mergeGeometries(l); };
@@ -63,10 +70,16 @@ export async function sahilKur(scene, sehir) {
   // Şemsiye rengi yalnız beyaz kumaşa uygulanır, şezlong ve sap kendi renginde kalır
   const kumas = cift.clone(); kumas.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "vColor = color;\n#ifdef USE_INSTANCING_COLOR\n if (color.r > .85) vColor *= instanceColor;\n#endif"); };
   // [geometri, malzeme, en çok, görünme uzaklığı, zemin payı]
-  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [palmiye(), cift, 260, 380], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [masa(), boya, 160, 120], [tente(), kumas, 120, 240]].map(([g, m, n, uz]) => {
-    const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; scene.add(im); return { im, n, uz };
+  const [mMasa, mKlima] = await Promise.all([model("masa"), model("klima", true)]);
+  const cokla = (l, n) => { const im = l.map((q) => { const m = new THREE.InstancedMesh(q.geo, q.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); for (const m of im.slice(1)) m.instanceMatrix = im[0].instanceMatrix; return im; };
+  const KLIMA = cokla(mKlima, 70); for (const m of KLIMA) m.castShadow = false;
+  // Renk belleği baştan açılır: sonradan, gölgesiz bir karede açılırsa three.js onu karta bağlamıyor ve boyalı yüzler siyah kalıyor
+  const renkAc = (m) => m.setColorAt(0, new THREE.Color(1, 1, 1));
+  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [palmiye(), cift, 260, 380], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [mMasa, 0, 24, 50], [tente(), kumas, 120, 240]].map(([g, m, n, uz]) => {
+    if (Array.isArray(g)) { const l = cokla(g, n); return { im: l[0], kardes: l.slice(1), n, uz }; }
+    const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; if (m === kumas) renkAc(im); scene.add(im); return { im, n, uz };
   });
-  const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }), BR = new THREE.Color();
+  const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
   const TEN = ["#8c1f2b", "#23443a", "#f1e9d8", "#2b3a55", "#3a3a3c", "#b4552d"].map((c) => new THREE.Color(c)), SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
   let sx = 1e9, sz = 1e9, sn = -1, tahmini = false;
@@ -76,12 +89,14 @@ export async function sahilKur(scene, sehir) {
     sx = x; sz = z; sn = n;
     { const l = [[], []], U2 = 135; for (const t of sehir.parca.values()) { const d = t.balkon; if (!d || x < t.i * T - U2 || x > t.i * T + T + U2 || z < t.j * T - U2 || z > t.j * T + T + U2) continue; for (let i = 0; i < d.length; i += 7) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < U2) l[d[i + 5]].push([u, X, d[i + 1], Z, d[i + 3], d[i + 4], d[i + 6]]); } }
       BAL.forEach((m, k) => { const q = l[k]; if (q.length > 1300) q.sort((a, b) => a[0] - b[0]); m.count = Math.min(1300, q.length); m.visible = m.count > 0; for (let i = 0; i < m.count; i++) { const [, X, Y, Z, yon, en, c] = q[i]; m.setMatrixAt(i, M.compose(V.set(X, Y, Z), Q.setFromAxisAngle(U, yon), B1.set(en, 1, 1))); m.setColorAt(i, BR.setRGB(...c)); } B1.setScalar(1); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
+    { const l = []; for (const t of sehir.parca.values()) { const d = t.klima; if (!d || x < t.i * T - 75 || x > t.i * T + T + 75 || z < t.j * T - 75 || z > t.j * T + T + 75) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < 45) l.push([u, X, d[i + 1], Z, d[i + 3]]); } }
+      if (l.length > 70) l.sort((a, b) => a[0] - b[0]); const n = Math.min(70, l.length); for (let i = 0; i < n; i++) KLIMA[0].setMatrixAt(i, M.compose(V.set(l[i][1], l[i][2], l[i][3]), Q.setFromAxisAngle(U, l[i][4]), B1)); for (const m of KLIMA) (m.count = n), (m.visible = n > 0); KLIMA[0].instanceMatrix.needsUpdate = true; }
     const l = TUR.map(() => []);
     for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
       const q = l[k]; if (q.length > t.n) q.sort((a, b) => a[0] - b[0]); t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
-      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 ? 0.04 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
-      B1.setScalar(1); t.im.instanceMatrix.needsUpdate = true; if (t.im.instanceColor) t.im.instanceColor.needsUpdate = true;
+      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
+      B1.setScalar(1); for (const q of t.kardes || []) (q.count = t.im.count), (q.visible = t.im.visible); t.im.instanceMatrix.needsUpdate = true; if (t.im.instanceColor) t.im.instanceColor.needsUpdate = true;
     });
   }
 

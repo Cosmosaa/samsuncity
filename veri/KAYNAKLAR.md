@@ -35,3 +35,6 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Çobanlı İskelesi: yeri OSM 942831445; şemsiye, direk ve korkuluk Ağustos 2026 haber fotoğrafına göre, sayıları yaklaşık.
 - Temsilî olanlar: apartman giriş kapısının yeri, çatıdaki güneş enerjisi ve çanak antenler, tente ve masalar, vitrin içleri. İşletme adı, türü ve yeri gerçek veridir.
 - Camiler: taban izi ve adı gerçek; kubbe, minare ve son cemaat yeri klasik plana göre temsilî.
+- Kafe masa takımı ve klima dış ünitesi: Poly Haven, CC0 (`outdoor_table_chair_set_01`, `exterior_aircon_unit`), `arac/varlik.mjs` ile sadeleştirildi. Yerleri temsilî.
+- Ön bahçe duvarı, çit ve bina çevresindeki parke: yol ile bina arasında gerçekten boşluk olan yerlere kurallarla kurulur; hangi binada olduğu doğrulanmadı.
+- İncelenen projeler: streets.gl (MIT), osm2streets (Apache-2.0), threejs-game-skills (MIT), awesome-gamedev-agent-skills (Apache-2.0). Kodları kopyalanmadı; yöntemlerinden yararlanıldı.

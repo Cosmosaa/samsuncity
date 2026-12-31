@@ -1,5 +1,5 @@
 // Dükkân önleri: eczane, market, lokanta, kafe, banka, genel: [x, z, göz m, bakış x, z, m] -> .indir/gel/f*.png
-const N = [[-5423.9,-4812.6,2.2,-5432.1,-4803.7,2.6],[-5840.3,-5173.7,2.2,-5847.1,-5183.7,2.6],[-5660,-4778.3,2.2,-5668.3,-4787.1,2.6],[-5846.9,-5251.8,2.2,-5840.4,-5241.6,2.6],[-5654.3,-5210.3,2.2,-5644.4,-5217.2,2.6],[-5319.7,-4445.4,2.2,-5327.1,-4455,2.6]];
+const N = [[-5790,-5640,2,-5800,-5655,4],[-5664.15,-4782.7,1.7,-5668.3,-4787.1,1.2],[-5660,-4778.3,2.2,-5668.3,-4787.1,2.6],[-5846.9,-5251.8,2.2,-5840.4,-5241.6,2.6],[-5654.3,-5210.3,4,-5630.4,-5203.2,8],[-4789.42,-5281.21,1.6,-4792.2,-5278.5,0.6]];
 export default async ({ send, js, shot, sleep }) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 600, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: "http://localhost:4400/" }); for (let i = 0; i < 160 && !(await js("!!window.hazir&&!!sc.gel")); i++) await sleep(250);

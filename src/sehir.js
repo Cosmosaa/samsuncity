@@ -35,7 +35,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       s.uniforms.uAyrinti = { value: ayrinti };
       s.uniforms.uKare = kare; s.uniforms.uYol = { value: matYol.userData.renk };
       s.vertexShader = "varying vec3 vDunya;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vDunya = (modelMatrix * vec4(position, 1.)).xyz;");
-      s.fragmentShader = "precision highp sampler2DArray; varying vec3 vDunya; uniform sampler2D uAyrinti; uniform sampler2DArray uYol; uniform vec4 uKare;\nfloat gz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); vec4 a = fract(sin(vec4(dot(i, vec2(127.1,311.7)), dot(i+vec2(1,0), vec2(127.1,311.7)), dot(i+vec2(0,1), vec2(127.1,311.7)), dot(i+vec2(1,1), vec2(127.1,311.7)))) * 43758.5453); return mix(mix(a.x,a.y,f.x), mix(a.z,a.w,f.x), f.y); }\n" + s.fragmentShader.replace("#include <map_fragment>", `
+      s.fragmentShader = "precision highp sampler2DArray; varying vec3 vDunya; uniform sampler2D uAyrinti; uniform sampler2DArray uYol; uniform vec4 uKare;\nfloat gz(vec2 p){ return clamp((dot(texture2D(uAyrinti, p).rgb, vec3(.333)) - .05) * 6., 0., 1.); }\n" + s.fragmentShader.replace("#include <map_fragment>", `
         ${uzak ? "if (vDunya.x > uKare.x && vDunya.x < uKare.y && vDunya.z > uKare.z && vDunya.z < uKare.w) discard;" : ""}
         vec3 uydu = texture2D(map, vMapUv).rgb;
         vec3 ot = texture2D(uAyrinti, vDunya.xz * .31).rgb;
@@ -46,11 +46,11 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
         float par = dot(uydu, vec3(.3, .55, .15)); uydu = mix(uydu, par * vec3(1.06, 1., .84), smoothstep(1.12, 1.5, uydu.r / max(uydu.g, .01))); uydu = max(uydu, vec3(.055, .068, .036) + uydu * .55);
         float yesil = smoothstep(-.02, .018, uydu.g - max(uydu.r, uydu.b) * .97), pay = clamp(ol / .13, .35, 2.1);
         // Yakında uydunun bulanık rengi yerine yeşil alanda çimen, binalar arasında sıkışmış toprak ve beton
-        float gur = gz(vDunya.xz * .55) * .55 + gz(vDunya.xz * 2.3) * .3 + gz(vDunya.xz * 7.) * .15;
+        float gur = gz(vDunya.xz * .023) * .5 + gz(vDunya.zx * .19) * .5;
         yesil = smoothstep(.44, .56, yesil * .72 + gur * .42 - .02); // bulanık geçiş yerine düzensiz ama net çim sınırı
-        vec3 kuru = texture2D(uAyrinti, vDunya.zx * .47).rgb; vec3 cim = mix(vec3(.105, .16, .05) * pay, vec3(.17, .165, .075) * clamp(dot(kuru, vec3(.333)) / .13, .4, 1.8), smoothstep(.55, .8, gz(vDunya.xz * .13)) * .5);
+        vec3 kuru = texture2D(uAyrinti, vDunya.zx * .47).rgb; vec3 cim = mix(vec3(.105, .16, .05) * pay, vec3(.17, .165, .075) * clamp(dot(kuru, vec3(.333)) / .13, .4, 1.8), smoothstep(.55, .8, gz(vDunya.zx * .009)) * .5);
         vec3 top = texture(uYol, vec3(vDunya.xz * .22, 4.)).rgb;
-        vec3 beton = mix(top * vec3(.5, .48, .43), mix(vec3(.19, .19, .15), uydu, .3) * (.72 + gur * .55), .35);
+        top = mix(vec3(dot(top, vec3(.333))), top, .3); vec3 beton = mix(top * vec3(.56, .55, .52), mix(vec3(.19, .19, .15), uydu, .3) * (.72 + gur * .55), .35);
         diffuseColor.rgb = mix(uydu, mix(beton, cim, yesil), yakin * .92);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .285, .225) * mix(1., pay, .25) * mix(.55, 1., smoothstep(.05, .35, vDunya.y)), smoothstep(.95, .55, vDunya.y));`);
     };
@@ -75,7 +75,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     g.setIndex(ix);
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat);
-    m.receiveShadow = true;
+    m.receiveShadow = true; m.renderOrder = 2; // en son: bina ve yolun örttüğü zemin pikselleri hesaplanmaz
     return m;
   }
   // Uzak tepeler: 100 m aralıklı, yakın parçaların olduğu yerde çizilmez. 16 parçaya bölünür ki görünmeyen elensin
@@ -139,9 +139,9 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   /** Ön bahçe: alçak duvar, demir korkuluk, arkasında çim ve çit. Hangi binada olduğu bilinmiyor; yol ile bina arasında gerçekten boşluk varsa kurulur (temsilî) */
   function bahce(B, Y, veri, X, Z, r, tabela) {
     const n = (veri.length - 5) / 2, P = Array.from({ length: n }, (_, i) => [veri[5 + i * 2], veri[6 + i * 2]]), zar = r(), rk = [[0.86, 0.84, 0.79], [0.72, 0.7, 0.66], [0.9, 0.86, 0.76], [0.62, 0.5, 0.42]][(r() * 4) | 0], dm = r() < 0.7 ? [0.13, 0.14, 0.15] : [0.75, 0.76, 0.76];
-    P.forEach((a, i) => { const b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 4 || L > 60) return; const acik = zar > 0.72 || L < 7 || tabela.some((q) => Math.abs(((q[0] - a[0]) * dz - (q[1] - a[1]) * dx) / L) < 1 && ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L > -1 && ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L < L + 1); const ux = dx / L, uz = dz / L, nx = uz, nz = -ux, no = (s, w) => [a[0] + ux * s + nx * w, a[1] + uz * s + nz * w], u = yolaUzak(...no(L / 2, 0.1)); if (u < (acik ? 3 : 5) || u > 15) return;
-      const D = acik ? Math.min(u - 1.9, 9) : Math.min(u - 2.7, 8); for (let s = 0; s <= 6; s++) for (const w of [D, D * 0.55]) { const [x, z] = no((s / 6) * L, w); if (yolaUzak(x, z) < (acik ? 1.2 : 2.3) || binaDuzen.some((q) => q !== veri && icinde(q, 5, x, z)) || alanDuzen.some((q) => icinde(q, 1, x, z))) return; }
-      if (acik) { const m = Math.max(1, Math.ceil(L / 4)); for (let q = 0; q < m; q++) { const v = [[(L * q) / m, 1.45], [(L * (q + 1)) / m, 1.45], [(L * (q + 1)) / m, D], [(L * q) / m, D]].map(([s, w]) => { const [x, z] = no(s, w); return nokta(Y, x, yer(x + X, z + Z) + 0.05, z, 0, 1, 0, x / 4, z / 4, 3, [0.84, 0.83, 0.8]); }); Y.ix.push(v[0], v[1], v[2], v[0], v[2], v[3]); } return; }
+    P.forEach((a, i) => { const b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 4 || L > 60) return; const acik = zar > 0.72 || L < 7 || tabela.some((q) => Math.abs(((q[0] - a[0]) * dz - (q[1] - a[1]) * dx) / L) < 1 && ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L > -1 && ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L < L + 1); const ux = dx / L, uz = dz / L, nx = uz, nz = -ux, no = (s, w) => [a[0] + ux * s + nx * w, a[1] + uz * s + nz * w], u = yolaUzak(...no(L / 2, 0.1)); if (u < (acik ? 3 : 5) || u > (acik ? 28 : 15)) return;
+      const D = acik ? Math.min(u - 1.9, 26) : Math.min(u - 2.7, 8); for (let s = 0; s <= 6; s++) for (const w of acik ? [D, D * 0.75, D * 0.5, D * 0.25] : [D, D * 0.55]) { const [x, z] = no((s / 6) * L, w); if (yolaUzak(x, z) < (acik ? 1.2 : 2.3) || binaDuzen.some((q) => q !== veri && icinde(q, 5, x, z)) || alanDuzen.some((q) => icinde(q, 1, x, z))) return; }
+      if (acik) { const m = Math.max(1, Math.ceil(L / 4)), dn = Math.max(1, Math.ceil((D - 1.45) / 5)); for (let q = 0; q < m; q++) for (let e = 0; e < dn; e++) { const w0 = 1.45 + ((D - 1.45) * e) / dn, w1 = 1.45 + ((D - 1.45) * (e + 1)) / dn, v = [[(L * q) / m, w0], [(L * (q + 1)) / m, w0], [(L * (q + 1)) / m, w1], [(L * q) / m, w1]].map(([s, w]) => { const [x, z] = no(s, w); return nokta(Y, x, yer(x + X, z + Z) + 0.05, z, 0, 1, 0, x / 4, z / 4, 3, [0.84, 0.83, 0.8]); }); Y.ix.push(v[0], v[1], v[2], v[0], v[2], v[3]); } return; }
       const kapi = [L / 2 - 1.5, L / 2 + 1.5], k = Math.ceil(L / 5);
       // çim: kapı yolu ortada parke kalır
       for (const [s0, s1, kt, c, yk] of [[0.3, kapi[0], 5, [0.4, 0.6, 0.3], 0.055], [kapi[0], kapi[1], 3, [0.82, 0.81, 0.78], 0.05], [kapi[1], L - 0.3, 5, [0.4, 0.6, 0.3], 0.055]]) { const m = Math.max(1, Math.ceil((s1 - s0) / 4)); for (let q = 0; q < m; q++) { const A = s0 + ((s1 - s0) * q) / m, C = s0 + ((s1 - s0) * (q + 1)) / m, v = [[A, 1.5], [C, 1.5], [C, D], [A, D]].map(([s, w]) => { const [x, z] = no(s, w); return nokta(Y, x, yer(x + X, z + Z) + yk, z, 0, 1, 0, x / 4, z / 4, kt, c); }); Y.ix.push(v[0], v[1], v[2], v[0], v[2], v[3]); } }
@@ -156,7 +156,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   const yolaUzak = (x, z) => { let e = 1e9; for (const [a, b, c, d, w] of yolDuzen) { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); e = Math.min(e, Math.hypot(x - a - dx * t, z - b - dz * t) - w); } return e; };
   const nearRoadYan = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) < 90; // çok uzun cephelerde balkon modeli yok
   const ATAKUM = -2500; // çatı katı, baca ve kat silmesi yalnız Atakum'da
-  function bina(o, veri, r, tabela, X, Z, balkon) {
+  function bina(o, veri, r, tabela, X, Z, balkon, klima) {
     const oz = veri.oz || {}, [kod, boy, alt, ust] = veri, tip = kod % 10 === 3 && /kilise/i.test(M.adlar[veri[4]] || "") ? 1 : kod % 10, n = (veri.length - 5) / 2, P = [];
     for (let i = 0; i < n; i++) P.push([veri[5 + i * 2], veri[6 + i * 2]]);
     const y0 = alt - 1, top = ust + boy, s = SIVA[(r() * SIVA.length) | 0], t = 0.78 + r() * 0.2, c = oz.renk || (tip === 3 ? [0.95, 0.95, 0.95] : tip === 2 ? [0.8 * t + 0.1, 0.85 * t, 0.9 * t] : s.map((v) => v * t));
@@ -201,6 +201,8 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       }
       // Kat silmesi: döşeme hizasında duvardan 7 cm taşan renkli bant
       if (silme && L > 4) for (let f = 1; f <= ks; f++) { const e = 0.07, y1 = taban + f * kh - (f === ks ? 0.34 : 0.16), y2 = taban + f * kh + 0.06, q = nokta(o, a[0] + nx * e, y1, a[1] + nz * e, nx, 0.05, nz, 0.3, 0.1, 4, bt); nokta(o, b[0] + nx * e, y1, b[1] + nz * e, nx, 0.05, nz, 0.4, 0.1, 4, bt); nokta(o, b[0] + nx * e, y2, b[1] + nz * e, nx, 0.05, nz, 0.4, 0.13, 4, bt); nokta(o, a[0] + nx * e, y2, a[1] + nz * e, nx, 0.05, nz, 0.3, 0.13, 4, bt); o.ix.push(q, q + 2, q + 1, q, q + 3, q + 2); }
+      // Klima dış üniteleri: pencere arasındaki boş duvarda, kat hizasında (hangi dairede olduğu temsilî)
+      if (X < ATAKUM && tip < 2 && !oz.vitrin && L > 5) { const gs = Math.round(goz * 4), en = L / gs; for (let i = 1; i < gs; i++) for (let f = dukkan ? 0 : 1; f < ks; f++) if ((Math.abs(Math.sin(i * 12.9 + f * 78.2 + a[0] * 3.7 + a[1])) * 43758) % 1 < 0.16) klima.push(b[0] - (dx / L) * i * en + nx * 0.06, taban + f * kh + 0.62, b[1] - (dz / L) * i * en + nz * 0.06, Math.atan2(nx, nz)); }
       // Üç boyutlu balkonlar: dokudaki balkon gözlerinin önüne
       if ((kat === 1 || kat === 8) && tip < 2 && L > 5.5 && nearRoadYan(a, b)) { const gs = Math.round(goz * 4), en = L / gs; for (let i = 0; i < gs; i++) if ((kay * 4 + i) % 2) for (let f = dukkan ? 0 : 1; f < ks; f++) balkon.push(b[0] - (dx / L) * (i + 0.5) * en, taban + f * kh, b[1] - (dz / L) * (i + 0.5) * en, Math.atan2(nx, nz), en * 0.94, kat === 8 ? 1 : 0, bt); }
     }
@@ -425,10 +427,10 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     const t = parca.get(key);
     if (!t || !v) return;
     const X = i * T, Z = j * T, r = rng(i * 7919 + j * 104729 + 13), B = ag(), Y = ag();
-    t.balkon = []; cepheIsle(v, X, Z);
+    t.balkon = []; t.klima = []; cepheIsle(v, X, Z);
     yolDuzen = []; for (const y of v.y) if (y.k < 2) for (let q = 2; q < y.p.length; q += 2) yolDuzen.push([y.p[q - 2], y.p[q - 1], y.p[q], y.p[q + 1], y.w / 2]);
     binaDuzen = v.b; alanDuzen = v.p.filter((q) => q[0] !== 4 && q[0] < 9); const rb = rng(i * 331 + j * 7541 + 5);
-    for (const b of v.b) bina(B, b, r, v.s || [], X, Z, t.balkon);
+    for (const b of v.b) bina(B, b, r, v.s || [], X, Z, t.balkon, t.klima);
     if (X < ATAKUM) for (const b of v.b) { etek(Y, Array.from({ length: (b.length - 5) / 2 }, (_, q) => [b[5 + q * 2], b[6 + q * 2]]), X, Z); if (b[0] % 10 < 2 && b[1] > 5 && !b.oz) bahce(B, Y, b, X, Z, rb, v.s || []); }
     for (const q of v.k || []) kaldirim(Y, q, X, Z);
     for (const q of v.g || []) gecit(Y, q, X, Z);
