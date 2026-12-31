@@ -26,3 +26,6 @@ Araçlar CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sadeleştiril
 - "Light Commercial Truck '07- Low poly model", Daniel Zhabotinsky, https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052
 
 İnsanlar: Microsoft Rocketbox Avatar Library, MIT lisansı, Copyright (c) Microsoft Corporation, https://github.com/microsoft/Microsoft-Rocketbox (sadeleştirildi, yürüyüş kareleri pişirildi)
+
+## Yüzeyler
+ambientCG, CC0: PaintedPlaster017, Concrete034, Asphalt025C, PavingStones128, Ground048. Pencere, balkon, vitrin ve yol çizgileri arac/yuzey.html içinde çizildi; dükkân adları uydurmadır.

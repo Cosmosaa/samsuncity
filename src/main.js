@@ -229,8 +229,8 @@ renderer.setAnimationLoop((t) => {
   gok.position.copy(camera.position); deniz.position.set(Math.round(camera.position.x / 28.571) * 28.571, 0, Math.round(camera.position.z / 28.571) * 28.571);
   wind.value = t / 1000; dalga.offset.set((t * 0.00006) % 1, (t * 0.00004) % 1);
   hud(t);
+  ayarla(); // tuvali sildiği için çizimden önce
   renderer.render(scene, camera);
-  ayarla();
 });
 setTimeout(() => $("tuslar").classList.add("sil"), 25000);
 window.sc = { canli, ben, benim, inBin, yayaMi: () => yaya, sur, sehir, camera, scene, renderer, git, THREE, durum: () => ({ fps: Math.round(fps), oran, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, x: sur.x | 0, z: sur.z | 0, hiz: Math.round(sur.hiz * 3.6), mesgul: sehir.mesgul(), trafik: canli.trafik.length, insan: canli.insan.length }) };

@@ -49,7 +49,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     return m;
   };
   const matZemin = zeminMat(false), matUzak = zeminMat(true);
-  const matBina = diziMalzeme("bina"), matYol = diziMalzeme("yol", { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const [matBina, matYol] = await Promise.all([diziMalzeme("bina"), diziMalzeme("yol", { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })]);
   const uvOf = (x, z) => [(x - M.uv.x0) / (M.uv.x1 - M.uv.x0), 1 - (z - M.uv.z0) / (M.uv.z1 - M.uv.z0)];
 
   function zemin(x0, z0, adim, nx, nz, mat) {
@@ -96,21 +96,23 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     for (let i = 0; i < n; i++) P.push([veri[5 + i * 2], veri[6 + i * 2]]);
     const y0 = alt - 1, top = ust + boy, s = SIVA[(r() * SIVA.length) | 0], t = 0.78 + r() * 0.2, c = tip === 3 ? [0.95, 0.95, 0.95] : tip === 2 ? [0.8 * t + 0.1, 0.85 * t, 0.9 * t] : s.map((v) => v * t);
     const kat = tip === 3 ? 4 : tip === 2 ? 2 : r() < 0.6 ? 1 : 0, dukkan = tip === 0 && boy > 12 && r() < 0.62;
-    let yol = 0;
+    const kay = ((r() * 4) | 0) / 4;
+    let yol = (r() * 4) | 0;
     for (let i = 0; i < n; i++) {
       const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
       if (L < 0.05) continue;
       const nx = dz / L, nz = -dx / L, goz = Math.max(1, Math.round(L / 3.2)) / 4; // pencereler köşede kesilmez
-      const yuz = (ya, yb, va, vb, k, renk) => { const q = nokta(o, a[0], ya, a[1], nx, 0, nz, 0, va, k, renk); nokta(o, b[0], ya, b[1], nx, 0, nz, goz, va, k, renk); nokta(o, b[0], yb, b[1], nx, 0, nz, goz, vb, k, renk); nokta(o, a[0], yb, a[1], nx, 0, nz, 0, vb, k, renk); o.ix.push(q, q + 2, q + 1, q, q + 3, q + 2); };
+      const bas = k => (k < 4 ? kay : 0); // pencere sütunları binadan binaya kayar
+      const yuz = (ya, yb, va, vb, k, renk, en = goz) => { const u = bas(k), q = nokta(o, a[0], ya, a[1], nx, 0, nz, u, va, k, renk); nokta(o, b[0], ya, b[1], nx, 0, nz, u + en, va, k, renk); nokta(o, b[0], yb, b[1], nx, 0, nz, u + en, vb, k, renk); nokta(o, a[0], yb, a[1], nx, 0, nz, u, vb, k, renk); o.ix.push(q, q + 2, q + 1, q, q + 3, q + 2); };
       const z = ust + 3.3;
       if (dukkan) {
         const sira = ((yol += 1) % 4) * 0.25;
-        yuz(y0, ust, sira + 0.002, sira + 0.01, 3, [0.7, 0.7, 0.7]);
+        yuz(y0, ust, 0, (ust - y0) / 6, 6, [0.85, 0.84, 0.82], L / 6);
         yuz(ust, z, sira + 0.002, sira + 0.248, 3, [1, 1, 1]);
         yuz(z, top, 0, (top - z) / 12.2, kat, c);
       } else {
         const kk = Math.max(1, Math.round((top - ust) / 3.05)) / 4;
-        if (ust - y0 > 1.2) yuz(y0, ust, 0.001, 0.02, 6, [0.8, 0.8, 0.78]);
+        if (ust - y0 > 1.2) yuz(y0, ust, 0, (ust - y0) / 6, 6, [0.95, 0.94, 0.9], L / 6);
         yuz(ust - y0 > 1.2 ? ust : y0, top, 0, tip === 2 || tip === 3 ? (top - ust) / 12.2 : kk, kat, c);
       }
     }
@@ -167,7 +169,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       if (i) { const ax = p[i * 2 - 2], az = p[i * 2 - 1], bx = p[i * 2], bz = p[i * 2 + 1], L = Math.hypot(bx - ax, bz - az), k = Math.ceil(L / 7); for (let s = 1; s < k; s++) pts.push([ax + ((bx - ax) * s) / k, az + ((bz - az) * s) / k]); }
       pts.push([p[i * 2], p[i * 2 + 1]]);
     }
-    let yol = 0, q0 = -1;
+    let yol = 0, q0 = -1; const B = kat === 3 ? 4 : 12;
     const koy = (x, z, u, v) => nokta(o, x, yer(x + X, z + Z) + kalk, z, 0, 1, 0, u, v, kat, c);
     for (let i = 0; i < pts.length; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], [x, z] = pts[i];
@@ -175,7 +177,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
       let gen = en / 2;
       if (i && i < pts.length - 1) { const e = Math.hypot(x - a[0], z - a[1]) || 1, co = ((x - a[0]) * dx + (z - a[1]) * dz) / e; gen /= Math.max(0.6, co); }
-      const q = koy(x + dz * gen, z - dx * gen, kat === 3 ? en / 4 : 1, yol / 12); koy(x, z, kat === 3 ? en / 8 : 0.5, yol / 12); koy(x - dz * gen, z + dx * gen, 0, yol / 12);
+      const q = koy(x + dz * gen, z - dx * gen, kat === 3 ? en / 4 : 1, yol / B); koy(x, z, kat === 3 ? en / 8 : 0.5, yol / B); koy(x - dz * gen, z + dx * gen, 0, yol / B);
       if (q0 >= 0) o.ix.push(q0, q0 + 1, q, q, q0 + 1, q + 1, q0 + 1, q0 + 2, q + 1, q + 1, q0 + 2, q + 2);
       q0 = q;
     }
@@ -191,7 +193,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   function alan(o, [tur, ...p], X, Z) {
     const P = [], kat = [3, 2, 5][tur], c = [[1.05, 1.03, 1], [1.05, 1.05, 1.05], [1, 1, 1]][tur], kalk = [0.07, 0.06, 0.05][tur];
     for (let i = 0; i < p.length; i += 2) P.push(new THREE.Vector2(p[i], p[i + 1]));
-    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk, v.y, 0, 1, 0, v.x / 6, v.y / 6, kat, c);
+    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk, v.y, 0, 1, 0, v.x / 5, v.y / 5, kat, c);
     const bol = (a, b, d, n) => {
       const e = [a.distanceTo(b), b.distanceTo(d), d.distanceTo(a)], m = Math.max(...e);
       if (m < 11 || !n) { const q = koy(a); koy(b); koy(d); (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x) > 0 ? o.ix.push(q, q + 2, q + 1) : o.ix.push(q, q + 1, q + 2); return; }

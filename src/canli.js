@@ -1,27 +1,19 @@
 // Yaşayan şehir: araç modelleri, trafik, park etmiş araçlar ve yayalar
 import * as THREE from "three";
 import { rng } from "./ortak.js";
+import { katmanlar } from "./doku.js";
 
 const TUR = { Float32Array, Uint32Array, Int16Array, Int8Array, Uint8Array };
 async function paket(ad) {
   const b = await (await fetch(`/varlik/${ad}.bin`)).arrayBuffer(), n = new DataView(b).getUint32(0, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   return { j, al: ([t, at, k]) => new TUR[t](b, 4 + n + at, k) };
 }
-/** Alt alta dizilmiş görselleri doku dizisine çevirir */
-async function katmanlar(src, N, S = 512) {
-  const im = await new THREE.ImageLoader().loadAsync(src), c = document.createElement("canvas"), veri = new Uint8Array(S * S * 4 * N);
-  c.width = c.height = S;
-  const g = c.getContext("2d", { willReadFrequently: true });
-  for (let i = 0; i < N; i++) { g.clearRect(0, 0, S, S); g.drawImage(im, 0, i * S, S, S, 0, 0, S, S); veri.set(g.getImageData(0, 0, S, S).data, S * S * 4 * i); }
-  const t = new THREE.DataArrayTexture(veri, S, S, N);
-  return Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4, needsUpdate: true });
-}
 const BOYA = ["#e9e9e6", "#e9e9e6", "#dcdcd8", "#b9bcc0", "#8d9196", "#4a4e54", "#1b1d20", "#1b1d20", "#7a1518", "#b3261e", "#1d3a63", "#2f5d8c", "#4d5a44", "#8a7a5c", "#c9b98f"].map((c) => new THREE.Color(c));
 const TAKSI = new THREE.Color("#f2b705");
 
 // ---------------------------------------------------------------- Araç modelleri
 async function aracModelleri(scene) {
-  const { j, al } = await paket("arac"), doku = await katmanlar("/varlik/arac.webp", j.katman), sinir = { yakin: 70, uzak: 260 };
+  const { j, al } = await paket("arac"), doku = await katmanlar("/varlik/arac.webp", j.katman, 512), sinir = { yakin: 70, uzak: 260 };
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 });
   const TEKER = `vec3 tz = position; vec3 tn = normal;
     if (tek.x > 0.) { float a = iHal.x / tek.x, c = cos(a), s = sin(a); vec2 q = vec2(tz.y - tek.x, tz.z - tek.y); tz.y = tek.x + q.x * c - q.y * s; tz.z = tek.y + q.x * s + q.y * c; tn.yz = vec2(tn.y * c - tn.z * s, tn.y * s + tn.z * c);
@@ -78,7 +70,7 @@ async function aracModelleri(scene) {
 
 // ---------------------------------------------------------------- İnsan modelleri
 async function insanModelleri(scene) {
-  const { j, al } = await paket("insan"), doku = await katmanlar("/varlik/insan.webp", j.katman), N = 26;
+  const { j, al } = await paket("insan"), doku = await katmanlar("/varlik/insan.webp", j.katman, 512), N = 26;
   const kisi = j.insanlar.map((p) => {
     const K = p.kare, H = K * 2, ham = al(p.pos), yon = al(p.nor), P = new Uint16Array(p.n * H * 4), Y = new Uint8Array(p.n * H * 4), h = THREE.DataUtils.toHalfFloat;
     for (let i = 0; i < p.n * H; i++) for (let k = 0; k < 3; k++) { P[i * 4 + k] = h(ham[i * 3 + k] / 1e4); Y[i * 4 + k] = yon[i * 3 + k] + 128; }

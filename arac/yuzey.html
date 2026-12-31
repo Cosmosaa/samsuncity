@@ -1,0 +1,117 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+// Cephe ve yol dokuları: ambientCG fotoğrafları + çizilen pencere, balkon, vitrin, çizgi; kabartma ve pürüzlülük ayrı şeritte
+const S = 1024, Y = "/.indir/yuzey/";
+let tohum = 11; const r = () => (tohum = (tohum * 1664525 + 1013904223) >>> 0) / 4294967296;
+const im = (u) => new Promise((a, b) => { const i = new Image(); i.onload = () => a(i); i.onerror = () => b(new Error(u)); i.src = u; });
+const foto = async (ad) => ({ renk: await im(`${Y}${ad}/${ad}_1K-JPG_Color.jpg`), nor: await im(`${Y}${ad}/${ad}_1K-JPG_NormalGL.jpg`) });
+const tv = (s = S, h = s) => { const c = document.createElement("canvas"); c.width = s; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+const [SIVA, BETON, ASF, TAS, TOPRAK] = await Promise.all(["PaintedPlaster017", "Concrete034", "Asphalt025C", "PavingStones128", "Ground048"].map(foto));
+const KIREMIT = await im("/varlik/kiremit_renk.jpg"), CIMEN = await im("/varlik/cimen_renk.jpg");
+/** Katman: c renk, h yükseklik (gri 128 = yüzey), p pürüz (gri) */
+function katman(f, tekrar, filtre, puruz, guc) {
+  const k = { c: tv(), h: tv(), p: tv(), f, tekrar, guc };
+  k.c.filter = filtre; const w = S / tekrar; for (let i = 0; i < tekrar; i++) for (let j = 0; j < tekrar; j++) k.c.drawImage(f.renk || f, i * w, j * w, w, w); k.c.filter = "none";
+  k.h.fillStyle = "rgb(128,128,128)"; k.h.fillRect(0, 0, S, S); const v = puruz * 255 | 0; k.p.fillStyle = `rgb(${v},${v},${v})`; k.p.fillRect(0, 0, S, S);
+  /** renk, yükseklik (-1..1), pürüz */
+  k.kut = (x, y, w, h, renk, yuk, pz) => { if (renk) { k.c.fillStyle = renk; k.c.fillRect(x, y, w, h); } if (yuk !== undefined) { const q = 128 + yuk * 127 | 0; k.h.fillStyle = `rgb(${q},${q},${q})`; k.h.fillRect(x, y, w, h); } if (pz !== undefined) { const q = pz * 255 | 0; k.p.fillStyle = `rgb(${q},${q},${q})`; k.p.fillRect(x, y, w, h); } };
+  k.golge = (x, y, w, h, a, yon = "asagi") => { const g = yon === "asagi" ? k.c.createLinearGradient(0, y, 0, y + h) : k.c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, `rgba(10,10,14,${a})`); g.addColorStop(1, "rgba(10,10,14,0)"); k.c.fillStyle = g; k.c.fillRect(x, y, w, h); };
+  return k;
+}
+const leke = (k, n, a) => { for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, w = 2 + r() * 10; k.golge(x, y, w, 40 + r() * 200, a * r()); } };
+function pencere(k, x, y, w, h, kanat = 2) {
+  k.kut(x - 7, y - 7, w + 14, h + 14, "#d9d6ce", 0.12, 0.8);
+  k.kut(x, y, w, h, "#f0efea", -0.55, 0.4);
+  const g = k.c.createLinearGradient(x, y, x + w * 0.6, y + h); g.addColorStop(0, "#6d7f8c"); g.addColorStop(0.45, "#36444e"); g.addColorStop(1, "#1d252b");
+  const t = r(), kw = (w - 6 * (kanat + 1)) / kanat;
+  for (let i = 0; i < kanat; i++) {
+    const kx = x + 6 + i * (kw + 6); k.kut(kx, y + 6, kw, h - 12, null, -0.8, 0.08); k.c.fillStyle = g; k.c.fillRect(kx, y + 6, kw, h - 12);
+    if (t > 0.35) { // tül ve perde kıvrımları
+      const pw = t > 0.75 ? kw : kw * (0.35 + r() * 0.3), px = i ? kx + kw - pw : kx; k.c.fillStyle = t > 0.6 ? "rgba(222,216,203,.62)" : "rgba(176,160,138,.6)"; k.c.fillRect(px, y + 6, pw, h - 12);
+      for (let q = 0; q < pw; q += 7) { k.c.fillStyle = `rgba(30,28,24,${0.08 + r() * 0.12})`; k.c.fillRect(px + q, y + 6, 3, h - 12); }
+    }
+  }
+  if (r() < 0.2) { const ph = h * (0.25 + r() * 0.5); k.kut(x, y, w, ph, "#e3e0d6", -0.45, 0.5); for (let q = 5; q < ph; q += 7) { k.c.fillStyle = "rgba(0,0,0,.14)"; k.c.fillRect(x, y + q, w, 2); } } // panjur
+  k.golge(x, y, w, 20, 0.6); k.golge(x, y, 9, h, 0.35, "yan");
+  k.kut(x - 13, y + h + 5, w + 26, 9, "#c9c5bb", 0.6, 0.7); k.golge(x - 13, y + h + 14, w + 26, 16, 0.4);
+  for (const q of [x - 9, x + w + 2]) k.golge(q, y + h + 14, 5, 40 + r() * 50, 0.25);
+}
+const cephe = (balkon) => {
+  const k = katman(SIVA, 2, "brightness(1.2) contrast(1.15)", 0.92, 1.4), B = 256; leke(k, 60, 0.12);
+  for (let j = 0; j < 4; j++) {
+    const y = j * B; k.kut(0, y + 249, S, 7, "rgba(0,0,0,.1)", -0.15);
+    for (let i = 0; i < 4; i++) {
+      const x = i * B;
+      if (balkon && i % 2) {
+        k.kut(x + 8, y + 26, 240, 224, "rgba(60,58,56,.42)", -0.95, 0.9); // içeri çekik balkon
+        pencere(k, x + 34, y + 44, 104, 190); pencere(k, x + 164, y + 62, 58, 100, 1);
+        k.golge(x + 8, y + 26, 240, 90, 0.75); k.golge(x + 8, y + 26, 34, 224, 0.45, "yan");
+        if (j % 3 === 1) for (let q = 0; q < 5; q++) k.kut(x + 40 + q * 36, y + 122, 26, 34 + r() * 20, ["#b8493f", "#e8e6df", "#46658a", "#d8b45c", "#5e7a62"][(r() * 5) | 0], -0.6, 0.9); // çamaşır
+        const cam = j % 2; k.kut(x + 2, y + 164, 252, 86, cam ? "rgba(120,146,152,.72)" : null, 0.3, cam ? 0.2 : 0.8);
+        if (!cam) { k.c.fillStyle = "#dedad0"; k.c.fillRect(x + 2, y + 164, 252, 86); for (let q = 0; q < 17; q++) { k.kut(x + 10 + q * 14.4, y + 176, 8, 62, "rgba(38,38,40,.62)", -0.5); } }
+        k.kut(x, y + 158, 256, 9, "#efece4", 0.8, 0.5); k.kut(x, y + 244, 256, 12, "#d5d1c7", 0.8, 0.8);
+      } else {
+        pencere(k, x + 62, y + 66, 132, 124);
+        if (r() < 0.3) { const a = x + 200, b = y + 176; k.kut(a, b, 46, 36, "#dddbd4", 0.9, 0.5); k.c.fillStyle = "#3f4245"; k.c.beginPath(); k.c.arc(a + 18, b + 18, 14, 0, 7); k.c.fill(); k.c.strokeStyle = "#c9c7c0"; k.c.lineWidth = 2; for (let q = 3; q < 14; q += 4) { k.c.beginPath(); k.c.arc(a + 18, b + 18, q, 0, 7); k.c.stroke(); } k.golge(a, b + 36, 46, 26, 0.5); }
+      }
+    }
+  }
+  for (const x of [250, 762]) { k.kut(x, 0, 9, S, "#cbc8c0", 0.7, 0.5); k.golge(x + 9, 0, 8, S, 0.3, "yan"); } // yağmur borusu
+  return k;
+};
+const sanayi = () => {
+  const k = katman(BETON, 1, "brightness(1.12)", 0.5, 0.3);
+  for (let x = 0; x < S; x += 32) { k.kut(x, 0, 14, S, "rgba(0,0,0,.1)", -0.5); k.kut(x + 16, 0, 5, S, "rgba(255,255,255,.12)", 0.3); }
+  for (let x = 48; x < S; x += 256) pencere(k, x, 110, 160, 90, 3);
+  k.kut(300, 640, 330, 384, "#8f979c", -0.4, 0.45); for (let y = 640; y < S; y += 16) k.kut(300, y, 330, 5, "rgba(0,0,0,.22)", -0.7); k.golge(300, 640, 330, 40, 0.5); // kepenk
+  leke(k, 90, 0.2); return k;
+};
+const AD = ["MARKET", "ECZANE", "FIRIN", "BERBER", "PİDE SALONU", "GİYİM", "KIRTASİYE", "TELEFON", "ÇAY OCAĞI", "MANAV", "KASAP", "LOKANTA", "KUYUMCU", "EMLAK", "TERZİ", "AYAKKABI"];
+const TB = ["#9c241f", "#0f7a45", "#7a4a1e", "#1f4f86", "#b5301c", "#262629", "#24638a", "#d0571a", "#2c5a35", "#3f7d2b", "#8a1d1d", "#5b2320", "#2b2417", "#1d3e63", "#4a4360", "#2f2f33"];
+const dukkan = () => {
+  const k = katman(SIVA, 2, "brightness(1.05)", 0.9, 1);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+    const x = i * 256, y = j * 256, n = j * 4 + i;
+    // Vitrin: içerisi, raflar, ışık
+    k.kut(x + 14, y + 74, 228, 168, "#23262a", -0.7, 0.1);
+    const g = k.c.createLinearGradient(0, y + 74, 0, y + 242); g.addColorStop(0, "rgba(255,232,190,.55)"); g.addColorStop(0.5, "rgba(120,104,80,.35)"); g.addColorStop(1, "rgba(30,28,26,.3)"); k.c.fillStyle = g; k.c.fillRect(x + 14, y + 74, 228, 168);
+    for (let s = 0; s < 3; s++) { const sy = y + 126 + s * 38; for (let q = x + 20; q < x + 160; ) { const w = 6 + r() * 14, h = 12 + r() * 18; k.c.fillStyle = `hsla(${r() * 360},${25 + r() * 40}%,${35 + r() * 30}%,.75)`; k.c.fillRect(q, sy - h, w, h); q += w + 2; } k.c.fillStyle = "rgba(20,18,16,.7)"; k.c.fillRect(x + 18, sy, 146, 4); }
+    k.c.fillStyle = "rgba(190,214,228,.13)"; k.c.beginPath(); k.c.moveTo(x + 40, y + 242); k.c.lineTo(x + 120, y + 74); k.c.lineTo(x + 170, y + 74); k.c.lineTo(x + 90, y + 242); k.c.fill();
+    for (const [a, w] of [[14, 7], [164, 7], [235, 7]]) k.kut(x + a, y + 74, w, 168, "#c8c9c8", -0.3, 0.35);
+    k.kut(x + 14, y + 74, 228, 6, "#c8c9c8", -0.3, 0.35); k.kut(x + 222, y + 158, 5, 30, "#e8e8e8", 0, 0.2);
+    k.golge(x + 14, y + 74, 228, 34, 0.7);
+    // Tabela
+    k.kut(x + 5, y + 14, 246, 56, TB[n], 0.7, 0.45); k.c.fillStyle = "rgba(255,255,255,.12)"; k.c.fillRect(x + 5, y + 14, 246, 6);
+    k.c.fillStyle = n === 12 ? "#e8c56a" : "#fbf8f0"; k.c.textAlign = "center"; k.c.textBaseline = "middle"; let p = 38; do k.c.font = `700 ${p--}px "Segoe UI",Arial`; while (k.c.measureText(AD[n]).width > 220); k.c.fillText(AD[n], x + 128, y + 44);
+    if (n % 3 === 1) { k.kut(x + 8, y + 70, 240, 30, null, 0.9, 0.9); for (let q = 0; q < 12; q++) { k.c.fillStyle = q % 2 ? "#ece8de" : TB[n]; k.c.fillRect(x + 8 + q * 20, y + 70, 20, 30); } k.golge(x + 8, y + 100, 240, 36, 0.6); } // tente
+    k.kut(x, y + 242, 256, 14, "#6a6762", 0.3, 0.5);
+  }
+  return k;
+};
+const tas = () => { const k = katman(BETON, 1, "sepia(.3) brightness(1.15)", 0.85, 0.8); for (let y = 0; y < S; y += 64) for (let x = (y / 64) % 2 ? -64 : 0; x < S; x += 128) { k.kut(x, y, 128, 64, `rgba(${r() < 0.5 ? "90,74,50" : "255,248,230"},${r() * 0.16})`, 0); } for (let y = 0; y < S; y += 64) { k.kut(0, y, S, 4, "rgba(60,52,40,.4)", -0.5); for (let x = (y / 64) % 2 ? 64 : 0; x < S; x += 128) k.kut(x, y, 4, 64, "rgba(60,52,40,.4)", -0.5); } return k; };
+const kursun = () => { const k = katman(BETON, 1, "brightness(.78) sepia(.2) hue-rotate(160deg)", 0.5, 0.4); for (let x = 0; x < S; x += 128) k.kut(x, 0, 10, S, "rgba(0,0,0,.18)", 0.6); return k; };
+// Yol: enine 0-1, boyuna 12 m
+function asfalt(cizgiler) {
+  const k = katman(ASF, 2, "brightness(1.75) saturate(.35)", 0.93, 1.3);
+  for (let i = 0; i < 5; i++) { const x = r() * S, y = r() * 700, w = 90 + r() * 190, h = 120 + r() * 200; k.kut(x, y, w, h, `rgba(12,12,14,${0.1 + r() * 0.13})`, 0.06); k.c.strokeStyle = "rgba(8,8,10,.4)"; k.c.lineWidth = 3; k.c.strokeRect(x, y, w, h); } // yama
+  for (let i = 0; i < 9; i++) { let x = r() * S, y = r() * S; k.c.strokeStyle = "rgba(10,10,12,.55)"; k.c.lineWidth = 1.5 + r() * 2; k.c.beginPath(); k.c.moveTo(x, y); for (let q = 0; q < 14; q++) k.c.lineTo((x += (r() - 0.5) * 46), (y += (r() - 0.35) * 40)); k.c.stroke(); } // çatlak
+  for (const u of cizgiler.length > 3 ? [0.1, 0.24, 0.43, 0.57, 0.76, 0.9] : [0.14, 0.36, 0.64, 0.86]) { const g = k.c.createLinearGradient((u - 0.05) * S, 0, (u + 0.05) * S, 0); g.addColorStop(0, "rgba(8,8,10,0)"); g.addColorStop(0.5, "rgba(8,8,10,.2)"); g.addColorStop(1, "rgba(8,8,10,0)"); k.c.fillStyle = g; k.c.fillRect((u - 0.05) * S, 0, 0.1 * S, S); } // teker izi
+  for (const [u, w, b] of cizgiler) for (let y = 0; y < b * S; y += 4) for (let x = u * S - w / 2; x < u * S + w / 2; x += 4) { const a = r(); if (a > 0.07) { k.c.fillStyle = `rgba(226,223,212,${0.62 + a * 0.3})`; k.c.fillRect(x, y, 4, 4); } } // aşınmış boya
+  return k;
+}
+const duz = (f, t, fl, p, g) => katman(f, t, fl, p, g);
+const BINA = [cephe(false), cephe(true), sanayi(), dukkan(), tas(), duz(KIREMIT, 1, "none", 0.85, 0), duz(BETON, 1, "brightness(.74)", 0.95, 1), kursun()];
+const YOL = [asfalt([[0.028, 18, 1], [0.972, 18, 1], [0.5, 18, 0.45]]), asfalt([[0.028, 18, 1], [0.972, 18, 1], [1 / 3, 16, 0.4], [2 / 3, 16, 0.4]]), asfalt([]), duz(TAS, 1, "saturate(.45) brightness(1.02)", 0.85, 1), duz(TOPRAK, 2, "saturate(.55) brightness(1.9)", 1, 1), duz(CIMEN, 2, "brightness(1.15)", 1, 0)];
+const b64 = async (c, q) => { const b = await new Promise((a) => c.toBlob(a, "image/webp", q)), f = new FileReader(); return new Promise((a) => { f.onload = () => a(f.result.split(",")[1]); f.readAsDataURL(b); }); };
+const N = 512;
+function kabartma(k) {
+  const kuc = (c) => { const g = tv(N); g.drawImage(c, 0, 0, N, N); return g.getImageData(0, 0, N, N).data; }, h = kuc(k.h.canvas), p = kuc(k.p.canvas), out = new ImageData(N, N), n = tv(N);
+  n.fillStyle = "rgb(128,128,255)"; n.fillRect(0, 0, N, N); if (k.f.nor && k.guc) { const w = N / k.tekrar; for (let i = 0; i < k.tekrar; i++) for (let j = 0; j < k.tekrar; j++) n.drawImage(k.f.nor, i * w, j * w, w, w); }
+  const f = n.getImageData(0, 0, N, N).data, H = (x, y) => h[(((y + N) % N) * N + ((x + N) % N)) * 4] / 127;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, dx = (H(x + 1, y) - H(x - 1, y)) * 0.8, dy = (H(x, y - 1) - H(x, y + 1)) * 0.8, L = 1 / Math.hypot(dx, dy, 1); out.data[i] = 128 + 127 * Math.max(-1, Math.min(1, -dx * L + (f[i] / 127.5 - 1) * k.guc)); out.data[i + 1] = 128 + 127 * Math.max(-1, Math.min(1, -dy * L + (f[i + 1] / 127.5 - 1) * k.guc)); out.data[i + 2] = p[i]; out.data[i + 3] = 255; }
+  n.putImageData(out, 0, 0); return n.canvas;
+}
+async function serit(l, S, q) { const g = tv(S, S * l.length); l.forEach((c, i) => { g.setTransform(1, 0, 0, -1, 0, i * S + S); g.drawImage(c, 0, 0, S, S); }); return b64(g.canvas, q); } // satır 0 = alt kenar
+window.sonuc = {};
+for (const [ad, l] of [["bina", BINA], ["yol", YOL]]) { window.sonuc[ad + "_renk"] = await serit(l.map((k) => k.c.canvas), S, 0.86); window.sonuc[ad + "_kabartma"] = await serit(l.map(kabartma), N, 0.92); }
+window.hazir = true;
+</script>
