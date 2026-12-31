@@ -1,0 +1,48 @@
+<!doctype html><body><script>onerror = (m, a, b) => (window.HATA = m + " " + b); onunhandledrejection = (e) => (window.HATA = e.reason?.stack);</script><script type="module">
+// Market (6) ve giyim mağazası (7) içi: 6,4 x 7 x 3,3 m oda modellenir, camın arkasındaki bakış noktasından 360° resme çevrilir. Temsilîdir, marka ve ürün adı yoktur
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.NoToneMapping;
+let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sec = (l) => l[(r() * l.length) | 0];
+const b64 = (u8) => { let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(t); };
+function sahne(kur, zemin, duvar) {
+  const S = new THREE.Scene(), l = [], pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; S.environmentIntensity = 0.55;
+  const kutu = (w, h, d, x, y, z, c, ry = 0) => l.push([w, h, d, x, y, z, c, ry]); kur(kutu);
+  const g = new THREE.BoxGeometry(1, 1, 1), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.55 }), l.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0);
+  l.forEach(([w, h, d, x, y, z, c, ry], i) => { im.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), Q.setFromAxisAngle(U, ry), new THREE.Vector3(w, h, d))); im.setColorAt(i, new THREE.Color(c)); }); im.castShadow = im.receiveShadow = true; S.add(im);
+  const c = document.createElement("canvas"); c.width = c.height = 512; const k = c.getContext("2d"); k.fillStyle = zemin; k.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { k.fillStyle = `rgba(0,0,0,${r() * 0.05})`; k.fillRect(i * 128, j * 128, 126, 126); } k.strokeStyle = "rgba(60,55,50,.35)"; k.lineWidth = 2; for (let i = 0; i <= 4; i++) { k.strokeRect(i * 128, -5, 128, 530); k.strokeRect(-5, i * 128, 530, 128); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const yuz = (w, h, x, y, z, rx, ry, m) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0); q.receiveShadow = true; S.add(q); }, dm = new THREE.MeshStandardMaterial({ color: duvar, roughness: 0.9 });
+  yuz(6.4, 7, 0, 0, 3.5, -Math.PI / 2, 0, new THREE.MeshStandardMaterial({ map: t, roughness: 0.25 })); yuz(6.4, 7, 0, 3.3, 3.5, Math.PI / 2, 0, new THREE.MeshStandardMaterial({ color: "#eceae4", roughness: 1 }));
+  yuz(7, 3.3, -3.2, 1.65, 3.5, 0, Math.PI / 2, dm); yuz(7, 3.3, 3.2, 1.65, 3.5, 0, -Math.PI / 2, dm); yuz(6.4, 3.3, 0, 1.65, 7, 0, Math.PI, dm);
+  for (const x of [-1.6, 1.6]) for (const z of [1.2, 3.5, 5.8]) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 1.7), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3, 2.9) })); q.position.set(x, 3.24, z); S.add(q); const p = new THREE.PointLight("#fff6e8", 5, 9, 1.8); p.position.set(x, 3.0, z); p.castShadow = z === 3.5; p.shadow.mapSize.set(1024, 1024); p.shadow.bias = -0.002; S.add(p); }
+  R.shadowMap.enabled = true; return S;
+}
+const URUN = ["#c8202a", "#e8b11c", "#1f5fa8", "#2c8a43", "#e56b1f", "#f0ede4", "#7a2d7c", "#3a2a22", "#d9d1b8", "#0e8f9b", "#e2577a", "#f4e27a", "#5b3a20", "#9fc24a"];
+/** Raf: yon 0 arka duvar, ±1 yan duvar; u boyunca u0-u1 */
+function raf(k, yer, u0, u1, kat, H) {
+  yer(k, (u0 + u1) / 2, H / 2, 0.02, u1 - u0, H, 0.04, "#d8d6cf"); for (let u = u0; u <= u1 + 0.01; u += 1) yer(k, u, H / 2, 0.22, 0.03, H, 0.42, "#c9c8c3");
+  for (let q = 0; q < kat; q++) { const y = 0.12 + (q * (H - 0.2)) / kat, ah = (H - 0.2) / kat - 0.06; yer(k, (u0 + u1) / 2, y, 0.23, u1 - u0, 0.03, 0.44, "#dcdad4"); yer(k, (u0 + u1) / 2, y - 0.005, 0.46, u1 - u0, 0.045, 0.012, q % 2 ? "#f3d437" : "#f5f3ee");
+    for (let u = u0 + 0.04; u < u1 - 0.1; ) { const w = 0.07 + r() * 0.15, n = 1 + ((r() * 4) | 0), h = ah * (0.55 + r() * 0.4), c = sec(URUN), e = sec(URUN); for (let i = 0; i < n && u + w < u1 - 0.03; i++) { const d = 0.3 + r() * 0.04; yer(k, u + w / 2, y + 0.015 + h / 2, d / 2 + 0.06, w * 0.94, h, d, c); yer(k, u + w / 2, y + 0.015 + h * 0.52, d + 0.062, w * 0.8, h * 0.36, 0.006, e); yer(k, u + w / 2, y + 0.015 + h * 0.52, d + 0.066, w * 0.5, h * 0.1, 0.004, "#f7f4ea"); u += w; } u += 0.012; } }
+}
+const arka = (k, u, y, d, w, h, t, c) => k(w, h, t, u, y, 7 - d, c), yanD = (s) => (k, u, y, d, w, h, t, c) => k(t, h, w, s * (3.2 - d), y, u, c), ada = (z0, s) => (k, u, y, d, w, h, t, c) => k(w, h, t, u, y, z0 + s * d, c);
+const market = sahne((k) => { raf(k, arka, -3.1, 3.1, 6, 2.3); raf(k, yanD(1), 0.6, 6.4, 6, 2.2); raf(k, yanD(-1), 1.9, 6.4, 6, 2.2);
+  for (const s of [1, -1]) raf(k, ada(5.0, s), -1.5, 1.5, 4, 1.35); // orta gondol
+  k(0.7, 0.95, 1.5, -2.6, 0.475, 0.95, "#b9bbb8"); k(0.74, 0.04, 1.55, -2.6, 0.97, 0.95, "#3b3d40"); k(0.32, 0.3, 0.06, -2.6, 1.2, 0.7, "#17181a", 0.4); // kasa
+  for (let i = 0; i < 0; i++) { k(0.5, 0.3, 0.36, -1.3 + (i % 4) * 0.62, 0.15 + (i >> 2) * 0.31, 3.2, sec(["#2d6f3a", "#b98a4a", "#2a5b93"])); for (let q = 0; q < 12; q++) k(0.09, 0.09, 0.09, -1.5 + (i % 4) * 0.62 + (q % 4) * 0.12, 0.33 + (i >> 2) * 0.31, 3.08 + ((q / 4) | 0) * 0.12, sec(["#d33a24", "#e9a01e", "#6fa52e", "#e0cf3a"]), r()); } // sebze kasası
+}, "#dcd9d0", "#e9e7e0");
+const KUMAS = ["#1c2430", "#30363e", "#e9e5da", "#8d8272", "#5a2430", "#38506b", "#c9b79a", "#14161a", "#6f7a6a", "#b65a3c", "#d9c9c4", "#46503c", "#a9b3bd"];
+const aski = (k, yer, u0, u1, y0) => { yer(k, (u0 + u1) / 2, y0, 0.32, u1 - u0, 0.025, 0.025, "#55585b"); for (const u of [u0, u1]) yer(k, u, y0, 0.16, 0.025, 0.025, 0.32, "#55585b"); for (let u = u0 + 0.05; u < u1 - 0.03; ) { const c = sec(KUMAS), n = 3 + ((r() * 5) | 0), h = 0.62 + r() * 0.4; for (let i = 0; i < n && u < u1 - 0.03; i++) { yer(k, u, y0 - 0.06 - h / 2, 0.32, 0.024, h, 0.42 + r() * 0.06, c); yer(k, u, y0 - 0.03, 0.32, 0.01, 0.06, 0.2, "#2a2a2a"); u += 0.038 + r() * 0.012; } u += 0.05; } };
+const istif = (k, x, y, z, n) => { for (let i = 0; i < n; i++) k(0.3, 0.035, 0.26, x + (r() - 0.5) * 0.015, y + 0.018 + i * 0.037, z, sec(KUMAS), (r() - 0.5) * 0.06); };
+const giyim = sahne((k) => { for (const s of [1, -1]) { aski(k, yanD(s), 0.7, 3.4, 1.95); aski(k, yanD(s), 3.7, 6.3, 1.95); aski(k, yanD(s), 3.7, 6.3, 1.0); for (const u of [1.4, 2.7]) { for (let q = 0; q < 3; q++) istif(k, s * 2.95, 0.12 + q * 0.25, u, 4); } k(0.05, 0.4, 5.8, s * 3.17, 2.55, 3.5, "#c9b18c"); }
+  for (let q = 0; q < 5; q++) { k(5.6, 0.035, 0.42, 0, 0.35 + q * 0.42, 6.78, "#b99a6e"); for (let x = -2.6; x < 2.7; x += 0.4) istif(k, x, 0.37 + q * 0.42, 6.78, 3 + ((r() * 6) | 0)); }
+  for (const z of [5.0]) { k(1.7, 0.05, 0.9, 0, 0.8, z, "#a98458"); for (const x of [-0.78, 0.78]) for (const w of [-0.38, 0.38]) k(0.05, 0.78, 0.05, x, 0.39, z + w, "#26282a"); for (let x = -0.62; x < 0.7; x += 0.41) for (const w of [-0.22, 0.2]) istif(k, x, 0.83, z + w, 2 + ((r() * 6) | 0)); }
+}, "#cdbfa8", "#efece6");
+function resim(S) {
+  const rt = new THREE.WebGLCubeRenderTarget(2048, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(0.05, 30, rt); cc.position.set(0, 1.5, 2.94); S.add(cc); S.updateMatrixWorld(true); cc.update(R, S);
+  const m = new THREE.ShaderMaterial({ uniforms: { k: { value: rt.texture } }, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: "uniform samplerCube k; varying vec2 v; void main() { vec3 c = vec3(0.); for (int i = 0; i < 9; i++) { vec2 w = v + (vec2(float(i % 3), float(i / 3)) - 1.) / 3. / vec2(2048., 1024.); float a = (w.x - .5) * 6.2831853, b = (w.y - .5) * 3.14159265; vec3 q = textureLod(k, vec3(-sin(a) * cos(b), sin(b), cos(a) * cos(b)), 0.).rgb; c += q / (1. + max(q - .8, 0.) * .6) / 9.; } gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.); }", depthTest: false });
+  const Q = new THREE.Scene(); Q.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); R.setSize(2048, 1024, false); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.render(Q, new THREE.Camera()); const c = document.createElement("canvas"); c.width = 2048; c.height = 1024; c.getContext("2d").drawImage(R.domElement, 0, 0); R.outputColorSpace = THREE.SRGBColorSpace; return c;
+}
+window.sonuc = []; for (const S of [market, giyim]) { const c = resim(S); sonuc.push(b64(new Uint8Array(await (await new Promise((q) => c.toBlob(q, "image/webp", 0.88))).arrayBuffer()))); }
+window.hazir = true;
+</script></body>

@@ -1,6 +1,7 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { tabelaRenk } from "./isyeri.js";
 import { palmiyeKur, citKur } from "./palmiye.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
@@ -36,7 +37,17 @@ const kova = () => { const l = [R(sil(0.2, 0.17, 0.6, 10), "#3a2a20", 0, 0.42)];
 // Kaldırım masası: yuvarlak masa ve dört sandalye. Tente: duvardan 1,5 m çıkan eğik kumaş, beyaz yüzü boyanır
 const tente = () => { const l = [R(kutu(3.6, 0.03, 1.55), "#ffffff", 0, 1.98, 0.75, 0.27), R(kutu(3.6, 0.2, 0.02), "#ffffff", 0, 1.68, 1.49), R(kutu(3.6, 0.05, 0.05), "#3a3f42", 0, 2.19, 0.03)]; for (const x of [-1.7, 1.7]) l.push(R(kutu(0.03, 0.03, 1.4), "#3a3f42", x, 1.84, 0.72, 0.1)); return mergeGeometries(l); };
 // Balkon: eni 1 birim (örnekte büyür), +Z dışarı. Beyaz yüzler bina rengine boyanır
-const balkonG = (cam) => { const l = [R(kutu(1, 0.14, 1.065), "#ffffff", 0, -0.02, 0.5075), R(kutu(1, 0.05, 0.07), cam ? "#9aa3a8" : "#ffffff", 0, 1.0, 1)]; if (cam) l.push(R(kutu(1, 0.86, 0.02), "#7f9aa3", 0, 0.5, 1), R(kutu(0.012, 0.86, 1), "#7f9aa3", -0.49, 0.5, 0.5), R(kutu(0.012, 0.86, 1), "#7f9aa3", 0.49, 0.5, 0.5)); else { l.push(R(kutu(1, 0.41, 0.08), "#ffffff", 0, 0.255, 1), R(kutu(0.024, 0.95, 1), "#ffffff", -0.488, 0.5, 0.5), R(kutu(0.024, 0.95, 1), "#ffffff", 0.488, 0.5, 0.5)); for (let i = 0; i < 9; i++) l.push(R(kutu(0.01, 0.55, 0.03), "#2f3336", -0.44 + i * 0.11, 0.72, 1)); } return mergeGeometries(l); };
+// k: 0 yarım parapet üstünde demir, 1 açık cam, 2 boydan demir parmaklık, 3 dolu parapet ve saksı, 4 füme cam
+const balkonG = (k) => {
+  const B = "#ffffff", BET = "#b9b6ae", D = "#2f3336", CM = "#7f9aa3", AL = "#a4abaf", l = [R(kutu(1, 0.13, 1.06), k === 1 || k === 4 ? B : BET, 0, -0.025, 0.505), R(kutu(1.004, 0.05, 0.05), "#8d8a83", 0, -0.1, 1.0)], yanlar = (h0, h1, w, c) => { for (const s of [-1, 1]) l.push(R(kutu(w, h1 - h0, 0.98), c, s * (0.5 - w / 2), (h0 + h1) / 2, 0.5)); };
+  if (k === 1 || k === 4) { const c = k === 1 ? CM : "#2b3236"; l.push(R(kutu(0.985, 0.84, 0.014), c, 0, 0.53, 1.0)); yanlar(0.11, 0.95, 0.006, c); for (const x of [-0.488, -0.17, 0.17, 0.488]) l.push(R(kutu(0.012, 0.98, 0.045), AL, x, 0.53, 1.0)); l.push(R(kutu(1, 0.045, 0.06), AL, 0, 1.0, 1.0)); for (const s of [-1, 1]) l.push(R(kutu(0.014, 0.045, 1), AL, s * 0.492, 1.0, 0.5)); }
+  else if (k === 2) { for (const h of [0.12, 0.98]) { l.push(R(kutu(1, h > 0.5 ? 0.045 : 0.03, 0.045), D, 0, h, 1.0)); for (const s of [-1, 1]) l.push(R(kutu(0.014, h > 0.5 ? 0.045 : 0.03, 1), D, s * 0.492, h, 0.5)); } for (let i = 0; i <= 26; i++) l.push(R(kutu(i % 13 ? 0.0048 : 0.012, 0.94, i % 13 ? 0.016 : 0.04), D, -0.49 + i * 0.0377, 0.53, 1.0)); for (let i = 1; i < 8; i++) for (const s of [-1, 1]) l.push(R(kutu(0.0048, 0.86, 0.016), D, s * 0.492, 0.55, i * 0.125)); }
+  else { const h = k ? 0.94 : 0.5; l.push(R(kutu(1, h, 0.1), B, 0, h / 2 + 0.04, 0.97)); yanlar(0.04, h + 0.04, 0.032, B); l.push(R(kutu(1.012, 0.045, 0.15), BET, 0, h + 0.06, 0.97)); for (const s of [-1, 1]) l.push(R(kutu(0.044, 0.045, 1), BET, s * 0.484, h + 0.06, 0.5));
+    if (!k) { l.push(R(kutu(1, 0.04, 0.05), D, 0, 1.0, 0.97), R(kutu(1, 0.02, 0.025), D, 0, 0.8, 0.97)); for (let i = 0; i <= 8; i++) l.push(R(kutu(0.008, 0.44, 0.025), D, -0.488 + i * 0.122, 0.78, 0.97)); for (const s of [-1, 1]) l.push(R(kutu(0.012, 0.04, 0.96), D, s * 0.488, 1.0, 0.5), R(kutu(0.008, 0.44, 0.025), D, s * 0.488, 0.78, 0.5)); }
+    else for (const [x, c] of [[-0.3, "#5d7a3c"], [-0.18, "#6f8a44"], [0.31, "#54713a"]]) l.push(R(sil(0.034, 0.026, 0.17, 7), "#96502f", x, 1.11, 0.97), R(new THREE.IcosahedronGeometry(0.05, 0).scale(1, 3.2, 3), c, x, 1.3, 0.97)); }
+  return mergeGeometries(l); };
+// Klima dış ünitesi: arkası duvarda (z 0), konsol, fan ızgarası, boru
+const klimaG = () => { const G = "#e4e3dd", K = "#24272a", l = [R(kutu(0.8, 0.54, 0.28), G, 0, 0, 0.22), R(sil(0.215, 0.215, 0.012, 22), K, -0.13, 0, 0.362, Math.PI / 2), R(new THREE.TorusGeometry(0.222, 0.012, 5, 22), G, -0.13, 0, 0.368), R(sil(0.06, 0.06, 0.02, 12), "#c4c3bd", -0.13, 0, 0.37, Math.PI / 2)]; for (const r of [0.1, 0.145, 0.188]) l.push(R(new THREE.TorusGeometry(r, 0.0035, 4, 20), "#b9b8b2", -0.13, 0, 0.372)); for (let i = 0; i < 4; i++) l.push(R(kutu(0.43, 0.007, 0.005), "#b9b8b2", -0.13, 0, 0.372, 0, 0, (i * Math.PI) / 4)); for (let i = 0; i < 9; i++) l.push(R(kutu(0.2, 0.008, 0.006), "#a9a8a2", 0.26, -0.18 + i * 0.045, 0.362)); for (const x of [-0.28, 0.28]) l.push(R(kutu(0.035, 0.035, 0.42), "#8b8d8e", x, -0.29, 0.21), R(kutu(0.035, 0.3, 0.03), "#8b8d8e", x, -0.4, 0.015)); l.push(R(kutu(0.05, 0.9, 0.045), "#eceae4", 0.45, 0.32, 0.03), R(kutu(0.1, 0.05, 0.16), "#eceae4", 0.42, -0.12, 0.08)); return mergeGeometries(l); };
 const durak = () => { const l = [R(kutu(16, 0.28, 3), "#a5a29b", 0, 0.14, -0.6), R(kutu(16, 0.02, 0.35), "#e2b93b", 0, 0.29, 0.62), R(kutu(9, 0.12, 2.3), "#e8eaeb", 0, 2.85, -0.9)]; for (const x of [-4, 0, 4]) l.push(R(kutu(0.12, 2.6, 0.12), "#4d565c", x, 1.55, -1.7)); l.push(R(kutu(8.2, 1.9, 0.04), "#8fa9b3", 0, 1.6, -1.72), R(kutu(3, 0.07, 0.42), "#6b4a30", -1.9, 0.75, -1.35), R(kutu(3, 0.07, 0.42), "#6b4a30", 1.9, 0.75, -1.35), R(kutu(1.1, 1.8, 0.1), "#1c4f86", 6, 1.9, -1.2)); return mergeGeometries(l); };
 
 // ---- Tramvay gövdesi: 5 bölüm, uçlarda eğimli burun (gerçek aracın birebir kopyası değil) ----
@@ -57,14 +68,14 @@ function govde(uc) {
 export async function sahilKur(scene, sehir) {
   const boya = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), cift = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }), arac = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.1 });
   // Şemsiye rengi yalnız beyaz kumaşa uygulanır, şezlong ve sap kendi renginde kalır
-  const kumas = cift.clone(); kumas.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "vColor = color;\n#ifdef USE_INSTANCING_COLOR\n if (color.r > .85) vColor *= instanceColor;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>\n vCam = step(distance(color, vec3(.2122, .3231, .3663)), .02); vYer = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;").replace("void main() {", "varying float vCam; varying vec3 vYer;\nvoid main() {");
+  const kumas = cift.clone(); kumas.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "vColor = color;\n#ifdef USE_INSTANCING_COLOR\n if (color.r > .85) vColor *= instanceColor;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>\n vCam = max(step(distance(color, vec3(.2122, .3231, .3663)), .02), step(distance(color, vec3(.0242, .0319, .0369)), .004)); vYer = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;").replace("void main() {", "varying float vCam; varying vec3 vYer;\nvoid main() {");
     // Balkon camı gökyüzünü yansıtır; sıvalı yüzde hafif kir ve pütür vardır
     s.fragmentShader = s.fragmentShader.replace("void main() {", "varying float vCam; varying vec3 vYer; float hs(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); } float gr(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hs(i), hs(i + vec3(1, 0, 0)), f.x), mix(hs(i + vec3(0, 1, 0)), hs(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hs(i + vec3(0, 0, 1)), hs(i + vec3(1, 0, 1)), f.x), mix(hs(i + vec3(0, 1, 1)), hs(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nvoid main() {")
       .replace("#include <color_fragment>", "#include <color_fragment>\n float yk = 1. - smoothstep(8., 40., length(vViewPosition)); diffuseColor.rgb *= vCam > .5 ? vec3(.55) : vec3(.86 + .16 * gr(vYer * vec3(1.1, .5, 1.1)) + (gr(vYer * 38.) - .5) * .1 * yk);").replace("#include <roughnessmap_fragment>", "float roughnessFactor = vCam > .5 ? .07 : roughness;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCam > .5 ? .55 : 0.;"); };
   // [geometri, malzeme, en çok, görünme uzaklığı, zemin payı]
-  const [mMasa, mKlima] = await Promise.all([model("masa"), model("klima", true)]);
+  const mMasa = await model("masa");
   const cokla = (l, n) => { const im = l.map((q) => { const m = new THREE.InstancedMesh(q.geo, q.mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); for (const m of im.slice(1)) m.instanceMatrix = im[0].instanceMatrix; return im; };
-  const KLIMA = cokla(mKlima, 70); for (const m of KLIMA) m.castShadow = false;
+  const KLIMA = cokla([{ geo: klimaG(), mat: boya }], 220);
   // Renk belleği baştan açılır: sonradan, gölgesiz bir karede açılırsa three.js onu karta bağlamıyor ve boyalı yüzler siyah kalıyor
   const renkAc = (m) => m.setColorAt(0, new THREE.Color(1, 1, 1));
   const PALM = palmiyeKur(), demir = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
@@ -72,7 +83,7 @@ export async function sahilKur(scene, sehir) {
     if (Array.isArray(g)) { const l = cokla(g, n); if (yakin) for (const m of l) m.castShadow = uz > 300; return { im: l[0], kardes: l.slice(1), n, uz, yk: yakin && cokla(yakin, 90), ys }; }
     const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; if (m === kumas) renkAc(im); scene.add(im); return { im, n, uz };
   });
-  const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
+  const BAL = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
   const TEN = ["#8c1f2b", "#23443a", "#f1e9d8", "#2b3a55", "#3a3a3c", "#b4552d"].map((c) => new THREE.Color(c)), SEM = ["#e24b3b", "#2f7fc1", "#f0b429", "#ffffff", "#2f9a78"].map((c) => new THREE.Color(c));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), B1 = new THREE.Vector3(1, 1, 1), T = sehir.M.T;
   let sx = 1e9, sz = 1e9, sn = -1, tahmini = false;
@@ -80,10 +91,10 @@ export async function sahilKur(scene, sehir) {
     let n = 0; for (const t of sehir.parca.values()) if (t.veri) n++;
     if (Math.hypot(x - sx, z - sz) < 35 && n === sn) return;
     sx = x; sz = z; sn = n;
-    { const l = [[], []], U2 = 135; for (const t of sehir.parca.values()) { const d = t.balkon; if (!d || x < t.i * T - U2 || x > t.i * T + T + U2 || z < t.j * T - U2 || z > t.j * T + T + U2) continue; for (let i = 0; i < d.length; i += 7) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < U2) l[d[i + 5]].push([u, X, d[i + 1], Z, d[i + 3], d[i + 4], d[i + 6]]); } }
+    { const l = BAL.map(() => []), U2 = 135; for (const t of sehir.parca.values()) { const d = t.balkon; if (!d || x < t.i * T - U2 || x > t.i * T + T + U2 || z < t.j * T - U2 || z > t.j * T + T + U2) continue; for (let i = 0; i < d.length; i += 7) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < U2) l[d[i + 5]].push([u, X, d[i + 1], Z, d[i + 3], d[i + 4], d[i + 6]]); } }
       BAL.forEach((m, k) => { const q = l[k]; if (q.length > 1300) q.sort((a, b) => a[0] - b[0]); m.count = Math.min(1300, q.length); m.visible = m.count > 0; for (let i = 0; i < m.count; i++) { const [, X, Y, Z, yon, en, c] = q[i]; m.setMatrixAt(i, M.compose(V.set(X, Y, Z), Q.setFromAxisAngle(U, yon), B1.set(en, 1, 1))); m.setColorAt(i, BR.setRGB(...c)); } B1.setScalar(1); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
-    { const l = []; for (const t of sehir.parca.values()) { const d = t.klima; if (!d || x < t.i * T - 75 || x > t.i * T + T + 75 || z < t.j * T - 75 || z > t.j * T + T + 75) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < 45) l.push([u, X, d[i + 1], Z, d[i + 3]]); } }
-      if (l.length > 70) l.sort((a, b) => a[0] - b[0]); const n = Math.min(70, l.length); for (let i = 0; i < n; i++) KLIMA[0].setMatrixAt(i, M.compose(V.set(l[i][1], l[i][2], l[i][3]), Q.setFromAxisAngle(U, l[i][4]), B1)); for (const m of KLIMA) (m.count = n), (m.visible = n > 0); KLIMA[0].instanceMatrix.needsUpdate = true; }
+    { const l = []; for (const t of sehir.parca.values()) { const d = t.klima; if (!d || x < t.i * T - 75 || x > t.i * T + T + 75 || z < t.j * T - 75 || z > t.j * T + T + 75) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < 75) l.push([u, X, d[i + 1], Z, d[i + 3]]); } }
+      if (l.length > 220) l.sort((a, b) => a[0] - b[0]); const n = Math.min(220, l.length); for (let i = 0; i < n; i++) KLIMA[0].setMatrixAt(i, M.compose(V.set(l[i][1], l[i][2], l[i][3]), Q.setFromAxisAngle(U, l[i][4]), B1)); for (const m of KLIMA) (m.count = n), (m.visible = n > 0); KLIMA[0].instanceMatrix.needsUpdate = true; }
     const l = TUR.map(() => []);
     for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
@@ -127,15 +138,13 @@ export async function sahilKur(scene, sehir) {
   }
 
   // ---- Mekân tabelaları: parça başına tek doku, tek çizim ----
-  const ZEMIN = ["#27456b", "#c8102e", "#b5301c", "#7c2f1d", "#4a3527", "#8a5a22", "#1d3e63", "#b8323a", "#17181a"];
-  const RENK = ["#27456b", "#20242a", "#8a1f2d", "#1f6b57", "#5b3a78", "#a3591c", "#31506e", "#e0ddd4", "#3c3f45", "#7a2e52"];
   function tabela(t) {
     const l = t.veri.s; if (!l?.length) return;
     // Hücreler 384x56, dört sütun: bir parçada 140 tabelaya kadar yazı net kalır
-    const c = document.createElement("canvas"), n = l.length, K = Math.min(4, n), CW = 256, S = 40; c.width = K * CW; c.height = Math.ceil(n / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
+    const c = document.createElement("canvas"), n = l.length, K = Math.min(4, n), CW = n > 150 ? 256 : 384, S = CW === 384 ? 60 : 40, KT = CW / 256; c.width = K * CW; c.height = Math.ceil(n / K) * S; const g = c.getContext("2d"), p = [], no = [], uv = [], ix = [];
     l.forEach(([x, z, nx, nz, en, ad, tur, ust], i) => {
-      const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; g.fillStyle = tur ? ZEMIN[tur] : RENK[(ad * 5) % RENK.length]; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
-      g.fillStyle = !tur && (ad * 5) % 10 === 7 ? "#1d1f22" : "#fdfaf2"; g.textAlign = "center"; g.textBaseline = "middle"; let b = 26; do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53);
+      const ist = sehir.M.adlar[ad] || "", x0 = (i % K) * CW, y0 = Math.floor(i / K) * S; const [zm, yz, mr] = tabelaRenk(ist, ad, tur); g.fillStyle = zm; g.fillRect(x0, y0, CW, S); g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x0, y0, CW, 5); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0, y0 + S - 4, CW, 4);
+      g.fillStyle = yz; g.textAlign = "center"; g.textBaseline = "middle"; let b = Math.round((mr ? 30 : 26) * KT); do g.font = `700 ${b--}px "Segoe UI",Arial`; while (b > 9 && g.measureText(ist).width > CW - 14); g.fillText(ist, x0 + CW / 2, y0 + S * 0.53);
       const y = ust + 2.8, h = Math.min(0.92, en / 5), rx = nz, rz = -nx, d = 0.22, w = en / 2, kos = [[-w, -h / 2], [w, -h / 2], [w, h / 2], [-w, h / 2]], q = p.length / 3, u0 = (x0 + 1) / c.width, u1 = (x0 + CW - 1) / c.width, v0 = 1 - (y0 + S - 1) / c.height, v1 = 1 - (y0 + 1) / c.height;
       kos.forEach(([a, b], k) => { p.push(x + rx * a + nx * d, y + b, z + rz * a + nz * d); no.push(nx, 0, nz); uv.push(k === 1 || k === 2 ? u1 : u0, k > 1 ? v1 : v0); });
       kos.forEach(([a, b]) => { p.push(x + rx * a, y + b, z + rz * a); no.push(0, 1, 0); uv.push(u0, v0); });

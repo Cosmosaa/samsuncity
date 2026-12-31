@@ -1,0 +1,12 @@
+// İşletme tabelası: renk ve yazı. Tür: 0 genel, 1 eczane, 2 market, 3 lokanta, 4 kafe, 5 fırın, 6 banka-otel-akaryakıt, 7 kuaför, 8 giyim, 9 elektronik, 10 ev-mobilya
+// Zincirlerin tabela renkleri (yalnız renk ve ad; logo kullanılmaz): [zemin, yazı]
+const MARKA = { "A101": ["#12a5b8", "#ffffff"], "ŞOK": ["#ffd400", "#d5161e"], "BİM": ["#d9141e", "#ffffff"], "Migros": ["#f37021", "#ffffff"], "CarrefourSA": ["#1c4fa1", "#ffffff"], "File": ["#4a9d2f", "#ffffff"], "Ekomini": ["#e2231a", "#ffffff"], "Gratis": ["#5b2483", "#ffffff"], "Watsons": ["#00a19c", "#ffffff"], "Rossmann": ["#c3002d", "#ffffff"], "Vodafone": ["#e60000", "#ffffff"], "Turkcell": ["#ffc900", "#1f2a5a"], "Türk Telekom": ["#0a3d8f", "#ffffff"],
+  "Ziraat Bankası": ["#d5121e", "#ffffff"], "Halkbank": ["#0a62ab", "#ffffff"], "VakıfBank": ["#fdb913", "#1a1a1a"], "Türkiye İş Bankası": ["#1b3f8b", "#ffffff"], "Garanti BBVA": ["#0b7a53", "#ffffff"], "Akbank": ["#dc0005", "#ffffff"], "Yapı Kredi": ["#10428f", "#ffffff"], "QNB": ["#7b1450", "#ffffff"], "DenizBank": ["#0f63a9", "#ffffff"], "TEB": ["#0f8a4a", "#ffffff"], "ING": ["#f2f2f0", "#ff6200"], "Kuveyt Türk": ["#0c6b45", "#ffffff"], "Albaraka Türk": ["#c8102e", "#ffffff"], "PTT": ["#ffd200", "#12385f"],
+  "Burger King": ["#c8201a", "#fff3dc"], "McDonald's": ["#c4161c", "#ffc72c"], "Popeyes": ["#f26a21", "#ffffff"], "Domino's": ["#0b6094", "#ffffff"], "KFC": ["#c8102e", "#ffffff"], "Komagene": ["#7a1719", "#ffffff"], "Starbucks": ["#23312b", "#ffffff"], "LC Waikiki": ["#1a55a5", "#ffffff"], "DeFacto": ["#17181a", "#ffffff"], "Koton": ["#17181a", "#ffffff"], "FLO": ["#f36f21", "#ffffff"], "Teknosa": ["#f58220", "#ffffff"], "Vatan Bilgisayar": ["#0b4da2", "#ffffff"], "Koçtaş": ["#f47b20", "#ffffff"], "Tekzen": ["#d71920", "#ffffff"], "Shell": ["#fbce07", "#dd1d21"], "Opet": ["#0b3f8f", "#ffffff"], "Petrol Ofisi": ["#d7141a", "#ffffff"], "BP": ["#0a8a3a", "#ffee00"], "Total": ["#d5202a", "#ffffff"] };
+const ZEMIN = ["#27456b", "#c8102e", "#b5301c", "#7c2f1d", "#4a3527", "#8a5a22", "#1d3e63", "#b8323a", "#17181a"];
+const RENK = ["#27456b", "#20242a", "#8a1f2d", "#1f6b57", "#5b3a78", "#a3591c", "#31506e", "#e0ddd4", "#3c3f45", "#7a2e52"];
+/** [zemin, yazı, marka mı]. Marka değilse renk temsilîdir */
+export function tabelaRenk(ist, ad, tur) {
+  const m = MARKA[ist]; if (m) return [m[0], m[1], true]; if (tur === 1) return [ZEMIN[1], "#ffffff", false];
+  const i = (ad * 7) % RENK.length, z = tur && tur < 7 && ad % 3 ? ZEMIN[tur] : RENK[i]; return [z, z === "#e0ddd4" ? "#1d1f22" : "#fdfaf2", false];
+}

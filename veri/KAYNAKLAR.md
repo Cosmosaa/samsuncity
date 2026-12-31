@@ -8,7 +8,8 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 | Sentinel-2 Cloudless 2016 (EOX) | 2016 | 10 m | CC BY 4.0 | Hayır. Yalnız "2016'dan beri ne değişti" karşılaştırmasında kullanılır |
 | OpenStreetMap | Aralık 2026 | vektör | ODbL | Evet: yol, bina, kıyı, park, dükkân |
 | Microsoft bina izleri | 23 Şubat 2026 sürümü (görüntüsü daha eski) | vektör | ODbL | Evet: OSM'de olmayan binalar |
-| Overture Maps mekânları | 2026 | nokta | CDLA Permissive 2.0 | Evet: tabela adları |
+| Overture Maps mekânları | 2026-12-16 sürümü | nokta | CDLA Permissive 2.0 (zincir şubeleri AllThePlaces, CC0; bir bölümü Foursquare, Apache 2.0) | Evet: tabela adları |
+| OpenStreetMap işletmeleri | 31 Aralık 2026 | nokta | ODbL | Evet: tabela adları |
 | Copernicus GLO-30 | 2011-2015 | 30 m | Copernicus DEM lisansı, atıf gerekir | Evet: arazi |
 | Meta/WRI ağaç örtüsü | 2009-2020 arası görüntüler | 1 m | CC BY 4.0 | Evet: ağaç yeri ve boyu |
 | Esri World Imagery (Vantor) | 29 Mayıs 2025 | 0,34 m, konum payı 5 m | Esri Master License | Hayır. Geliştirici modunda canlı açılır, kaydedilmez. Gözle okunan bilgiler `uydu-okuma.json` içinde |
@@ -24,6 +25,9 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - `uydu-okuma.json`: kaplama rengi, şerit, genişlik, ağaç sırası, pergola ve sahne örtüsü uydu görüntüsünden gözle okundu; yerinde ölçülmedi.
 - Pergola (3 m), sahne örtüsü (7 m), iskele tablası (1,2 m) ve sahil büfesi (3,4 m) yükseklikleri tahmindir.
 - `yeni-yapi-adaylari.json`: 2016 ile 2026 arasında yeşilden yapılaşmaya dönmüş, haritada binası olmayan yerler. Oyunda çizilmez.
+- İşletmeler: ad ve yer gerçektir, ama kaynaklarda kapanış bilgisi neredeyse yoktur; bugün açık oldukları tek tek doğrulanmadı. A101, ŞOK, Ekomini, Vodafone, Gratis ve QNB markanın kendi şube listesiyle karşılaştırıldı. 2022 öncesinden kalan OSM kayıtları ikinci kaynakta yoksa atıldı. Sayılar: `rapor/isletme.json`.
+- Tabela rengi yalnız bilinen zincirlerde markanın rengidir; diğerlerinde ve bütün vitrin içlerinde temsilîdir. Logo kullanılmaz.
+- Balkon korkuluğu türü, klima ve yağmur borusu yerleri temsilîdir.
 - Kat sayısı bilinmeyen binaların yüksekliği çevre yoğunluğundan tahmin edilir.
 
 ## Fotoğraflar (yalnız bakılarak kullanıldı, oyuna konmadı)
@@ -47,7 +51,7 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - `veri/rapor/<ilçe>.json`: son kontrolün sonucu ve sorunlu yerler. Atakum'un doğu sınırı şimdilik düz bir boylam çizgisidir (36,302), resmî ilçe sınırı değildir.
 
 ## Vitrin içleri ve kaplamalar
-- Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`comfy_cafe`, `decor_shop`, `phone_shop`, `witsand_woolshop`, `warm_restaurant`, `st_fagans_interior`), `public/varlik/oda_*.webp`. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
+- Dükkân içleri: Poly Haven 360° fotoğrafları, CC0 (`comfy_cafe`, `decor_shop`, `phone_shop`, `warm_restaurant`, `st_fagans_interior`), `public/varlik/oda_0..5.webp`. Market ve giyim mağazası içi (`oda_6`, `oda_7`) `arac/oda.html` ile modellendi. Temsilîdir: o işletmenin gerçek içi değildir, türüne göre seçilir.
 - Bina kaplamaları 2048 piksel, `arac/yuzey.html` ile üretilir. Otopark çizgilerinin düzeni temsilî, otoparkın yeri OSM'dendir.
 
 ## Refüj, palmiye ve zemin

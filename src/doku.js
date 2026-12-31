@@ -31,13 +31,15 @@ export async function katmanlar(src, N, S, renk = true) {
   return Object.assign(t, { colorSpace: renk ? THREE.SRGBColorSpace : THREE.NoColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8, needsUpdate: true });
 }
 // Vitrin içi: bakış ışını camın arkasındaki 6,4 x 7 m'lik odanın duvarına kadar izlenir, renk oradan 360° fotoğraftan okunur
-const ODA = `vec3 odaRenk = vec3(0.); float odaVar = 0.;
+const ODA = `float gurh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+  float gur(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(gurh(i), gurh(i + vec2(1, 0)), f.x), mix(gurh(i + vec2(0, 1)), gurh(i + vec2(1, 1)), f.x), f.y); }
+  vec3 odaRenk = vec3(0.); float odaVar = 0.;
   vec3 odaBak(vec2 uv, vec3 U, vec3 W, vec3 N, vec3 V, float kt, float uz) {
     float lu = length(U), lw = length(W), w = .5 * lu, h = .25 * lw, D = 7.; vec3 u = U / lu, y = W / lw; float yon = dot(u, cross(y, N)) < 0. ? -1. : 1.;
     vec3 p = vec3((fract(uv.x * 2.) - .5) * w * yon, fract(uv.y * 4.) * h, 0.), d = vec3(dot(V, u) * yon, dot(V, y), max(-dot(V, N), .02)); float X = w * .5 + 1.6;
     float t = min(min(((d.x > 0. ? X : -X) - p.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ((d.y > 0. ? h : 0.) - p.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y)), D / d.z);
     vec3 q = p + d * t - vec3(0., 1.5, D * .42); float sat = floor(fract(uv.y) * 4.), s = floor(uv.x * 2.), k, a;
-    if (kt < 5.) { k = sat < .5 ? (mod(s, 2.) < .5 ? 3. : 1.) : sat < 1.5 ? 3. : sat < 2.5 ? 4. : 0.; a = sat < .5 ? (mod(s, 2.) < .5 ? .62 : .75) : sat < 1.5 ? .33 : sat < 2.5 ? .1 : .88; }
+    if (kt < 5.) { k = sat < .5 ? 7. : sat < 1.5 ? 6. : sat < 2.5 ? 4. : 0.; a = sat < 1.5 ? .5 : sat < 2.5 ? .1 : .88; }
     else { k = sat < .5 ? 2. : sat < 1.5 ? 5. : sat < 2.5 ? 5. : 1.; a = sat < .5 ? .76 : sat < 1.5 ? .5 : sat < 2.5 ? .62 : .45; }
     vec3 c = textureLod(uOda, vec3(atan(q.x, q.z) / 6.2831853 + a, .5 - asin(clamp(q.y / length(q), -1., 1.)) / 3.14159265, k), clamp(log2(uz / 7.), 0., 6.)).rgb;
     return c * mix(1., .55, clamp(t / 12., 0., 1.)); }`;
@@ -53,11 +55,15 @@ const DERIN = `
     if ((abs(kt - 3.) < .5 || abs(kt - 10.) < .5) && fract(vDoku.y * 4.) > .03 && fract(vDoku.y * 4.) < .75 && kb.b < .3) { vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), N = normalize(cross(a, b)); float det = dg.x * dh.y - dg.y * dh.x;
       if (abs(det) > 1e-12) { odaVar = 1. - smoothstep(.16, .3, kb.b); odaRenk = odaBak(vDoku, (a * dh.y - b * dg.y) / det, (b * dg.x - a * dh.x) / det, N, normalize(-vViewPosition), kt, uz) * odaVar * .62; } }
     dk = textureGrad(uDizi, vec3(uv2, kt), dg, dh).rgb; dk = mix(dk, vec3(.42, .41, .39), yan);
-    if (kt < 1.5 || kt > 3.5 && kt < 4.5 || kt > 7.5 && kt < 9.5 || kt > 10.5) { float p = dot(texture(uDizi, vec3(vDoku * 7.3, 6.)).rgb, vec3(.333)), l = dot(texture(uDizi, vec3(vDoku * .37 + .13, 6.)).rgb, vec3(.333)); dk *= mix(1., clamp(p * 1.9 + .42, .72, 1.22), (1. - smoothstep(6., 45., uz)) * step(.3, kb.b) * .32) * mix(1., clamp(l * 1.7 + .48, .82, 1.1), .8); } }`;
+    if (kt < 1.5 || kt > 3.5 && kt < 4.5 || kt > 7.5 && kt < 9.5 || kt > 10.5) { float p = dot(texture(uDizi, vec3(vDoku * 7.3, 6.)).rgb, vec3(.333)), l = dot(texture(uDizi, vec3(vDoku * .37 + .13, 6.)).rgb, vec3(.333)); dk *= mix(1., clamp(p * 1.9 + .42, .72, 1.22), (1. - smoothstep(6., 45., uz)) * step(.3, kb.b) * .32) * mix(1., clamp(l * 1.7 + .48, .82, 1.1), .8);
+      // Yağmur izi: denizliğin ve kat silmesinin altından aşağı süzülen dikey koyuluk; zemin katta sıçrayan çamur. Yeri dokudan, gücü bölgeden bölgeye değişir
+      if (kt < 1.5 || kt > 7.5) { float iz = gur(vec2(vDoku.x * 46., vDoku.y * 1.7)) * .6 + gur(vec2(vDoku.x * 131., vDoku.y * 3.1 + 7.)) * .4, bl = gur(vDoku * vec2(2.7, 3.3) + 11.), uzk = 1. - smoothstep(45., 130., uz), f = fract(vDoku.y * 4.);
+        float alt = smoothstep(.0, .24, f) * (1. - smoothstep(.24, .3, f)) + .55 * smoothstep(.72, .98, f), g = smoothstep(.52, .8, iz) * smoothstep(.3, .75, bl) * uzk;
+        float duv = step(.3, kb.b); dk *= 1. - duv * (.42 * g * alt + .09 * smoothstep(.4, .9, bl)); dk = mix(dk, dk * vec3(.74, .70, .63), duv * (1. - smoothstep(.03, .24, vDoku.y)) * .55); } } }`;
 /** Doku dizisinden "kat" özniteliğine göre okuyan malzeme */
 export async function diziMalzeme(kind, extra = {}) {
   const bina = kind === "bina", sira = (ad, n) => Array.from({ length: n }, (_, i) => `/varlik/${ad}_${i}.webp`);
-  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 6), 6, 2048, 1024, true, THREE.ClampToEdgeWrapping));
+  const renk = await (bina ? buyukKatman(sira("bina_renk", 12), 12, 2048, 2048) : katmanlar(`/varlik/${kind}_renk.webp`, SAY[kind], 1024)), kab = await (bina ? buyukKatman("/varlik/bina_kabartma.webp", 12, 1024, 1024, false) : katmanlar(`/varlik/${kind}_kabartma.webp`, SAY[kind], 512, false)), oda = bina && (await buyukKatman(sira("oda", 8), 8, 2048, 1024, true, THREE.ClampToEdgeWrapping));
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...extra });
   m.onBeforeCompile = (s) => {
     s.uniforms.uDizi = { value: renk }; s.uniforms.uKab = { value: kab }; if (oda) s.uniforms.uOda = { value: oda };

@@ -257,15 +257,11 @@ for (const [x, z] of durak) { let en = [1e9]; for (const p of ray) for (let i = 
 // ---- Gerçek mekân adları: en yakın binanın yola bakan yüzüne tabela [x, z, nx, nz, en, ad, tür] ----
 const MEKAN = { pharmacy: 1, supermarket: 2, convenience: 2, restaurant: 3, fast_food: 3, cafe: 4, ice_cream: 4, bakery: 5, bank: 6 }, kutu = new Map(); let tabela = 0;
 for (const b of B) { const k = `${Math.floor(b.m[0] / 60)}_${Math.floor(b.m[1] / 60)}`; (kutu.get(k) || kutu.set(k, []).get(k)).push(b); }
-// Kaynak 1: OSM. Kaynak 2: Overture Maps işletme kayıtları (.indir/isletme.json), güveni 0,6 ve üstü olan vitrinli işler.
-// Kişi adıyla çalışan muayenehane ve bürolar alınmaz
-const VITRIN = { pharmacy_and_drug_store: 1, convenience_store: 2, food_and_beverage_store: 2, warehouse_club_store: 2, department_store: 2, shopping_mall: 2, restaurant: 3, casual_eatery: 3, fast_food_restaurant: 3, cafe: 4, coffee_shop: 4, bar: 4, non_alcoholic_beverage_venue: 4, bakery: 5, dessert_shop: 5, bank_or_credit_union: 6, hotel: 6, hardware_home_and_garden_store: 0, fashion_and_apparel_store: 0, personal_or_beauty_service: 0, electronics_store: 0, gym: 0, flowers_and_gifts_store: 0, shopping: 0, vehicle_parts_store: 0, personal_care_and_beauty_store: 0, animal_or_pet_service: 0, printing_service: 0, auto_dealer: 0, sport_or_fitness_facility: 0, real_estate_service: 0, travel_service: 0, nightlife_venue: 4, gas_station: 6, specialty_store: 0, books_music_and_video_store: 0 };
-const mekan = [], sade = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "").slice(0, 7);
-for (const e of osm) { const t = e.tags || {}; if (!t.name || !(t.shop || /pharmacy|restaurant|fast_food|cafe|bank|ice_cream|post_office|pub|bar|cinema/.test(t.amenity || "") || t.tourism === "hotel" || t.office)) continue; const m = e.type === "node" ? xz(e.lat, e.lon) : e.geometry ? mid(line(e)) : null; if (m) mekan.push([m, t.name, MEKAN[t.amenity] || MEKAN[t.shop] || 0, 2]); }
-for (const e of JSON.parse(fs.readFileSync(".indir/isletme.json")).sort((a, b) => b.guven - a.guven)) if (e.ad && e.guven >= 0.6 && e.tur in VITRIN && e.ad.length < 42 && !/\b(dr|av|uzm|doç|prof)\b\.?/i.test(e.ad)) mekan.push([xz(e.lat, e.lon), e.ad.trim(), VITRIN[e.tur], e.guven]);
+// Liste arac/isletme.mjs'den gelir: OSM ve Overture birleşik, markaların resmî şubeleri önce, güncelliği doğrulanamayan eski kayıtlar atılmış
+const mekan = JSON.parse(fs.readFileSync(".indir/isletme-temiz.json")).map((e) => [xz(e.lat, e.lon), e.ad, e.tur, e.g]), sade = (s) => s.toLocaleLowerCase("tr");
 const gorulen = new Map(); let yersiz = 0;
 for (const [m, ad, tur] of mekan) {
-  const gk = `${sade(ad)}`, es = gorulen.get(gk) || []; if (es.some((q) => Math.hypot(q[0] - m[0], q[1] - m[1]) < 120)) continue;
+  const gk = `${sade(ad)}`, es = gorulen.get(gk) || []; if (es.some((q) => Math.hypot(q[0] - m[0], q[1] - m[1]) < 35)) continue;
   let en = null; const i = Math.floor(m[0] / 60), j = Math.floor(m[1] / 60);
   for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const b of kutu.get(`${i + a}_${j + c}`) || []) {
     const ic = inside(b.p, ...m); if (!ic && Math.hypot(b.m[0] - m[0], b.m[1] - m[1]) > 60) continue;

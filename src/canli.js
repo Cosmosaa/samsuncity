@@ -322,13 +322,13 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     for (const o of oy) { const dx = a.x - o.x, dz = a.z - o.z, D = Math.hypot(dx, dz); if (o.yaya || D > 11 || Math.abs(o.hiz) < 2.2) continue; const s = Math.sin(o.yon) * Math.sign(o.hiz), c = Math.cos(o.yon) * Math.sign(o.hiz); if (dx * s + dz * c > -1) kac = [dx * c - dz * s > 0 ? [c, -s] : [-c, s], D]; }
     if (kac) { const h = kac[1] < 6 ? 5.2 : 3.4, [u] = kac; const nx = a.x + u[0] * h * dt, nz = a.z + u[1] * h * dt; if (!sehir.carp(nx, nz, 0.25)) { a.x = nx; a.z = nz; } a.yon = Math.atan2(u[0], u[1]); a.faz = (a.faz + dt * 2) % 1; a.kosu = 0.6; a.y = sehir.yer(a.x, a.z) + 0.12; return true; }
     a.kosu = 0;
-    if (a.dur) { a.faz = (a.faz + dt / 4) % 1; return true; }
+    if (a.dur) { a.faz = (a.faz + dt / 4) % 1; return !sehir.carp(a.x, a.z, 0.12); } // sonradan yüklenen bina üstüne geldiyse kalkar
     const ileri = (a.hx - a.x) * a.ux + (a.hz - a.z) * a.uz;
     if (ileri < 1.4 && !ilerlet(a, (a.hiz + 0.4) * dt, yayaYolu)) return false;
     yayaYer(a); if ((a.say || 0) % 16 === 0 && !kaldirimda(a)) return false;
     const dx = a.hx - a.x, dz = a.hz - a.z, D = Math.hypot(dx, dz) || 1; if (D > 26) return false;
     let nx = a.x + (dx / D) * a.hiz * dt, nz = a.z + (dz / D) * a.hiz * dt;
-    if ((a.say = (a.say || 0) + 1) % 4 === 0) { const k = sehir.carp(nx, nz, 0.3); if (k) { if (k.it > 1.5) return false; nx += k.nx * k.it; nz += k.nz * k.it; } }
+    a.say = (a.say || 0) + 1; { const k = sehir.carp(nx, nz, 0.35); if (k) { if (k.it > 1.5) return false; nx += k.nx * k.it; nz += k.nz * k.it; } }
     a.x = nx; a.z = nz;
     let f = Math.atan2(dx, dz) - a.yon; f = Math.atan2(Math.sin(f), Math.cos(f)); a.yon += f * (1 - Math.exp(-dt * 6));
     a.faz = (a.faz + (dt * a.hiz) / 1.45 / 1.2) % 1;
