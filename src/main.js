@@ -15,7 +15,7 @@ const azami = Math.min(devicePixelRatio, 1.5);
 const oran = azami; // çözünürlük hız için düşürülmez
 renderer.setPixelRatio(oran);
 // Ekran kartı belleği biterse oyun aynı yerde yeniden açılır (dakikada en çok bir kez)
-renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const s = +sessionStorage.getItem("kayip") || 0; if (Date.now() - s < 60000) return duyur("Ekran kartı belleği yetmedi. Sayfayı yenile."); sessionStorage.setItem("kayip", Date.now()); const o = yaya ? ben : sur; location.search = `?x=${Math.round(o.x)}&z=${Math.round(o.z)}`; });
+renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!window.sc) { const y = $("yukle")?.querySelector("p"); if (y) y.textContent = "Ekran kartı belleği yetmedi. Oyunun açık olduğu başka sekme varsa kapatıp sayfayı yenile."; return; } const s = +sessionStorage.getItem("kayip") || 0; if (Date.now() - s < 60000) return duyur("Ekran kartı belleği yetmedi. Sayfayı yenile."); sessionStorage.setItem("kayip", Date.now()); const o = yaya ? ben : sur; location.search = `?x=${Math.round(o.x)}&z=${Math.round(o.z)}`; });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; ciziciVer(renderer);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -206,7 +206,7 @@ function parcaHaritasi(p) {
   g.fillStyle = "#f2efe9"; g.fillRect(0, 0, T, T); g.fillStyle = "#aad3df";
   for (let x = 0; x < T; x += A) for (let z = 0; z < T; z += A) if (sehir.yer(X + x + A / 2, Z + z + A / 2) < 0) g.fillRect(x, z, A + 0.5, A + 0.5);
   const cok = (l, b) => { g.beginPath(); for (let i = b; i < l.length; i += 2) g[i > b ? "lineTo" : "moveTo"](l[i], l[i + 1]); g.closePath(); g.fill(); };
-  const AL = ["#e6e2da", "#e4e4ea", "#c8e6b4", "#dcdcdc", "#c8e6b4", "#d9d0c4", "#aae0cb", "#f3e6c8", "#ecc9c4", "#ddd8d0", "#ddd8d0"];
+  const AL = ["#e6e2da", "#e4e4ea", "#c8e6b4", "#dcdcdc", "#c8e6b4", "#d9d0c4", "#aae0cb", "#f3e6c8", "#ecc9c4", "#ddd8d0", "#ddd8d0", "#c8e6b4"];
   for (const a of p.veri.p) { g.fillStyle = AL[a[0]] || "#e6e2da"; cok(a, 1); }
   g.lineCap = g.lineJoin = "round"; const cizgi = (l, w, r) => { g.lineWidth = w; g.strokeStyle = r; g.beginPath(); for (let i = 0; i < l.length; i += 2) g[i ? "lineTo" : "moveTo"](l[i], l[i + 1]); g.stroke(); };
   const Y = p.veri.y; for (const y of Y) if (y.k === 1) cizgi(y.p, y.w + 2.5, "#c4beb4"); for (const y of Y) if (y.k === 0) cizgi(y.p, y.w + 3, "#c98a3c");

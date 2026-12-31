@@ -34,9 +34,9 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     const m = new THREE.MeshStandardMaterial({ map: foto, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     m.onBeforeCompile = (s) => {
       s.uniforms.uAyrinti = { value: ayrinti };
-      s.uniforms.uKare = kare; s.uniforms.uYol = { value: matYol.userData.renk };
+      s.uniforms.uKare = kare; s.uniforms.uYol = { value: matYol.userData.renk }; s.uniforms.uYolKab = { value: matYol.userData.kab };
       s.vertexShader = "varying vec3 vDunya;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vDunya = (modelMatrix * vec4(position, 1.)).xyz;");
-      s.fragmentShader = "precision highp sampler2DArray; varying vec3 vDunya; uniform sampler2D uAyrinti; uniform sampler2DArray uYol; uniform vec4 uKare;\nfloat gz(vec2 p){ return clamp((dot(texture2D(uAyrinti, p).rgb, vec3(.333)) - .05) * 6., 0., 1.); }\n" + s.fragmentShader.replace("#include <map_fragment>", `
+      s.fragmentShader = "precision highp sampler2DArray; varying vec3 vDunya; uniform sampler2D uAyrinti; uniform sampler2DArray uYol, uYolKab; uniform vec4 uKare; float zYesil = 0., zKar = 0.;\nvec3 iki(float kt, vec2 p, float k) { vec2 q = mat2(.8, .6, -.6, .8) * p * .83 + 3.7; return mix(texture(uYol, vec3(p, kt)).rgb, texture(uYol, vec3(q, kt)).rgb, k); }\nfloat gz(vec2 p){ return clamp((dot(texture2D(uAyrinti, p).rgb, vec3(.333)) - .05) * 6., 0., 1.); }\n" + s.fragmentShader.replace("#include <map_fragment>", `
         ${uzak ? "if (vDunya.x > uKare.x && vDunya.x < uKare.y && vDunya.z > uKare.z && vDunya.z < uKare.w) discard;" : ""}
         vec3 uydu = texture2D(map, vMapUv).rgb;
         vec3 ot = texture2D(uAyrinti, vDunya.xz * .31).rgb;
@@ -49,11 +49,12 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
         // Yakında uydunun bulanık rengi yerine yeşil alanda çimen, binalar arasında sıkışmış toprak ve beton
         float gur = gz(vDunya.xz * .023) * .5 + gz(vDunya.zx * .19) * .5;
         yesil = smoothstep(.44, .56, yesil * .72 + gur * .42 - .02); // bulanık geçiş yerine düzensiz ama net çim sınırı
-        vec3 kuru = texture2D(uAyrinti, vDunya.zx * .47).rgb; vec3 cim = mix(vec3(.078, .125, .03) * pay, vec3(.135, .135, .055) * clamp(dot(kuru, vec3(.333)) / .13, .4, 1.8), smoothstep(.55, .8, gz(vDunya.zx * .009)) * .5);
-        vec3 top = texture(uYol, vec3(vDunya.xz * .22, 4.)).rgb;
-        top = mix(vec3(dot(top, vec3(.333))), top, .3); vec3 beton = mix(top * vec3(.56, .55, .52), mix(vec3(.19, .19, .15), uydu, .3) * (.72 + gur * .55), .35);
+        // Gerçek çim ve otlu çakıl taramaları; iki farklı açıyla karışır ki tekrar göze batmasın
+        float zg = smoothstep(.35, .65, gz(vDunya.xz * .061)); zKar = zg; zYesil = yesil; vec3 cim = iki(5., vDunya.xz * .4, zg) * vec3(.88, .98, .92) * (.78 + gur * .42); cim = mix(cim, dot(cim, vec3(.333)) * vec3(1.42, 1.12, .52) * 1.15, smoothstep(.5, .85, gz(vDunya.zx * .009)) * .55);
+        vec3 beton = iki(4., vDunya.xz * .27, zg) * vec3(.92, .9, .88) * (.74 + gur * .4);
         diffuseColor.rgb = mix(uydu, mix(beton, cim, yesil), yakin * .92);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .285, .225) * mix(1., pay, .25) * mix(.55, 1., smoothstep(.05, .35, vDunya.y)), smoothstep(.95, .55, vDunya.y));`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .285, .225) * mix(1., pay, .25) * mix(.55, 1., smoothstep(.05, .35, vDunya.y)), smoothstep(.95, .55, vDunya.y));`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        { float yk = (1. - smoothstep(8., 45., length(vViewPosition))) * smoothstep(.6, 1., vDunya.y); if (yk > 0.) { vec2 e = mix(texture(uYolKab, vec3(vDunya.xz * .27, 4.)).rg, texture(uYolKab, vec3(vDunya.xz * .4, 5.)).rg, zYesil) * 2. - 1.004; vec3 dn = vec3(e.x, 0., -e.y) * .8 * yk * (1. - zKar * .5); normal = normalize(normal + (viewMatrix * vec4(dn, 0.)).xyz); } }`);
     };
     m.customProgramCacheKey = () => "zemin" + uzak;
     return m;
@@ -399,10 +400,11 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   /** Meydan, otopark, saha: üçgenlere bölünür, büyükler zemine otursun diye parçalanır */
   const MEYDAN = [ozelXZ(41.3425, 36.2605), 170]; // Türk-İş otoparkı: fotoğrafta gri parke, krem bordür ve sarı durdurucular
   function alan(o, [tur, ...p], X, Z) {
+    const refuj = tur === 11 ? 0.17 : 0; if (refuj) tur = 4; // refüj çimi bordürün üst kotuna yakın
     const parke = tur === 1 && Math.hypot(p[0] + X - MEYDAN[0][0], p[1] + Z - MEYDAN[0][1]) < MEYDAN[1];
-    const P = [], kat = parke ? 3 : [3, 2, 5, 7, 5, 3, 2, 3, 3][tur], c = parke ? [0.66, 0.67, 0.66] : [[1.05, 1.03, 1], [0.82, 0.84, 0.84], [0.3, 0.6, 0.3], [0.78, 0.78, 0.75], [0.36, 0.62, 0.3], [1, 1, 1], [0.62, 0.8, 0.72], KAPLAMA[1], [1.85, 1.2, 0.95]][tur], kalk = [0.07, 0.065, 0.06, 0.035, 0.05, 0, 0.065, 0.07, 0.09][tur], olcek = parke ? 4 : tur === 1 || tur === 6 ? 12 : tur === 3 ? 3.4 : 5;
+    const P = [], kat = parke ? 3 : [3, 2, 5, 7, 5, 3, 2, 3, 3][tur], c = parke ? [0.66, 0.67, 0.66] : [[1.05, 1.03, 1], [0.82, 0.84, 0.84], [0.3, 0.6, 0.3], [0.78, 0.78, 0.75], [0.44, 0.49, 0.46], [1, 1, 1], [0.62, 0.8, 0.72], KAPLAMA[1], [1.85, 1.2, 0.95]][tur], kalk = [0.07, 0.065, 0.06, 0.035, 0.05, 0, 0.065, 0.07, 0.09][tur], olcek = parke ? 4 : tur === 1 || tur === 6 ? 12 : tur === 3 ? 3.4 : 5;
     for (let i = 0; i < p.length; i += 2) P.push(new THREE.Vector2(p[i], p[i + 1]));
-    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk, v.y, 0, 1, 0, v.x / olcek, v.y / olcek, kat, c);
+    const koy = (v) => nokta(o, v.x, yer(v.x + X, v.y + Z) + kalk + refuj, v.y, 0, 1, 0, v.x / olcek, v.y / olcek, kat, c);
     // Otopark çizgileri: uzun kenarlardan içeri 5 m, 2,5 m arayla (otoparkın yeri gerçek, çizgi düzeni temsilî)
     if (tur === 1 && !parke) { const ic = (x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i].y > z !== P[j].y > z && x < ((P[j].x - P[i].x) * (z - P[i].y)) / (P[j].y - P[i].y) + P[i].x) k = !k; return k; };
       P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = a.distanceTo(b); if (L < 12) return; const ux = (b.x - a.x) / L, uz = (b.y - a.y) / L; let nx = -uz, nz = ux; if (!ic((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + nz)) (nx = -nx), (nz = -nz);
@@ -420,7 +422,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   }
 
   // ---- Ağaçlar ----
-  const turler = [orman(3, 9), orman(8, 7), kayisi(5, 6), cam(4, 9), cam(9, 7), yuvarlak(6, 5), yuvarlak(11, 5)].map((l) => l.map((q) => ({ geo: q.far || q.geo, mat: q.mat, depth: q.depth, shadow: q.shadow })));
+  const turler = [orman(3, 9), orman(8, 7), kayisi(5, 6), cam(4, 9), cam(9, 7), yuvarlak(6, 5), yuvarlak(11, 5)].map((l) => l.map((q) => ({ yakin: q.geo, geo: q.far || q.geo, mat: q.mat, depth: q.depth, shadow: q.shadow })));
   const BOYLAR = turler.map((t) => Math.max(...t.map((q) => { q.geo.computeBoundingBox(); return q.geo.boundingBox.max.y; })));
   function agaclar(kok, a, X, Z, r) {
     const l = turler.map(() => []), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0);
@@ -429,16 +431,26 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       const olcu = bo >= 3, tk = kodT === 1 ? 3 + ((zr * 2) | 0) : kodT === 2 ? 5 + ((zr * 2) | 0) : bo > 6 && zr < 0.3 ? 3 + ((zr * 6.6) | 0) : bo < 6.5 && zr > 0.55 ? 5 + ((zr * 20) | 0) % 2 : ((zr * 37) | 0) % 3, s = olcu ? bo / BOYLAR[tk] : (bo === 2 ? 1.15 : 0.8) + r() * 0.5; // 3 ve üstü: uydudan ölçülen metre
       l[tk].push(M4.clone().compose(new THREE.Vector3(a[i], yer(a[i] + X, a[i + 1] + Z), a[i + 1]), Q.setFromAxisAngle(U, r() * 6.28), new THREE.Vector3(olcu ? s * 1.3 : s, olcu ? s : s * (0.9 + r() * 0.25), olcu ? s * 1.3 : s)));
     }
-    const out = [];
-    turler.forEach((t, k) => { if (l[k].length) for (const q of t) {
+    const out = [], yakin = (out.yakin = []);
+    turler.forEach((t, k) => { const mm = []; l[k].forEach((x, i) => yakin.push({ x: x.elements[12] + X, z: x.elements[14] + Z, X, Z, k, i, M: x, mm })); if (l[k].length) for (const q of t) {
       const m = new THREE.InstancedMesh(q.geo, q.mat, l[k].length);
       l[k].forEach((x, i) => m.setMatrixAt(i, x));
       m.castShadow = !!q.shadow; m.receiveShadow = false;
       if (q.depth) m.customDepthMaterial = q.depth;
       m.computeBoundingSphere();
-      kok.add(m); out.push(m);
+      kok.add(m); out.push(m); mm.push(m);
     } });
     return out;
+  }
+  // Yakındaki ağaçlar ayrıntılı modelle çizilir; parçadaki sade eşleri o sırada gizlenir
+  const YAKIN = 48, havuz = turler.map((t) => t.map((q) => { const m = new THREE.InstancedMesh(q.yakin, q.mat, YAKIN); m.castShadow = !!q.shadow; m.receiveShadow = true; if (q.depth) m.customDepthMaterial = q.depth; m.frustumCulled = false; m.count = 0; m.visible = false; scene.add(m); return m; })), SIFIR = new THREE.Matrix4().makeScale(0, 0, 0);
+  let gizli = [], ax = 1e9, az = 1e9, an = -1;
+  function yakinAgac(x, z) {
+    let n = 0; for (const t of parca.values()) if (t.agac) n++; if (Math.hypot(x - ax, z - az) < 7 && n === an) return; ax = x; az = z; an = n;
+    const yaz = (a, M) => { for (const m of a.mm) { m.setMatrixAt(a.i, M); m.instanceMatrix.needsUpdate = true; } }, sec = turler.map(() => []);
+    for (const t of parca.values()) if (t.agac && x > t.i * T - 60 && x < t.i * T + T + 60 && z > t.j * T - 60 && z < t.j * T + T + 60) for (const a of t.agac.yakin) { const d = Math.hypot(a.x - x, a.z - z); if (d < 60) sec[a.k].push([d, a]); }
+    const yeni = new Set(), M = new THREE.Matrix4(); sec.forEach((l, k) => { l.sort((p, q) => p[0] - q[0]); l.length = Math.min(l.length, YAKIN); l.forEach(([, a], i) => { yeni.add(a); M.copy(a.M); M.elements[12] += a.X; M.elements[14] += a.Z; for (const m of havuz[k]) m.setMatrixAt(i, M); }); for (const m of havuz[k]) { m.count = l.length; m.visible = l.length > 0; m.instanceMatrix.needsUpdate = true; } });
+    for (const a of gizli) if (!yeni.has(a)) yaz(a, a.M); for (const a of yeni) if (!gizli.has?.(a)) yaz(a, SIFIR); gizli = yeni;
   }
 
   // ---- Parça akışı ----
@@ -456,7 +468,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     for (const q of v.k || []) kaldirim(Y, q, X, Z);
     for (const q of v.g || []) gecit(Y, q, X, Z);
     for (const q of v.d || []) duvar(Y, q, X, Z);
-    for (const p of v.p) p[0] === 5 ? iskeleKur(Y, p.slice(1)) : p[0] > 8 ? golgelik(Y, p, X, Z) : alan(Y, p, X, Z);
+    for (const p of v.p) p[0] === 5 ? iskeleKur(Y, p.slice(1)) : p[0] > 8 && p[0] < 11 ? golgelik(Y, p, X, Z) : alan(Y, p, X, Z);
     for (const y of v.y) {
       const [k, w] = [y.k, y.w];
       serit(Y, y, X, Z, w, k === 2 ? 0.08 : k === 0 ? 0.12 : 0.1, k === 3 ? 4 : y.b ? 2 : k === 2 || y.c === 3 ? 3 : y.s > 2 ? 1 : y.s === 2 ? 0 : 2, y.b ? [1.75, 1.05, 0.78] : y.c ? KAPLAMA[y.c] : k === 2 ? 1.08 : 0.74, true); // bisiklet yolu uyduda turuncu görünüyor
@@ -499,6 +511,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
       for (const [, key, a, b] of yeni) { bekleyen++; al(key + ".json", "json").then((v) => sira.push([key, a, b, v])).catch((e) => console.error(e.message)).finally(() => bekleyen--); }
     }
     if (sira.length) kur(...sira.shift()); // karede en çok bir parça
+    yakinAgac(x, z);
     // Uzak ağaçlar çizilmez
     for (const t of parca.values()) if (t.agac) { const d = Math.hypot((t.i + 0.5) * T - x, (t.j + 0.5) * T - z); for (const m of t.agac) { m.visible = d < 950; m.castShadow = d < 420; } }
   }

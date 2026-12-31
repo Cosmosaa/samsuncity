@@ -1,0 +1,19 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Küçük model vitrini: oyunun tamamını açmadan tek tek modellere bakılır (az ekran kartı belleği ister)
+import * as THREE from "three";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { palmiyeKur, citKur } from "../src/palmiye.js";
+import * as agac from "../src/agac.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(960, 600); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.88; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(45, 1.6, 0.1, 500); s.background = new THREE.Color("#a9bccb");
+const g = new THREE.DirectionalLight("#ffe0b4", 4.1); g.position.set(-31, 28, 25); g.castShadow = true; g.shadow.mapSize.set(2048, 2048); Object.assign(g.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 }); g.shadow.normalBias = 0.03; s.add(g, new THREE.HemisphereLight("#c9d8e8", "#8f8268", 0.42));
+const t = await new HDRLoader().loadAsync("/varlik/gok_ikindi.hdr"); t.mapping = THREE.EquirectangularReflectionMapping; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.55;
+const z = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#6d7a48" })); z.receiveShadow = true; s.add(z);
+const koy = (l, m) => l.forEach((q) => { const i = new THREE.InstancedMesh(q.geo, q.mat, m.length); m.forEach(([x, zz, a = 0, b = 1], k) => i.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(x, 0, zz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(b, b, b)))); i.castShadow = i.receiveShadow = true; if (q.depth) i.customDepthMaterial = q.depth; s.add(i); });
+const P = palmiyeKur(); koy(P.yakin, [[0, 0], [5, -4, 2, 1.35], [-4, -3, 4, 0.75]]); koy(P.uzak, [[9, -4, 1]]);
+const boya = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); koy([{ geo: citKur(false), mat: boya }], [-4, -3, -2, -1, 0, 1].map((i) => [i * 2, 3])); koy([{ geo: citKur(true), mat: boya }], [2, 3, 4].map((i) => [i * 2, 3]));
+[agac.orman(3, 9), agac.kayisi(5, 6), agac.cam(4, 9), agac.yuvarlak(6, 5)].forEach((l, i) => koy(l.map((q) => ({ ...q, geo: q.far || q.geo })), [[-14 + i * 8, -40]]));
+window.rapor = P.yakin.concat(P.uzak).map((q) => (q.geo.index || q.geo.attributes.position).count / 3);
+window.bak = (p, h) => { c.position.set(...p); c.lookAt(...h); r.render(s, c); return r.getContext().isContextLost(); };
+setTimeout(() => (window.hazir = true), 1500);
+</script></body>

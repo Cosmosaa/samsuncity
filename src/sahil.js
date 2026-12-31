@@ -1,6 +1,7 @@
 // Donatı ve tramvay: lamba, tel direği, bank, şemsiye, palmiye, durak, mekân tabelaları ve OSM hattında giden tramvaylar
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { palmiyeKur, citKur } from "./palmiye.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
 async function model(ad, sirt) {
@@ -25,18 +26,6 @@ const lamba = () => mergeGeometries([R(sil(0.06, 0.1, 7.6), "#4b5157", 0, 3.8), 
 const direk = () => mergeGeometries([R(kutu(0.2, 7, 0.2), "#7e878d", 0, 3.5), R(sil(0.03, 0.03, 2.5, 6), "#7e878d", 0, 6.1, 1.2, Math.PI / 2), R(sil(0.02, 0.02, 2.4, 6), "#7e878d", 0, 6.55, 1.15, 1.2), R(kutu(36, 0.025, 0.025), "#23282b", 0, 5.75, 2.1), R(kutu(36, 0.02, 0.02), "#23282b", 0, 6.5, 2.1)]);
 const bank = () => { const l = []; for (let i = 0; i < 4; i++) l.push(R(kutu(1.8, 0.04, 0.1), "#8a5a34", 0, 0.45, -0.16 + i * 0.125)); for (let i = 0; i < 3; i++) l.push(R(kutu(1.8, 0.1, 0.035), "#8a5a34", 0, 0.6 + i * 0.13, -0.24 - i * 0.03)); for (const x of [-0.75, 0.75]) l.push(R(kutu(0.06, 0.45, 0.45), "#2c2f31", x, 0.22), R(kutu(0.06, 0.5, 0.05), "#2c2f31", x, 0.68, -0.28)); return mergeGeometries(l); };
 const semsiye = () => { const l = [R(sil(0.03, 0.03, 2.3, 6), "#d9d4c8", 0, 1.15)]; for (let i = 0; i < 8; i++) { const g = new THREE.BufferGeometry(), a = (i / 8) * 6.2832, b = ((i + 1) / 8) * 6.2832, q = 1.35; g.setAttribute("position", new THREE.Float32BufferAttribute([0, 2.45, 0, Math.sin(a) * q, 1.98, Math.cos(a) * q, Math.sin(b) * q, 1.98, Math.cos(b) * q], 3)); g.computeVertexNormals(); g.setAttribute("uv", new THREE.Float32BufferAttribute(6, 2)); l.push(R(g, i % 2 ? "#f6f2ea" : "#ffffff")); } for (const x of [-0.95, 0.95]) l.push(R(kutu(0.62, 0.05, 1.25), "#d2cfc6", x, 0.32, 0.35), R(kutu(0.62, 0.05, 0.72), "#d2cfc6", x, 0.5, -0.55, 0.6), R(kutu(0.5, 0.28, 0.05), "#c9c6bd", x, 0.15, 0.8), R(kutu(0.5, 0.28, 0.05), "#c9c6bd", x, 0.15, -0.2)); return mergeGeometries(l); };
-function palmiye() {
-  const l = [], H = 6.2; for (let i = 0; i < 9; i++) l.push(R(sil(0.17 - i * 0.006, 0.21 - i * 0.006, H / 9 + 0.02, 9), i % 2 ? "#6d5a45" : "#7c6850", Math.sin(i / 9) * 0.35, (i + 0.5) * (H / 9)));
-  for (let k = 0; k < 22; k++) {
-    const a = k * 2.399, dik = 1.05 - (k / 22) * 1.5, U = 2.7, p = [], n = 7; // yaprak: yay çizen sap, iki yanda dilimler
-    const nok = (t) => { const r = U * t; return [r * Math.cos(dik) * (1 - t * 0.12), H + 0.1 + r * Math.sin(dik) - t * t * 1.9]; };
-    for (let i = 0; i < n * 2; i++) { const t0 = 0.12 + (i / (n * 2)) * 0.88, [x0, y0] = nok(t0), [x1, y1] = nok(Math.min(1, t0 + 0.055)), g = 0.62 * Math.sin(Math.PI * Math.min(1, t0 * 0.85 + 0.12)) + 0.06; for (const s of [1, -1]) p.push(x0, y0, 0, x1, y1, 0, x1 + 0.3, y1 - 0.26, s * g); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); g.setAttribute("uv", new THREE.Float32BufferAttribute((p.length / 3) * 2, 2));
-    const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
-    l.push(R(g, ["#4f6b2c", "#5b7a33", "#456128"][k % 3], 0.3, 0, 0, 0, a));
-  }
-  return mergeGeometries(l);
-}
 const otobus = () => { const l = [R(kutu(3.6, 0.08, 1.5), "#3a4146", 0, 2.45), R(kutu(3.4, 1.9, 0.03), "#9db4bd", 0, 1.25, -0.68), R(kutu(0.03, 1.9, 1.2), "#9db4bd", -1.7, 1.25, -0.05), R(kutu(0.1, 1.95, 1.25), "#c9443a", 1.7, 1.25, -0.05), R(kutu(2.4, 0.06, 0.38), "#7a5233", -0.3, 0.5, -0.4)]; for (const x of [-1.7, 1.7]) for (const z of [-0.68, 0.6]) l.push(R(kutu(0.07, 2.42, 0.07), "#3a4146", x, 1.21, z)); l.push(R(sil(0.03, 0.03, 2.6, 6), "#7e878d", 2.4, 1.3, 0.4), R(kutu(0.5, 0.5, 0.04), "#1f5fa8", 2.4, 2.5, 0.4)); return mergeGeometries(l); };
 const cop = () => mergeGeometries([R(sil(0.22, 0.18, 0.62, 10), "#2f5a3c", 0, 0.55), R(sil(0.24, 0.24, 0.05, 10), "#23432d", 0, 0.88), R(sil(0.03, 0.03, 0.5, 6), "#333", 0, 0.2)]);
 const isik = () => mergeGeometries([R(sil(0.06, 0.08, 3.4), "#3b4146", 0, 1.7), R(kutu(0.32, 0.95, 0.24), "#16191b", 0, 3.5), R(sil(0.1, 0.1, 0.05, 12), "#3a0d0b", 0, 3.8, 0.14, Math.PI / 2), R(sil(0.1, 0.1, 0.05, 12), "#3d2f08", 0, 3.5, 0.14, Math.PI / 2), R(sil(0.1, 0.1, 0.05, 12), "#37e06a", 0, 3.2, 0.14, Math.PI / 2)]);
@@ -78,8 +67,9 @@ export async function sahilKur(scene, sehir) {
   const KLIMA = cokla(mKlima, 70); for (const m of KLIMA) m.castShadow = false;
   // Renk belleği baştan açılır: sonradan, gölgesiz bir karede açılırsa three.js onu karta bağlamıyor ve boyalı yüzler siyah kalıyor
   const renkAc = (m) => m.setColorAt(0, new THREE.Color(1, 1, 1));
-  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [palmiye(), cift, 260, 380], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [mMasa, 0, 24, 50], [tente(), kumas, 120, 240]].map(([g, m, n, uz]) => {
-    if (Array.isArray(g)) { const l = cokla(g, n); return { im: l[0], kardes: l.slice(1), n, uz }; }
+  const PALM = palmiyeKur(), demir = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
+  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [PALM.uzak, 0, 260, 520, PALM.yakin, 60], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [mMasa, 0, 24, 50], [tente(), kumas, 120, 240], [[{ geo: citKur(true), mat: demir }], 0, 420, 260, [{ geo: citKur(false), mat: demir }], 55]].map(([g, m, n, uz, yakin, ys]) => {
+    if (Array.isArray(g)) { const l = cokla(g, n); if (yakin) for (const m of l) m.castShadow = uz > 300; return { im: l[0], kardes: l.slice(1), n, uz, yk: yakin && cokla(yakin, 90), ys }; }
     const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; if (m === kumas) renkAc(im); scene.add(im); return { im, n, uz };
   });
   const BAL = [0, 1].map((k) => { const m = new THREE.InstancedMesh(balkonG(k), kumas, 1300); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; renkAc(m); scene.add(m); return m; }), BR = new THREE.Color();
@@ -97,8 +87,12 @@ export async function sahilKur(scene, sehir) {
     const l = TUR.map(() => []);
     for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push([u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
-      const q = l[k]; if (q.length > t.n) q.sort((a, b) => a[0] - b[0]); t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
-      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = k === 4 ? 0.8 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.45 : 1; t.im.setMatrixAt(i, M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
+      const q = l[k]; let yn = 0; if (t.yk || q.length > t.n) q.sort((a, b) => a[0] - b[0]);
+      if (t.yk) { while (yn < q.length && yn < 90 && q[yn][0] < t.ys) yn++; for (const m of t.yk) (m.count = yn), (m.visible = yn > 0); }
+      const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 ? 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b)); };
+      if (t.yk) { for (let i = 0; i < yn; i++) t.yk[0].setMatrixAt(i, yer(i)); t.yk[0].instanceMatrix.needsUpdate = true; q.splice(0, yn); }
+      t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
+      for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = 1; t.im.setMatrixAt(i, t.yk ? yer(i) : M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
       B1.setScalar(1); for (const q of t.kardes || []) (q.count = t.im.count), (q.visible = t.im.visible); t.im.instanceMatrix.needsUpdate = true; if (t.im.instanceColor) t.im.instanceColor.needsUpdate = true;
     });
   }

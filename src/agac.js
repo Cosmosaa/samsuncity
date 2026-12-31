@@ -53,9 +53,9 @@ function leafMaterial(tint, sway) {
       transformed.z += cos(uWind * 1.1 + faz) * esne * .6 + cos(uWind * 3.7 + position.x * 3.) * .025 * uc;`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n normal = normalize(vNormal);")
-      .replace("#include <map_fragment>", "#include <map_fragment>\n" + ALPHA)
+      .replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .55, .15))), diffuseColor.rgb, .74);\n" + ALPHA)
       .replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;",
-        "vec3 irradiance = (dotNL * .85 + .1 + vec3(1.05, 1., .45) * pow(saturate(dot(-geometryViewDir, directLight.direction)), 3.) * .7) * directLight.color;"));
+        "vec3 irradiance = (dotNL * .85 + .13 + vec3(1.05, 1., .45) * pow(saturate(dot(-geometryViewDir, directLight.direction)), 3.) * .7) * directLight.color;"));
   };
   mat.customProgramCacheKey = () => "agac" + sway;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42 });

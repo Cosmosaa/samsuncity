@@ -1,6 +1,6 @@
 // Derlenmiş oyunu sunar: node arac/sunucu.mjs  ->  http://localhost:4400
 // /gel/ yolları yalnız geliştirici modu içindir: ham karşılaştırma verisi ve elle girilen düzeltmeler (veri/duzeltme.json)
-import http from "http"; import fs from "fs"; import path from "path"; import zlib from "zlib";
+import http from "http"; import fs from "fs"; import path from "path"; import zlib from "zlib"; import { pipeline } from "stream";
 const KOK = path.resolve("dist"), DUZ = path.resolve("veri/duzeltme.json"), TUR = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg" };
 const oku = () => { try { return JSON.parse(fs.readFileSync(DUZ)); } catch (e) { if (e.code === "ENOENT") return { yol: {}, bina: {} }; throw e; } };
 const say = (v, a, b) => (typeof v === "number" && v >= a && v <= b ? v : undefined);
@@ -23,6 +23,8 @@ http.createServer((q, r) => {
   }
   const f = yol === "/gel/atakum.json" ? path.resolve("veri/gel/atakum.json") : path.join(KOK, yol === "/" ? "index.html" : yol);
   if ((yol !== "/gel/atakum.json" && !f.startsWith(KOK + path.sep)) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.writeHead(404).end();
-  const b = fs.readFileSync(f), u = path.extname(f), z = [".js", ".json", ".css", ".bin", ".html"].includes(u) && /gzip/.test(q.headers["accept-encoding"] || "");
-  r.writeHead(200, { "content-type": TUR[u] || "application/octet-stream", "cache-control": "no-cache", ...(z && { "content-encoding": "gzip" }) }).end(z ? zlib.gzipSync(b, { level: 4 }) : b);
+  // Dosya parça parça gönderilir: bellek azken büyük dosya sunucuyu düşürmesin
+  const u = path.extname(f), z = [".js", ".json", ".css", ".bin", ".html"].includes(u) && /gzip/.test(q.headers["accept-encoding"] || "");
+  r.writeHead(200, { "content-type": TUR[u] || "application/octet-stream", "cache-control": "no-cache", ...(z ? { "content-encoding": "gzip" } : { "content-length": fs.statSync(f).size }) });
+  const bitti = (e) => { if (e && e.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(yol, e.message); }; z ? pipeline(fs.createReadStream(f), zlib.createGzip({ level: 4 }), r, bitti) : pipeline(fs.createReadStream(f), r, bitti);
 }).listen(4400, "127.0.0.1", () => console.log("http://localhost:4400"));

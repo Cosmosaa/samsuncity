@@ -6,14 +6,17 @@ const SAY = { bina: 12, yol: 10 };
 let cizici; /** Dokular doğrudan bu çiziciye yüklenir; sehirKur'dan önce çağrılır */
 export const ciziciVer = (r) => (cizici = r);
 /** Büyük katmanlar: her görsel tek başına açılıp ekran kartına konur, ana bellekte birikmez. src: adres listesi ya da alt alta dizilmiş tek görsel */
-export async function buyukKatman(src, N, W, H, renk = true, sarma = THREE.RepeatWrapping) {
+// ?bol=4: yalnız sınama içindir, başka bir oyun penceresi açıkken ekran kartı belleğine sığmak için kaplamaları küçültür
+const BOL = Math.max(1, Number(new URLSearchParams(location.search).get("bol")) || 1);
+export async function buyukKatman(src, N, W0, H0, renk = true, sarma = THREE.RepeatWrapping) {
+  const W = W0 / BOL, H = H0 / BOL;
   const t = new THREE.DataArrayTexture(null, W, H, N); t.source.dataReady = false;
   Object.assign(t, { colorSpace: renk ? THREE.SRGBColorSpace : THREE.NoColorSpace, wrapS: THREE.RepeatWrapping, wrapT: sarma, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 16, needsUpdate: true });
   cizici.initTexture(t); const gl = cizici.getContext(), id = cizici.properties.get(t).__webglTexture;
   const koy = (i, r) => { cizici.state.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, r); r.close(); };
-  const oku = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }, sec = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
+  const oku = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }, sec = { colorSpaceConversion: "none", premultiplyAlpha: "none", ...(BOL > 1 && { resizeWidth: W, resizeHeight: H }) };
   if (Array.isArray(src)) for (let i = 0; i < N; i++) koy(i, await createImageBitmap(await oku(src[i]), sec));
-  else { const b = await oku(src); for (let i = 0; i < N; i++) koy(i, await createImageBitmap(b, 0, i * H, W, H, sec)); }
+  else { const b = await oku(src); for (let i = 0; i < N; i++) koy(i, await createImageBitmap(b, 0, i * H0, W0, H0, sec)); }
   cizici.state.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); return t;
 }
 /** Alt alta dizilmiş kareleri doku dizisine çevirir; satır satır okunur ki bellek şişmesin */
@@ -65,7 +68,7 @@ export async function diziMalzeme(kind, extra = {}) {
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = kb.b;").replace("#include <metalnessmap_fragment>", bina ? "float metalnessFactor = camlik * .35 * (1. - odaVar);" : "float metalnessFactor = 0.;").replace("#include <emissivemap_fragment>", bina ? "totalEmissiveRadiance += odaRenk;" : "")
       .replace("#include <normal_fragment_maps>", bina ? "vec2 ek = kb.rg * 2. - 1.004; normal = egim(normal, ek * mix(.3, 1., smoothstep(.3, .65, length(ek))));" : "normal = egim(normal, kb.rg * 2. - 1.004);");
   };
-  m.userData.renk = renk;
+  m.userData.renk = renk; m.userData.kab = kab;
   m.customProgramCacheKey = () => "dizi-" + kind;
   return m;
 }
