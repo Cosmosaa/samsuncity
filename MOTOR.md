@@ -72,3 +72,5 @@ Test tarayıcısı `../yayla-kupasi/.arac/cek.mjs` dosyasıdır; testler 4400 ka
 - `arac/isletme.mjs` ad eleme kalıpları Samsun kayıtlarına bakılarak yazıldı; yeni şehirde `veri/rapor/isletme.json` gözden geçirilmeli.
 - Tramvay aracı Samsun'unkine benzetildi.
 - Kaynak ve lisans yazıları (`README.md`, `veri/KAYNAKLAR.md`) yeni şehirle birlikte gider, silinmemeli.
+
+Deniz `src/deniz.js` içindedir: saydam sığ su, kıyıya yürüyen dalga, araç ve yaya izi, sıçrama ve gürültüden üretilen deniz sesi. Yeni şehirde ayar istemez, derinliği haritanın yükseklik ızgarasından okur. Sınamak için `arac/klip.mjs suda,sudayan bak`.

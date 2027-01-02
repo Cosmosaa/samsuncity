@@ -13,7 +13,7 @@ export function surus(sehir, canli) {
     if (gir.gaz) iv += ileri < -0.5 ? 11 : 6.4 * Math.max(0, 1 - v / azami);
     if (gir.fren) iv -= ileri > 0.5 ? 11 : 4.2 * Math.max(0, 1 - v / 9);
     if (gir.el) iv -= Math.sign(ileri) * Math.min(9, v * 6);
-    iv -= egim * 6 + ileri * ((asfalt ? 0.018 : 0.12) + suDer * 2.4) + Math.sign(ileri) * Math.min(0.5, v);
+    iv -= egim * 6 + ileri * ((asfalt ? 0.018 : 0.12) + suDer * 1.2) + Math.sign(ileri) * Math.min(0.5, v);
     ileri += iv * dt;
     if (!gir.gaz && !gir.fren && Math.abs(ileri) < 0.35 && Math.abs(egim) < 0.35) ileri = 0;
     yan *= Math.exp(-dt * ((gir.el ? 1.6 : 8.5 * tut) + suDer * 3.5));
