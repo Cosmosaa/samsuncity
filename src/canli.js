@@ -168,7 +168,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
           for (; s < L - 5; s += 5.6 + (R() < (sahil ? 0.12 : 0.28) ? R() * 30 : R() * 1.3)) {
             if (R() < (sahil ? 0.12 : 0.22)) continue;
             if (sahil && bosta(ax + dx * s)) continue;
-            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = sahil && bulvarda(ax + dx * s) ? 2.35 : y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
+            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = sahil && bulvarda(ax + dx * s) ? sehir.M.bulvar.find((b) => ax + dx * s > b.x[0] && ax + dx * s < b.x[1]).parkD ?? 2.35 : y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
             if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3) || (sahil && t.veri.a.some((v, q) => q % 3 === 0 && Math.hypot(v + y.X - x, t.veri.a[q + 1] + y.Z - z) < 1.7))) continue;
             const a = giydir(R, { tip: sec(R, AGIR.slice(0, sahil && bulvarda(ax + dx * s) ? 8 : 10)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
             otur(a, 1); l.push(a);
@@ -178,7 +178,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
       }
     }
     // Yola açılı park cebi: burunları yola dönük
-    for (const b of sehir.M.bulvar || []) for (const [x0, z0, x1, z1] of b.otopark || []) { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L; for (let s = 1.5; s < L; s += 2.85) { const x = x0 + ux * s, z = z0 + uz * s; if (Math.floor(x / T) !== t.i || Math.floor(z / T) !== t.j || R() < 0.12) continue; const a = giydir(R, { tip: sec(R, AGIR.slice(0, 7)), x, z, park: true }); a.yon = Math.atan2(uz, -ux) + 0.3 + (R() - 0.5) * 0.06; otur(a, 1); l.push(a); } }
+    for (const b of sehir.M.bulvar || []) for (const [x0, z0, x1, z1, bos = 0.12] of b.otopark || []) { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L; for (let s = 1.5; s < L; s += 2.85) { const x = x0 + ux * s, z = z0 + uz * s; if (Math.floor(x / T) !== t.i || Math.floor(z / T) !== t.j || R() < bos) continue; const a = giydir(R, { tip: sec(R, AGIR.slice(0, 7)), x, z, park: true }); a.yon = Math.atan2(uz, -ux) + 0.3 + (R() - 0.5) * 0.06; otur(a, 1); l.push(a); } }
     // Refüje park edilmez; komşu parçadan taşan refüj de sayılır
     const komsu = [...sehir.parca.values()].filter((q) => q !== t && q.veri && Math.abs(q.i - t.i) < 2 && Math.abs(q.j - t.j) < 2);
     park.set(key, l.filter((a) => ![t, ...komsu].some((q) => refujde(a, q))));
@@ -258,7 +258,7 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   /** Şerit: çift yönlüde sağ yarı, tek yönlüde şeritlerden biri */
   function hedef(a) {
     const w = a.y0.w; let o = a.y0.o ? (a.serit < 0.5 && w > 5.5 ? -w * 0.22 : w * 0.22) : w * 0.25;
-    if (a.y0.o && sehir.M.bulvar?.length && /^Adnan Menderes/.test(sehir.M.adlar[a.y0.n] || "")) for (const b of sehir.M.bulvar) { const k = THREE.MathUtils.clamp(Math.min(a.px - b.x[0], b.x[1] - a.px) / 25 + 1, 0, 1); o += (-1.2 * Math.sign(-a.ux || 1) - o) * k; }
+    if (a.y0.o && sehir.M.bulvar?.length && /^Adnan Menderes/.test(sehir.M.adlar[a.y0.n] || "")) for (const b of sehir.M.bulvar) { const k = THREE.MathUtils.clamp(Math.min(a.px - b.x[0], b.x[1] - a.px) / 25 + 1, 0, 1); o += ((b.akis ?? -1.2) * Math.sign(-a.ux || 1) - o) * k; }
     a.hx = a.px - a.uz * o; a.hz = a.pz + a.ux * o;
   }
   function konum(a) { const t = AM.tip[a.tip], L = t.on - t.arka, k = -t.arka / L; a.yon = Math.atan2(a.fx - a.ax, a.fz - a.az); a.x = a.ax + (a.fx - a.ax) * k; a.z = a.az + (a.fz - a.az) * k; }

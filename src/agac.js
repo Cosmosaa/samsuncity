@@ -5,7 +5,17 @@ import { rng, material, wind } from "./ortak.js";
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 // dal_renk.jpg hücreleri (4x2)
-export const DAL = { kavak: 0, sari: 1, kayisi: 2, dar: 3, sogut: 4, igde: 5, asma: 6, bozkir: 7 };
+export const DAL = { kavak: 0, sari: 1, kayisi: 2, dar: 3, sogut: 4, igde: 5, asma: 6, bozkir: 7, igne: 1, igne2: 6 }; // 1 ve 6. hücreye taramalar yerine çam iğnesi çizilir
+
+/** Çam sürgünü: sap, yan sürgünler ve ikişerli uzun iğneler. Hücrenin sapı alt ortada (v0), ucu yukarıda */
+function igneCiz(data, W, hx, hy, tohum) {
+  const S = 512, c = document.createElement("canvas"); c.width = c.height = S; const k = c.getContext("2d", { willReadFrequently: true }), r = rng(tohum), surgun = [[256, 2, 256, 440, 1]];
+  for (let i = 0; i < 6; i++) { const y = 60 + i * 62, s = i % 2 ? 1 : -1, L = (200 - i * 16) * (0.8 + r() * 0.35), a = 0.75 + r() * 0.3; surgun.push([256, y, 256 + s * Math.sin(a) * L, y + Math.cos(a) * L, 0.6]); }
+  k.lineCap = "round"; for (const [x0, y0, x1, y1, e] of surgun) { k.strokeStyle = "#5b4634"; k.lineWidth = 7 * e; k.beginPath(); k.moveTo(x0, y0); k.lineTo(x1, y1); k.stroke(); }
+  const igne = []; for (const [x0, y0, x1, y1, e] of surgun) { const L = Math.hypot(x1 - x0, y1 - y0), ya = Math.atan2(x1 - x0, y1 - y0), n = e === 1 ? 62 : 46; for (let i = 0; i < n; i++) { const t = e === 1 ? 0.78 + 0.22 * r() : 0.68 + 0.32 * r(), a = ya + (r() - 0.5) * 2 * (e === 1 ? 1.15 : 1.35), u = 58 + r() * 40; igne.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, a, u, r()]); } }
+  igne.sort((p, q) => p[4] - q[4]); for (const [x, y, a, u, q] of igne) { const l = 0.6 + q * 1.05; k.strokeStyle = `rgb(${(72 * l + 8) | 0},${(90 * l + 9) | 0},${(54 * l + 8) | 0})`; k.lineWidth = 2.3; k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x + Math.sin(a) * u * 0.55, y + Math.cos(a) * u * 0.55, x + Math.sin(a + 0.12) * u, y + Math.cos(a + 0.12) * u - 4); k.stroke(); }
+  const px = k.getImageData(0, 0, S, S).data; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = (y * S + x) * 4, b = ((hy + y) * W + hx + x) * 4, v = x < 3 || x > S - 4 || y > S - 4 ? 0 : px[a + 3]; if (px[a + 3] > 8) { data[b] = px[a]; data[b + 1] = px[a + 1]; data[b + 2] = px[a + 2]; } else { data[b] = 58; data[b + 1] = 74; data[b + 2] = 40; } data[b + 3] = v; }
+}
 
 // Renk ve saydamlık tek dokuda birleşir: her yaprak pikselinde tek okuma
 let sheetMap;
@@ -27,6 +37,7 @@ function atlas() {
       if (k) for (let n = 0; n < px.length; n += 4) data[n + 3] = px[n + 1];
       else data.set(px);
     });
+    igneCiz(data, W, 512, 512, 7); igneCiz(data, W, 1024, 0, 19);
     sheetMap.needsUpdate = true;
   }).catch(() => {
     // Görsel gelmezse ağaçlar çıplak kalmasın: düz yeşil yaprak
@@ -37,8 +48,10 @@ function atlas() {
 }
 
 // Uzakta küçülen görselde yapraklar incelip kaybolmasın
-const ALPHA = `vec2 yb = fwidth(vMapUv) * vec2(2048., 1024.);
-  diffuseColor.a *= (1. + max(0., log2(max(yb.x, yb.y))) * .13);`;
+// Çam iğnesi hücrelerinde büyütme az: yoksa iğneler birleşip geniş yaprağa döner
+const IGNE = `float igne = step(.25, vMapUv.x) * step(vMapUv.x, .5) * step(.5, vMapUv.y) + step(.5, vMapUv.x) * step(vMapUv.x, .75) * step(vMapUv.y, .5);
+`, ALPHA = `vec2 yb = fwidth(vMapUv) * vec2(2048., 1024.);
+  diffuseColor.a *= (1. + max(0., log2(max(yb.x, yb.y))) * mix(.13, .02, igne));`;
 
 /** Yaprak: güneş arkadan vurunca içinden sarı-yeşil ışık geçer, uçları rüzgârda oynar. */
 function leafMaterial(tint, sway) {
@@ -53,7 +66,7 @@ function leafMaterial(tint, sway) {
       transformed.z += cos(uWind * 1.1 + faz) * esne * .6 + cos(uWind * 3.7 + position.x * 3.) * .025 * uc;`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n normal = normalize(vNormal);")
-      .replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .55, .15))), diffuseColor.rgb, .74);\n" + ALPHA)
+      .replace("#include <map_fragment>", IGNE + THREE.ShaderChunk.map_fragment.replace("texture2D( map, vMapUv )", "texture2D( map, vMapUv, igne * -2. )") + "\n diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .55, .15))), diffuseColor.rgb, .74);\n" + ALPHA)
       .replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;",
         "vec3 irradiance = (dotNL * .85 + .13 + vec3(1.05, 1., .45) * pow(saturate(dot(-geometryViewDir, directLight.direction)), 3.) * .7) * directLight.color;"));
   };
@@ -99,7 +112,7 @@ function tube(out, limb, sides, skip) {
   });
 }
 
-const TRIM = [[0.35,0.8,0.61],[0.25,1,0.39],[0.2,0.95,0.42],[0.05,0.8,0.58],[0.05,0.5,0.89],[0.5,0.95,0.57],[1,1,1],[1,1,1]];
+const TRIM = [[0.35,0.8,0.61],[1,1,1],[0.2,0.95,0.42],[0.05,0.8,0.58],[0.05,0.5,0.89],[0.5,0.95,0.57],[1,1,1],[1,1,1]];
 
 /** Yapraklı uç: hafif sarkan, iki boğumlu kart. Işığı tacın dışına bakan yüz gibi alır. */
 function spray(out, c, grow, mid, size, dark, steps) {
@@ -258,7 +271,37 @@ export const cam = (seed, height) => grow(seed, {
     { n: 26, from: 0.24, to: 0.99, angle: 1.15, r: height * 0.007, up: 0.35, bend: 0.12, len: (t) => height * 0.3 * (1.12 - t) + 0.35 },
     { n: 4, from: 0.35, angle: 0.75, r: 0.014, up: 0.3, len: (t) => height * 0.075 },
   ],
-  leaf: { cell: [DAL.dar, DAL.igde], per: 5, from: 0.1, along: 1.1, size: height * 0.085, droop: 0.05, also: 1, every: 2 }, tint: [0.62, 0.86, 0.5],
+  leaf: { cell: [DAL.igne, DAL.igne2], per: 5, from: 0.1, along: 1.1, size: height * 0.1, droop: 0.05, also: 1, every: 2 }, tint: [1, 1, 1],
+});
+
+/** Sahil karaçamı: uzun, hafif yatık çıplak gövde, üstte kat kat düzensiz iğne yastıkları */
+export const karacam = (seed, height) => grow(seed, {
+  height: height * 0.95, radius: height * 0.019, lean: 0.2, wob: 0.045, bark: "#8c7f74", dark: 0.42,
+  tiers: [
+    { n: 19, from: 0.36, to: 0.99, angle: 1.2, r: height * 0.0085, up: 0.45, bend: 0.2, len: (t) => height * (0.13 + 0.17 * Math.sin(Math.min(1, (t - 0.3) * 1.9) * 2.4)) },
+    { n: 6, from: 0.35, angle: 0.8, r: 0.018, up: 0.4, bend: 0.18, len: () => height * 0.085 },
+  ],
+  leaf: { cell: [DAL.igne, DAL.igne2], per: 9, from: 0.1, along: 1, size: height * 0.088, droop: 0.04, also: 2, every: 2 }, tint: [0.72, 0.82, 0.82],
+});
+
+/** Fıstık çamı: alçaktan ayrılan kalın dallar, geniş ve sık yuvarlak taç */
+export const fistik = (seed, height) => grow(seed, {
+  height: height * 0.5, radius: height * 0.03, lean: 0.24, wob: 0.07, bark: "#8c7a6c", dark: 0.42,
+  tiers: [
+    { n: 9, from: 0.5, angle: 0.95, r: height * 0.014, up: 0.5, bend: 0.14, len: (t) => height * 0.46 * (1.15 - t * 0.2) },
+    { n: 8, from: 0.25, angle: 0.8, r: 0.022, up: 0.35, bend: 0.15, len: () => height * 0.16 },
+  ],
+  leaf: { cell: [DAL.igne, DAL.igne2], per: 10, from: 0.1, along: 0.9, size: height * 0.125, droop: 0.05, also: 2, every: 3 }, tint: [0.9, 1, 0.82],
+});
+
+/** Alçak sahil çamı: rüzgârla eğilmiş kısa gövde, yere yakın dağınık dallar */
+export const alcakCam = (seed, height) => grow(seed, {
+  height: height * 0.9, radius: height * 0.02, lean: 0.3, wob: 0.07, bark: "#87786a", dark: 0.46,
+  tiers: [
+    { n: 20, from: 0.24, to: 0.98, angle: 1.1, r: height * 0.009, up: 0.5, bend: 0.16, len: (t) => height * 0.34 * (1.2 - t * 0.85) },
+    { n: 5, from: 0.35, angle: 0.75, r: 0.014, up: 0.35, len: () => height * 0.15 },
+  ],
+  leaf: { cell: [DAL.igne, DAL.igne2], per: 8, from: 0.15, along: 1.1, size: height * 0.14, droop: 0.04, also: 1, every: 2 }, tint: [0.88, 0.98, 0.88],
 });
 
 /** Yuvarlak taçlı cadde ağacı: ince düz gövde, top gibi sık taç */

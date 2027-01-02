@@ -42,6 +42,12 @@ Küçük bir alanla başla (3 x 3 km), sonra kutuyu büyüt.
 
 Bulvar kesiti (`veri/uydu-okuma.json` > `sahil.bulvar`, çizen `src/bulvar.js`): yeni bir sahil bölümü için listeye bir kayıt eklenir. `yol` ve `bisiklet` OSM hat numarası, `x` aralık; palmiye ve lamba `[x0, x1, yoldan uzaklık, aralık]`. Park bandı, bisiklet yolu, beton set ve trafiğin şeridi kendiliğinden kurulur. `arac/harita.mjs` yeniden çalıştırılır. Tek tek direk, bariyer, büfe ve çam `oge`, geniş yapraklı ağaç `agac` listesine yazılır. Karşılaştırma karesi: `arac/sokak-bak.mjs`.
 
+Kendi kesiti olan bölüm (`serit` alanı varsa): `serit: [[x0, x1, d0, d1, doku, yükseklik]]` (doku: arnavut, parke, tugla, kuru, camalti, mavi, griyol; d yoldan denize metre, kara tarafı eksi). `bordur`, `demir` (sarı park demiri), `tas` (taş baba), `palmiye`, `palmKisa`, `bisUzak` (bisiklet yolunun ölçülen uzaklığı), `agac: [x, d, boy, tür]` ya da `[[X,Z], boy, tür]` (tür 300 karaçam, 400 fıstık çamı, 500 alçak sahil çamı, 600 çınar). Hesapla konan kaldırım bu bölümde kalkar. `tabelasiz`: adı ön yapının tabelasında yazan işletmeler.
+
+Ön yapılar `oge` listesindedir: `["lokanta", [A, B], derinlik, yükseklik, ayar]` içi görünen camlı salon kurar (`src/salon.js`; çatı, tente, tabela, saksı, masa). Bina ön yüzü için `onyuz.kat` türlerine `panjur` ve yarım balkon (`yarim`), ayrıca `alinlik` (beşik çatı) ve `tabela` eklendi.
+
+Karşılaştırma: sokak görünümüyle aynı noktadan oyunu `arac/sokak-bak.mjs` çeker; `arac/bulvar-test.mjs <bölüm no>` bölümü sınar.
+
 Üç boyutlu ön yüz (`veri/cephe/<ilçe>.json` > `onyuz`, çizen `src/onyuz.js`): kat kat `bant` (boydan cam), `balkon`, `dikme` (ahşap) ve `tente`. Biçimi dosyanın başında.
 
 `cephe` oranı `[tür, pay, en az metre, en çok metre]`. Türler `src/doku.js` ve `arac/yuzey.html` içinde; 12 tuğla, 13 ahşap, 14 mozaik.

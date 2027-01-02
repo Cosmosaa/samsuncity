@@ -109,7 +109,7 @@ export async function sahilKur(scene, sehir) {
     TUR.forEach((t, k) => {
       const q = l[k]; let yn = 0; if (t.yk || q.length > t.n) q.sort((a, b) => a[0] - b[0]);
       if (t.yk) { while (yn < q.length && yn < 90 && q[yn][0] < t.ys) yn++; for (const m of t.yk) (m.count = yn), (m.visible = yn > 0); }
-      const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 || k === 15 ? yon >= 100 ? yon - 100 : 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon >= 100 ? X * 3.7 + Z : yon), B1.setScalar(b)); };
+      const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 || k === 15 ? yon >= 100 ? yon - 100 : yon >= 90 ? 0.88 + (yon - 90) * 0.03 : 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon >= 100 ? X * 3.7 + Z : yon), B1.setScalar(b)); };
       if (t.yk) { for (let i = 0; i < yn; i++) t.yk[0].setMatrixAt(i, yer(i)); t.yk[0].instanceMatrix.needsUpdate = true; q.splice(0, yn); }
       t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
       for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = 1; t.im.setMatrixAt(i, t.yk ? yer(i) : M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, q[i][4] || TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }

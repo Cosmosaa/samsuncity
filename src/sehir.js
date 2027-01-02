@@ -4,7 +4,7 @@ import { tabelaRenk, cerceve } from "./isyeri.js";
 import { ilceKur, xz, SEHIR } from "./ilce.js";
 import { diziMalzeme, KUM } from "./doku.js";
 import { doku, rng } from "./ortak.js";
-import { orman, kayisi, cam, yuvarlak } from "./agac.js";
+import { orman, kayisi, cam, yuvarlak, karacam, fistik, alcakCam } from "./agac.js";
 
 const al = (yol, tur) => fetch(`/harita/${yol}`).then((r) => { if (!r.ok) throw new Error(yol + " " + r.status); return r[tur](); });
 // İlçe kuralları (sıva ve süs renkleri, klima, bahçe...) ilce/*.json, fotoğraftan işlenen binalar veri/cephe/*.json
@@ -449,16 +449,16 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
   }
 
   // ---- Ağaçlar ----
-  const turler = [orman(3, 9), orman(8, 7), kayisi(5, 6), cam(4, 9), cam(9, 7), yuvarlak(6, 5), yuvarlak(11, 5), orman(21, 10), yuvarlak(17, 6)].map((l) => l.map((q) => ({ yakin: q.geo, geo: q.far || q.geo, mat: q.mat, depth: q.depth, shadow: q.shadow })));
+  const turler = [orman(3, 9), orman(8, 7), kayisi(5, 6), cam(4, 9), cam(9, 7), yuvarlak(6, 5), yuvarlak(11, 5), orman(21, 10), yuvarlak(17, 6), karacam(13, 11), karacam(29, 10), fistik(23, 7), alcakCam(31, 3.4)].map((l) => l.map((q) => ({ yakin: q.geo, geo: q.far || q.geo, mat: q.mat, depth: q.depth, shadow: q.shadow })));
   const BOYLAR = turler.map((t) => Math.max(...t.map((q) => { q.geo.computeBoundingBox(); return q.geo.boundingBox.max.y; })));
   /** Ağacın konumundan gelen yeşil tonu: kimi sarıya, kimi koyuya çalar */
   const YES = new THREE.Color(), yesil = (x, z) => { const a = Math.abs(Math.sin(x * 3.17 + z * 1.91) * 9301.7) % 1, b = (a * 53.7) % 1, l = 0.8 + b * 0.38; return YES.setRGB(l * (0.9 + a * 0.28), l * (0.97 + a * 0.06), l * (1.05 - a * 0.25)); };
   function agaclar(kok, a, X, Z, r) {
     const l = turler.map(() => []), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion();
     for (let i = 0; i < a.length; i += 3) {
-      const kodT = a[i + 2] >= 200 ? 2 : a[i + 2] >= 100 ? 1 : 0, bo = a[i + 2] - kodT * 100, zr = r();
-      const olcu = bo >= 3, h1 = Math.abs(Math.sin(a[i] * 12.99 + a[i + 1] * 78.23) * 43758.5) % 1, h2 = (h1 * 97.3) % 1, h3 = (h1 * 631.7) % 1; let tk = kodT === 1 ? 3 + ((zr * 2) | 0) : kodT === 2 ? 5 + ((zr * 2) | 0) : bo > 6 && zr < 0.3 ? 3 + ((zr * 6.6) | 0) : bo < 6.5 && zr > 0.55 ? 5 + ((zr * 20) | 0) % 2 : ((zr * 37) | 0) % 3; if (tk === 0 && h1 < 0.45) tk = 7; else if (tk > 4 && tk < 7 && h1 < 0.4) tk = 8; const s = olcu ? bo / BOYLAR[tk] : (bo === 2 ? 1.15 : 0.8) + r() * 0.5; // 3 ve üstü: uydudan ölçülen metre
-      l[tk].push(M4.clone().compose(new THREE.Vector3(a[i], yer(a[i] + X, a[i + 1] + Z), a[i + 1]), Q.setFromEuler(new THREE.Euler((h2 - 0.5) * 0.11, r() * 6.28, (h3 - 0.5) * 0.11)), new THREE.Vector3((olcu ? s * 1.3 : s) * (0.82 + h2 * 0.36), olcu ? s * (0.93 + h3 * 0.14) : s * (0.9 + r() * 0.25), (olcu ? s * 1.3 : s) * (0.82 + h3 * 0.36)))); // her ağacın eni, eğimi ve yeşili farklı
+      const kodT = Math.min(6, (a[i + 2] / 100) | 0), bo = a[i + 2] - kodT * 100, zr = r();
+      const olcu = bo >= 3, h1 = Math.abs(Math.sin(a[i] * 12.99 + a[i + 1] * 78.23) * 43758.5) % 1, h2 = (h1 * 97.3) % 1, h3 = (h1 * 631.7) % 1; let tk = kodT === 3 ? (h1 < 0.5 ? 9 : 10) : kodT === 4 ? 11 : kodT === 5 ? 12 : kodT === 6 ? 7 : kodT === 1 ? 3 + ((zr * 2) | 0) : kodT === 2 ? 5 + ((zr * 2) | 0) : bo > 6 && zr < 0.3 ? 3 + ((zr * 6.6) | 0) : bo < 6.5 && zr > 0.55 ? 5 + ((zr * 20) | 0) % 2 : ((zr * 37) | 0) % 3; if (tk === 0 && h1 < 0.45) tk = 7; else if (tk > 4 && tk < 7 && h1 < 0.4) tk = 8; const s = olcu ? (bo / BOYLAR[tk]) * (kodT > 2 && kodT < 5 ? 0.88 : 1) : (bo === 2 ? 1.15 : 0.8) + r() * 0.5; // 3 ve üstü: uydudan ölçülen metre
+      l[tk].push(M4.clone().compose(new THREE.Vector3(a[i], yer(a[i] + X, a[i + 1] + Z), a[i + 1]), Q.setFromEuler(new THREE.Euler((h2 - 0.5) * (kodT === 5 ? 0.42 : 0.11), r() * 6.28, (h3 - 0.5) * (kodT === 5 ? 0.42 : 0.11))), new THREE.Vector3((olcu && kodT < 3 ? s * 1.3 : s) * (0.82 + h2 * 0.36), olcu ? s * (0.93 + h3 * 0.14) : s * (0.9 + r() * 0.25), (olcu && kodT < 3 ? s * 1.3 : s) * (0.82 + h3 * 0.36)))); // her ağacın eni, eğimi ve yeşili farklı
     }
     const out = [], yakin = (out.yakin = []);
     turler.forEach((t, k) => { const mm = []; l[k].forEach((x, i) => yakin.push({ x: x.elements[12] + X, z: x.elements[14] + Z, X, Z, k, i, M: x, mm })); if (l[k].length) for (const q of t) {
@@ -491,6 +491,7 @@ export async function sehirKur(scene, { yari = 3, golge = true } = {}) {
     IL = ilceBul(X + T / 2, Z + T / 2).gorunum; t.balkon = []; t.klima = []; cepheIsle(v, X, Z);
     yolDuzen = []; for (const y of v.y) if (y.k < 2) for (let q = 2; q < y.p.length; q += 2) yolDuzen.push([y.p[q - 2], y.p[q - 1], y.p[q], y.p[q + 1], y.w / 2]);
     binaDuzen = v.b; alanDuzen = v.p.filter((q) => q[0] !== 4 && q[0] < 9); const rb = rng(i * 331 + j * 7541 + 5);
+    for (const b of M.bulvar || []) if (b.tabelasiz) v.s = (v.s || []).filter((s) => !b.tabelasiz.includes(M.adlar[s[5]])); // adı sokak görünümünden çizilen ön yapıda yazan işletmeler
     for (const q of v.s || []) q.serit = null;
     for (const b of v.b) bina(B, b, r, v.s || [], X, Z, t.balkon, t.klima);
     if (IL.binaEtegi) for (const b of v.b) { etek(Y, Array.from({ length: (b.length - 5) / 2 }, (_, q) => [b[5 + q * 2], b[6 + q * 2]]), X, Z); if (b[0] % 10 < 2 && b[1] > 5 && !b.oz && IL.onBahce) bahce(B, Y, b, X, Z, rb, v.s || []); }

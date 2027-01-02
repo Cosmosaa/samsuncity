@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rng, wind, doku } from "./ortak.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-const H = 4.2; // gövde boyu; ağaç başına ölçekle 2,7-6 m olur
+let H = 4.2; // gövde boyu; ağaç başına ölçekle 2,7-6 m olur. Sahildeki uzun boylularda 5,7
 const renk = (c) => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 const YESIL = [renk("#66803a"), renk("#587432"), renk("#738a45")], UC = renk("#a9a063"), OLU = [renk("#a08457"), renk("#8a6e47"), renk("#b39a6b")], SAP = renk("#8b9150"), LIF = [renk("#6b4b33"), renk("#7d5a3d"), renk("#583d2a")];
 
@@ -33,7 +33,7 @@ function tepe(tohum, dilim, seyrek, etek) {
     const ac = inis ? 0.5 : olu ? 0.95 : 2.25, h = (ac / dilim) * 1.04, katla = olu ? 0.55 : 0.2, tab = olu ? OLU[(r() * 3) | 0] : YESIL[(r() * 3) | 0], kuru = olu ? 1 : r() < 0.25 ? 0.75 : 0.35;
     const nok = (w, m, kal, sark) => { const v = son.clone().addScaledVector(k, Math.cos(w) * m).addScaledVector(yan, Math.sin(w) * m).addScaledVector(ust, Math.abs(Math.sin(w)) * m * katla + kal); v.y -= sark; return v; };
     for (let i = 0; i < dilim; i++) {
-      const w = -ac + (i + 0.5) * 2 * h / 1.04, L = R * (0.8 + 0.2 * Math.cos(w * 0.75)) * (0.9 + r() * 0.16), dw = (r() - 0.5) * h * 0.7, sk = (olu ? 0.1 : 0.12 + r() * 0.2) * R;
+      const w = -ac + (i + 0.5) * 2 * h / 1.04, L = R * (0.8 + 0.2 * Math.cos(w * 0.75)) * (0.9 + r() * 0.16), dw = (r() - 0.5) * h * 0.7, sk = (olu ? 0.1 : (etek ? 0.3 : 0.12) + r() * 0.2) * R;
       const nl = ust.clone().addScaledVector(yan, -0.5), nr = ust.clone().addScaledVector(yan, 0.5), A = nok(w, 0.03, 0, 0), t1 = ton * (0.86 + r() * 0.26), c0 = kar(tab, SAP, 0.25, t1 * 0.75), c1 = kar(tab, tab, 0, t1), c2 = kar(tab, olu ? OLU[2] : UC, kuru, t1), s1 = 0.35, s2 = 0.7;
       const Bl = nok(w - h, L * 0.5, 0, sk * 0.06), Br = nok(w + h, L * 0.5, 0, sk * 0.06), Dl = nok(w - h * 0.42 + dw * 0.5, L * 0.8, 0, sk * 0.42), Dr = nok(w + h * 0.42 + dw * 0.5, L * 0.8, 0, sk * 0.42), E = nok(w + dw, L * 1.06, 0, sk * 1.25);
       if (ince) { // parmaklar ortasından katlı: ışık iki yüzde farklı kırılır
@@ -44,11 +44,11 @@ function tepe(tohum, dilim, seyrek, etek) {
       } else { const q = yn(ust); uc(A, Bl, Br, q, q, q, c0, c1, c1, 0.2, s1, s1); uc(Bl, E, Br, q, q, q, c1, c2, c1, s1, 1, s1); }
     }
   };
-  const canli = seyrek ? 22 : 34, kuruS = seyrek ? 9 : 17;
-  for (let i = 0; i < canli; i++) { const t = i / canli; yaprak(i * 2.39996 + r() * 0.3, 1.42 - t * 1.75 + (r() - 0.5) * 0.16, 0.75 + 0.45 * Math.sin(0.5 + t * 2), (0.78 + r() * 0.14) * (seyrek ? 1.12 : 1), false, 0.8 + 0.35 * (1 - t)); }
+  const canli = seyrek ? 22 : 32, kuruS = seyrek ? 9 : 17;
+  for (let i = 0; i < canli; i++) { const t = i / canli; yaprak(i * 2.39996 + r() * 0.3, 1.42 - t * (etek ? 2 : 1.75) + (r() - 0.5) * 0.16, (etek ? 0.95 : 0.75) + 0.45 * Math.sin(0.5 + t * 2), (0.78 + r() * 0.14) * (seyrek ? 1.12 : 1), false, 0.8 + 0.35 * (1 - t)); }
   for (let i = 0; i < kuruS; i++) yaprak(i * 2.39996 + 0.7 + r() * 0.4, (etek ? -1.12 : -0.95) - (i / kuruS) * 0.45 - r() * 0.1, 0.5 + r() * 0.35, 0.6 + r() * 0.2, true, 0.7 + r() * 0.35);
   // Budanmamış palmiye: kuru yapraklar gövdeye yapışık, kat kat aşağı sarkar
-  if (etek) for (let i = 0, n = seyrek ? 20 : 64; i < n; i++) yaprak(i * 2.39996 + r() * 0.5, -1.3 - r() * 0.16, 0.2 + r() * 0.14, 0.6 + r() * 0.34, true, 1.3 + r() * 0.75, 0.05 + (i / n) * 1.5);
+  if (etek) for (let i = 0, n = seyrek ? 14 : 40; i < n; i++) yaprak(i * 2.39996 + r() * 0.5, -1.28 - r() * 0.18, 0.18 + r() * 0.14, 0.5 + r() * 0.3, true, 0.9 + r() * 0.5, 0.05 + (i / n) * 0.6);
   // Eski sap dipleri: tepeye yakın gövdeyi örten çapraz lif
   if (!seyrek) for (let i = 0; i < 90; i++) { const t = i / 90, a = i * 2.39996, y = H - 1.15 + t * 1.35, rr = 0.19 + t * 0.05, d = V(Math.cos(a), 0, Math.sin(a)), s = V(-d.z, 0, d.x), o = V(0.1, y, 0).addScaledVector(d, rr - 0.03), c = LIF[i % 3], n = [d.x, 0.35, d.z], k = o.clone().addScaledVector(d, 0.09); k.y += 0.24; uc(o.clone().addScaledVector(s, 0.085), k, o.clone().addScaledVector(s, -0.085), n, n, n, c, kar(c, OLU[0], 0.7), c, 0, 0, 0); }
   const g = new THREE.BufferGeometry(); for (const [ad, d, b] of [["position", P, 3], ["normal", N, 3], ["color", C, 3], ["sal", S, 1]]) g.setAttribute(ad, new THREE.Float32BufferAttribute(d, b)); return g;
@@ -56,6 +56,7 @@ function tepe(tohum, dilim, seyrek, etek) {
 
 /** [{ geo, mat }] yakın ve uzak: gövde ve tepe ayrı malzeme */
 export function palmiyeKur(etek) {
+  H = etek ? 5.7 : 4.2;
   const kabuk = new THREE.MeshStandardMaterial({ map: doku("palmiye_renk"), normalMap: doku("palmiye_normal", false), roughness: 0.95, color: "#cfc6b8" });
   const yap = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   yap.onBeforeCompile = (s) => {
