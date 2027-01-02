@@ -3,11 +3,18 @@
 import * as THREE from "three";
 
 // Zeminde dünya ölçeğinde renk oynaması: çimde kuru ve gür yerler, asfaltta solma, kumda ıslak kıyı. Kaplama tekrarı böyle örtülür
-const ZEMIN = `float zh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+/** Kumsal: iki açıda okunan kum taraması, yakında tane, suya yakın ıslak bant. d: kaplama dizisi, p: dünya konumu */
+export const KUM = `float kh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+  float kn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(kh(i), kh(i + vec2(1, 0)), f.x), mix(kh(i + vec2(0, 1)), kh(i + vec2(1, 1)), f.x), f.y); }
+  vec3 kumRenk(sampler2DArray d, vec3 p, float uz) { vec2 q = p.xz; vec3 a = texture(d, vec3(q / 2.3, 7.)).rgb, b = texture(d, vec3(mat2(.77, .64, -.64, .77) * q / 3.1 + .37, 7.)).rgb;
+    float g = kn(q * .047), h = kn(q.yx * .19 + 5.), s = kn(q * .6 + 9.), is = smoothstep(.1, .8, p.y + h * .35);
+    vec3 c = mix(a, b, smoothstep(.3, .7, kn(q * .31 + 3.))); c = mix(c, vec3(dot(c, vec3(.333))) * vec3(1.13, 1.02, .82), .6);
+    c *= .84 + g * .16 + h * .1 + s * .06; c *= 1. + (kh(floor(q * 190.)) - .5) * .2 * smoothstep(9., 2., uz);
+    return c * mix(vec3(.5, .47, .43), vec3(1.), is); }`;
+const ZEMIN = KUM + `float zh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
   float zn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(zh(i), zh(i + vec2(1, 0)), f.x), mix(zh(i + vec2(0, 1)), zh(i + vec2(1, 1)), f.x), f.y); }
   vec3 zeminRenk(vec3 c, float kt, vec3 p) { float a = zn(p.xz * .021), b = zn(p.zx * .11 + 5.), e = zn(p.xz * .63 + 9.), v = a * .5 + b * .32 + e * .18;
     if (kt > 4.5 && kt < 5.5) { float kuru = smoothstep(.5, .78, a * .55 + b * .45); c *= .8 + v * .42; c = mix(c, dot(c, vec3(.3, .6, .1)) * vec3(1.32, 1.08, .5), kuru * .6); }
-    else if (kt > 6.5 && kt < 7.5) { c *= .88 + v * .24; c *= mix(vec3(.5, .47, .44), vec3(1.), smoothstep(.12, .75, p.y + b * .3)); }
     else if (kt < 2.5) c *= .82 + v * .34; else c *= .87 + v * .26; return c; }`;
 const SAY = { bina: 15, yol: 10 };
 let cizici; /** Dokular doğrudan bu çiziciye yüklenir; sehirKur'dan önce çağrılır */
@@ -78,7 +85,7 @@ export async function diziMalzeme(kind, extra = {}) {
     s.vertexShader = "attribute vec2 kat; attribute vec2 doku; varying float vKat, vOda; varying vec2 vDoku; varying vec3 vYer;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYer = (modelMatrix * vec4(position, 1.)).xyz; vKat = kat.x; vOda = kat.y; vDoku = doku;");
     s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uDizi, uKab${bina ? ", uOda" : ""}; varying float vKat, vOda; varying vec2 vDoku; varying vec3 vYer; ${bina ? ODA : ZEMIN}\n` + s.fragmentShader
       .replace("void main() {", `vec3 egim(vec3 N, vec2 e) { vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition); vec2 s = dFdx(vDoku), t = dFdy(vDoku); vec3 p = cross(b, N), q = cross(N, a), T = p * s.x + q * t.x, B = p * s.y + q * t.y; float k = max(dot(T, T), dot(B, B)); if (k < 1e-20) return N; k = inversesqrt(k); return normalize(T * e.x * k + B * e.y * k + N * sqrt(max(.05, 1. - dot(e, e)))); }\nvoid main() {`)
-      .replace("#include <map_fragment>", `${kind === "bina" ? DERIN + " if (vOda > 89.5) { dk = vec3(.34); kb = vec3(.502, .502, .05); }" /* kat.y 90: renkli giydirme camı (simge.js) */ : "vec3 dk = texture(uDizi, vec3(vDoku, floor(vKat + .5))).rgb, kb = texture(uKab, vec3(vDoku, floor(vKat + .5))).rgb;"} ${kind === "yol" ? "if (vKat > 6.5 && vKat < 7.5) dk = mix(dk, vec3(dot(dk, vec3(.333))), .25) * vec3(1.12, 1.08, 1.); dk = zeminRenk(dk, floor(vKat + .5), vYer);" : ""} float camlik = ${kind === "bina" ? "1. - smoothstep(.12, .3, kb.b)" : "0."}; diffuseColor.rgb *= mix(dk, dk / max(vColor.rgb, vec3(.3)), camlik * step(vOda, 89.5));`) // cam sıva rengine boyanmaz
+      .replace("#include <map_fragment>", `${kind === "bina" ? DERIN + " if (vOda > 89.5) { dk = vec3(.34); kb = vec3(.502, .502, .05); }" /* kat.y 90: renkli giydirme camı (simge.js) */ : "vec3 dk = texture(uDizi, vec3(vDoku, floor(vKat + .5))).rgb, kb = texture(uKab, vec3(vDoku, floor(vKat + .5))).rgb;"} ${kind === "yol" ? "if (vKat > 6.5 && vKat < 7.5) { dk = kumRenk(uDizi, vYer, length(vViewPosition)); kb.b = mix(.35, kb.b, smoothstep(.15, .6, vYer.y)); } else dk = zeminRenk(dk, floor(vKat + .5), vYer);" : ""} float camlik = ${kind === "bina" ? "1. - smoothstep(.12, .3, kb.b)" : "0."}; diffuseColor.rgb *= mix(dk, dk / max(vColor.rgb, vec3(.3)), camlik * step(vOda, 89.5));`) // cam sıva rengine boyanmaz
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = kb.b;").replace("#include <metalnessmap_fragment>", bina ? "float metalnessFactor = camlik * .35 * (1. - odaVar);" : "float metalnessFactor = 0.;").replace("#include <emissivemap_fragment>", bina ? "totalEmissiveRadiance += odaRenk;" : "")
       .replace("#include <normal_fragment_maps>", bina ? "vec2 ek = kb.rg * 2. - 1.004; normal = egim(normal, ek * mix(.3, 1., smoothstep(.3, .65, length(ek))));" : "normal = egim(normal, kb.rg * 2. - 1.004);");
   };

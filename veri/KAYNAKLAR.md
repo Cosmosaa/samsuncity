@@ -77,7 +77,7 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 
 ## Gökyüzü, zemin, yeni cepheler ve simge yapılar (1 Ocak 2027)
 - Gökyüzü ve ortam ışığı: `kloofendal_48d_partly_cloudy_puresky`, Poly Haven, CC0. Samsun'da çekilmedi; güneşin yönü ve yüksekliği oyuna göre ayarlandı.
-- Kum: `dense_sand`, Poly Haven, CC0 (`coast_sand_01` yerine).
+- Kum: `playground_sand`, Poly Haven, CC0 (`dense_sand` yerine; ayak izli, kuru plaj kumuna daha yakın).
 - Tuğla, ahşap kaplama ve mozaik cepheler `arac/yuzey.html` içinde çizildi. Hangi binanın hangi cepheyi aldığı temsilîdir.
 - `simge/atakum.json`: Mustafa Demir Şehir Kütüphanesi, CityMall AVM, Medical Park Samsun Hastanesi. Taban izi OpenStreetMap'ten. Katlar ve renkler haber fotoğraflarına (gazetevatan.com, gazetebirlik.com, habergazetesi.com.tr, halktv.com.tr, medikalakademi.com.tr) bakılarak girildi; fotoğraflar oyunda yoktur. Kütüphanenin 30 m'si dışında yükseklikler göz kararıdır.
 - Kütüphane yazısının cephedeki yeri ve Medical Park'ın ön cephesinin yönü doğrulanmadı. CityMall'un bugün açık olup olmadığı doğrulanmadı; cephesindeki mağaza adları okunamadığı için yazılmadı.

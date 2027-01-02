@@ -24,7 +24,7 @@ async function aracModelleri(scene) {
     s.vertexShader = "attribute vec4 mal; attribute vec3 ren; attribute vec2 tek, uv2x; attribute vec3 iBoya; attribute vec4 iHal; attribute float iPlaka; varying vec4 vMal; varying vec3 vRen, vBoya; varying vec2 vDoku; varying float vFren;\n" + s.vertexShader
       .replace("#include <beginnormal_vertex>", TEKER + "\n vec3 objectNormal = tn;")
       .replace("#include <begin_vertex>", `vec3 transformed = tz; vMal = vec4(mal.x - 1., mal.yz / 255., mal.w); vRen = ren * ren; vBoya = iBoya; vDoku = uv2x; vFren = iHal.w;
-        if (mal.w > 4.5 && mal.w < 5.5) { float no = floor(fract(sin(dot(iBoya.rgb, vec3(12.9, 78.2, 37.7)) + iPlaka * 91.7) * 43758.5) * 14.); vDoku = vec2((mod(no, 2.) + uv2x.x) * .5, (floor(no * .5) + uv2x.y) / 8.); }`);
+        if (mal.w > 4.5 && mal.w < 5.5) { float no = iPlaka > .99 ? floor(iPlaka + .01) - 1. : floor(fract(sin(dot(iBoya.rgb, vec3(12.9, 78.2, 37.7)) + iPlaka * 91.7) * 43758.5) * 14.); vDoku = vec2((mod(no, 2.) + uv2x.x) * .5, (floor(no * .5) + uv2x.y) / 8.); }`);
     s.fragmentShader = "precision highp sampler2DArray; uniform sampler2DArray uDizi; varying vec4 vMal; varying vec3 vRen, vBoya; varying vec2 vDoku; varying float vFren;\n" + s.fragmentShader
       .replace("#include <map_fragment>", `int tur = int(vMal.w + .5); bool boyali = tur == 1; vec3 dk = vMal.x > -.5 ? texture(uDizi, vec3(vDoku, floor(vMal.x + .5))).rgb : vec3(1.); float boyaPay = 1.;
         if (boyali) { if (vMal.x > -.5) { // dokulu boya: aracın kendi rengi seçilen renge çevrilir, plastik ve contalar olduğu gibi kalır

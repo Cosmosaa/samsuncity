@@ -179,9 +179,10 @@ function grow(seed, { height, radius, lean = 0.06, wob = 0.05, tiers, leaf, tint
     spray(near[1], c, 1, mid, size, dark, fine);
     if (i % every === 0) spray(far[1], c, Math.sqrt(every) * 1.02, mid, size, dark, 2);
   });
+  const kabuk = material("govde", [1, 1], { color: bark }); kabuk.color.multiplyScalar(1.9); // tarama koyu: gövdeler siyah görünüyordu
   const swap = stems > 1 ? 14 : 48; // sade modele geçiş uzaklığı
   return [
-    { near: swap, geo: geometry(near[0]), far: stems > 1 ? null : geometry(far[0]), mat: material("govde", [1, 1], { color: bark }), shadow: shadow && stems === 1 },
+    { near: swap, geo: geometry(near[0]), far: stems > 1 ? null : geometry(far[0]), mat: kabuk, shadow: shadow && stems === 1 },
     { near: swap, geo: geometry(near[1]), far: geometry(far[1]), ...leafMaterial(tint, sway), shadow },
   ];
 }

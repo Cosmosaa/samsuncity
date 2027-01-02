@@ -42,5 +42,5 @@ Tucson ve Ducato'nun marka armaları çıkarıldı. Minibüs, Ducato'ya yan cam 
 
 ## Yüzeyler
 ambientCG, CC0: PaintedPlaster017, Concrete034, Asphalt025C, PavingStones128, Ground048. Pencere, balkon, vitrin ve yol çizgileri arac/yuzey.html içinde çizildi.
-Kum: Poly Haven dense_sand, CC0.
+Kum: Poly Haven playground_sand, CC0.
 Tramvay modeli birebir kopya değildir.
