@@ -147,6 +147,9 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   const giydir = (R, a) => { a.tip ||= sec(R); a.taksi = /^(sedan|logan)$/.test(a.tip) && R() < 0.2; a.plaka = R(); a.boya = a.taksi ? TAKSI : TICARI.test(a.tip) ? BOYA[a.tip === "ducato" ? (R() * 5) | 0 : 0] : BOYA[(R() * BOYA.length) | 0]; return a; };
 
   // ---- Yol ağı: harita parçaları geldikçe düğümler eklenir ----
+  /** Kırmızı park bandı yolun içinde olan bulvar kesiti: park eden bandda, akan trafik kara tarafında */
+  const bulvarda = (x) => (sehir.M.bulvar || []).some((b) => x > b.x[0] && x < b.x[1]);
+  const bosta = (x) => (sehir.M.bulvar || []).some((b) => b.parkBos && x > b.parkBos[0] && x < b.parkBos[1]);
   /** Aracın kaldırım yanı refüj çimine (11) geliyor mu */
   const refujde = (a, t) => refujIci(a.x - Math.cos(a.yon) * 0.95, a.z + Math.sin(a.yon) * 0.95, t);
   const refujIci = (wx, wz, t) => { const x = wx - t.i * T, z = wz - t.j * T; return (t.veri?.p || []).some((p) => { if (p[0] !== 11 || Math.abs(p[1] - x) > 60 || Math.abs(p[2] - z) > 60) return false; let c = false; for (let i = 1, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; }); };
@@ -164,15 +167,18 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
           const [ax, az] = nok(y, i - 1), [bx, bz] = nok(y, i), L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
           for (; s < L - 5; s += 5.6 + (R() < (sahil ? 0.12 : 0.28) ? R() * 30 : R() * 1.3)) {
             if (R() < (sahil ? 0.12 : 0.22)) continue;
-            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
+            if (sahil && bosta(ax + dx * s)) continue;
+            const yan = y.o ? 1 : R() < 0.5 ? 1 : -1, o = sahil && bulvarda(ax + dx * s) ? 2.35 : y.w / 2 + (sahil ? 1.05 : 0.35), x = ax + dx * s - dz * o * yan, z = az + dz * s + dx * o * yan;
             if (sehir.carp(x, z, 1.1, t) || sehir.rayda(x, z, 3) || (sahil && t.veri.a.some((v, q) => q % 3 === 0 && Math.hypot(v + y.X - x, t.veri.a[q + 1] + y.Z - z) < 1.7))) continue;
-            const a = giydir(R, { tip: sec(R, AGIR.slice(0, 10)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
+            const a = giydir(R, { tip: sec(R, AGIR.slice(0, sahil && bulvarda(ax + dx * s) ? 8 : 10)), x, z, yon: Math.atan2(dx * yan, dz * yan), park: true });
             otur(a, 1); l.push(a);
           }
           s = Math.max(5, s - L);
         }
       }
     }
+    // Yola açılı park cebi: burunları yola dönük
+    for (const b of sehir.M.bulvar || []) for (const [x0, z0, x1, z1] of b.otopark || []) { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L; for (let s = 1.5; s < L; s += 2.85) { const x = x0 + ux * s, z = z0 + uz * s; if (Math.floor(x / T) !== t.i || Math.floor(z / T) !== t.j || R() < 0.12) continue; const a = giydir(R, { tip: sec(R, AGIR.slice(0, 7)), x, z, park: true }); a.yon = Math.atan2(uz, -ux) + 0.3 + (R() - 0.5) * 0.06; otur(a, 1); l.push(a); } }
     // Refüje park edilmez; komşu parçadan taşan refüj de sayılır
     const komsu = [...sehir.parca.values()].filter((q) => q !== t && q.veri && Math.abs(q.i - t.i) < 2 && Math.abs(q.j - t.j) < 2);
     park.set(key, l.filter((a) => ![t, ...komsu].some((q) => refujde(a, q))));
@@ -251,7 +257,8 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   }
   /** Şerit: çift yönlüde sağ yarı, tek yönlüde şeritlerden biri */
   function hedef(a) {
-    const w = a.y0.w, o = a.y0.o ? (a.serit < 0.5 && w > 5.5 ? -w * 0.22 : w * 0.22) : w * 0.25;
+    const w = a.y0.w; let o = a.y0.o ? (a.serit < 0.5 && w > 5.5 ? -w * 0.22 : w * 0.22) : w * 0.25;
+    if (a.y0.o && sehir.M.bulvar?.length && /^Adnan Menderes/.test(sehir.M.adlar[a.y0.n] || "")) for (const b of sehir.M.bulvar) { const k = THREE.MathUtils.clamp(Math.min(a.px - b.x[0], b.x[1] - a.px) / 25 + 1, 0, 1); o += (-1.2 * Math.sign(-a.ux || 1) - o) * k; }
     a.hx = a.px - a.uz * o; a.hz = a.pz + a.ux * o;
   }
   function konum(a) { const t = AM.tip[a.tip], L = t.on - t.arka, k = -t.arka / L; a.yon = Math.atan2(a.fx - a.ax, a.fz - a.az); a.x = a.ax + (a.fx - a.ax) * k; a.z = a.az + (a.fz - a.az) * k; }

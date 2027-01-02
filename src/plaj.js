@@ -21,11 +21,11 @@ const sezlong = () => { const P = [], c = "#eeeeea"; for (let i = 0; i < 9; i++)
 const havlu = () => mergeGeometries([R(kutu(0.55, 0.015, 1.1), "#ffffff", 0, 0.355, 0.44), R(kutu(0.55, 0.6, 0.015), "#ffffff", 0, 0.6, -0.34, -0.84)]);
 
 /** Zakkum: elipsoit üstüne yaprak ve pembe çiçek */
-function zakkum(boy) {
+export function zakkum(boy, N = 5200, ton) {
   const p = [], c = [], Y = new THREE.Color(), n0 = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), kume = [[0, 1, 0, 1.7, 1.3, 1.4], [1.9, 0.9, 0.3, 1.5, 1.15, 1.3], [-1.9, 0.85, -0.2, 1.5, 1.1, 1.3], [0.9, 0.9, -1, 1.4, 1.1, 1.1], [-0.8, 0.95, 0.9, 1.5, 1.15, 1]], nrm = [];
-  for (let i = 0; i < 5200; i++) { const k = kume[i % 5], t = rast(i) * 6.2832, u = rast(i + 7000) * 1.25 - 0.25, s = Math.sqrt(Math.max(0, 1 - u * u)), d = 0.72 + rast(i + 14000) * 0.34, cicek = d > 0.95 && rast(i + 3000) < 0.5; n0.set(Math.cos(t) * s, u, Math.sin(t) * s); const x = k[0] + n0.x * k[3] * d, y = Math.max(0.06, k[1] + n0.y * k[4] * d), z = k[2] + n0.z * k[5] * d, e = cicek ? 0.05 : 0.075 + rast(i + 500) * 0.06;
+  for (let i = 0; i < N; i++) { const k = kume[i % 5], t = rast(i) * 6.2832, u = rast(i + 7000) * 1.25 - 0.25, s = Math.sqrt(Math.max(0, 1 - u * u)), d = 0.72 + rast(i + 14000) * 0.34, cicek = !ton && d > 0.95 && rast(i + 3000) < 0.5; n0.set(Math.cos(t) * s, u, Math.sin(t) * s); const x = k[0] + n0.x * k[3] * d, y = Math.max(0.06, k[1] + n0.y * k[4] * d), z = k[2] + n0.z * k[5] * d, e = cicek ? 0.05 : 0.075 + rast(i + 500) * 0.06;
     a.set(rast(i + 1) - 0.5, rast(i + 2) - 0.2, rast(i + 3) - 0.5).normalize().multiplyScalar(e * (cicek ? 1 : 1.7)); b.crossVectors(a, n0).normalize().multiplyScalar(e * (cicek ? 1 : 0.42)); p.push(x - a.x, y - a.y, z - a.z, x + b.x, y + b.y, z + b.z, x + a.x, y + a.y, z + a.z, x - a.x, y - a.y, z - a.z, x + a.x, y + a.y, z + a.z, x - b.x, y - b.y, z - b.z);
-    cicek ? Y.set("#e06f9f").multiplyScalar(0.8 + rast(i + 60) * 0.5) : Y.setRGB(0.05 + rast(i + 60) * 0.05, 0.12 + rast(i + 61) * 0.12 * d, 0.035).multiplyScalar(0.5 + d * 0.7); for (let q = 0; q < 6; q++) { c.push(Y.r, Y.g, Y.b); nrm.push(n0.x, Math.abs(n0.y) + 0.35, n0.z); } }
+    ton ? Y.set(ton).multiplyScalar((0.45 + d * 0.6) * (0.75 + rast(i + 60) * 0.5)) : cicek ? Y.set("#e06f9f").multiplyScalar(0.8 + rast(i + 60) * 0.5) : Y.setRGB(0.05 + rast(i + 60) * 0.05, 0.12 + rast(i + 61) * 0.12 * d, 0.035).multiplyScalar(0.5 + d * 0.7); for (let q = 0; q < 6; q++) { c.push(Y.r, Y.g, Y.b); nrm.push(n0.x, Math.abs(n0.y) + 0.35, n0.z); } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3)); g.scale(boy, boy, boy); return g;
 }
 /** Köşeleri bozulmuş kaya */

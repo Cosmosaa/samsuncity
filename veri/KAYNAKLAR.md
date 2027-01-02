@@ -97,3 +97,12 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Kafenin, teras tentelerinin ve kıyının yeri uydudan okundu (29.05.2025, 0,34 m). O kare sezon dışı: şemsiyeler görünmüyor.
 - Hasır şemsiye, şezlong, koyu çatı, bej tente, zakkum ve kaya dolgu kullanıcının verdiği hava fotoğrafından (tarihi bilinmiyor). Kafenin adı okunmadığı için yazılmadı.
 - Tahmin: şemsiye sayısı ve aralığı, alanın doğu ve batı sınırı, bütün yükseklikler, kayaların tek tek yeri.
+
+## Adnan Menderes Bulvarı, 9. Sokak ile iskele meydanı arası
+
+- Yol kesiti, palmiyeler, pergola, ekran, taksi durağı, levhalar ve on binanın cephesi kullanıcının kaydettiği sokak görünümü yürüyüşüne bakılarak yapıldı (Google Street View, Eylül 2025 ve Temmuz 2026 çekimleri). Görüntüler oyuna ve depoya konmadı.
+- Yol ve bisiklet yolunun hattı OpenStreetMap'ten (1077746509, 333770792). Bina izleri harita verisinden.
+- Gözle okundu, ölçülmedi: şerit genişlikleri, palmiye ve lamba aralığı, pergola ile ekranın boyu, kat yükseklikleri, cephe bölmeleri. Ekran, taksi durağı ve martının yeri iki kareden kesiştirildi; martı, park cebindeki araçlarla çakışmaması için 2,6 m denize kaydırıldı.
+- Temsilî: park eden araçlar, çalıların tek tek yeri, çimin aşınmış yerleri, binaların yan ve arka cepheleri, dükkânların iç düzeni.
+- Pergola afişindeki kulüp arması ve siyasetçi adı, ekrandaki reklam ve reklam panosunun içeriği konmadı.
+- Yapılmadı: kamera direği, 5. Sokak girişindeki kırmızı bariyer, deniz tarafındaki şantiye perdesi (geçici olabilir).

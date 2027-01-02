@@ -19,18 +19,18 @@ function govde(yan, boy) {
 }
 
 /** Tepe: canlı yelpazeler, altında sarkan kuru yaprak eteği ve eski sap dipleri. dilim: yaprak başına parmak sayısı */
-function tepe(tohum, dilim, seyrek) {
+function tepe(tohum, dilim, seyrek, etek) {
   const r = rng(tohum), P = [], N = [], C = [], S = [], M = V(0.1, H + 0.35, 0), ince = dilim > 20;
   const uc = (a, b, c, na, nb, nc, ca, cb, cc, sa, sb, sc) => { P.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); N.push(...na, ...nb, ...nc); C.push(...ca, ...cb, ...cc); S.push(sa, sb, sc); };
   const kar = (a, b, t, k = 1) => [0, 1, 2].map((i) => (a[i] + (b[i] - a[i]) * t) * k);
-  const yaprak = (a, el, sapB, R, olu, ton) => {
-    const d = V(Math.cos(el) * Math.cos(a), Math.sin(el), Math.cos(el) * Math.sin(a)), yan = V(-Math.sin(a), 0, Math.cos(a)), dip = M.clone().addScaledVector(d, 0.1); dip.y -= olu ? 0.35 : 0.1;
+  const yaprak = (a, el, sapB, R, olu, ton, inis = 0) => {
+    const d = V(Math.cos(el) * Math.cos(a), Math.sin(el), Math.cos(el) * Math.sin(a)), yan = V(-Math.sin(a), 0, Math.cos(a)), dip = M.clone().addScaledVector(d, 0.1); dip.y -= olu ? 0.35 + inis : 0.1; if (inis) { dip.x += Math.cos(a) * 0.1; dip.z += Math.sin(a) * 0.1; }
     // Sap ucuna doğru ağırlıkla eğilir; ayası sapa göre biraz daha yatık durur
     const son = dip.clone().addScaledVector(d, sapB); son.y -= sapB * sapB * 0.1; const el2 = olu ? el - 0.1 : el - 0.32 - Math.max(0, 0.5 - el * 0.4) * 0.35, k = V(Math.cos(el2) * Math.cos(a), Math.sin(el2), Math.cos(el2) * Math.sin(a)), ust = yan.clone().cross(k).normalize(); if (ust.y < 0 && !olu) ust.negate();
     const disa = son.clone().sub(M).normalize(), yn = (q, w = 0.55) => { const v = q.clone().multiplyScalar(1 - w).addScaledVector(disa, w * 0.7).addScaledVector(UP, w * 0.5).normalize(); return [v.x, v.y, v.z]; };
     const n0 = yn(ust), sr = olu ? OLU[1] : SAP, g = ince ? 0.022 : 0.03, a0 = dip.clone().addScaledVector(yan, g * 1.6), a1 = dip.clone().addScaledVector(yan, -g * 1.6), b0 = son.clone().addScaledVector(yan, g * 0.7), b1 = son.clone().addScaledVector(yan, -g * 0.7);
     uc(a0, a1, b1, n0, n0, n0, sr, sr, sr, 0, 0, 0.2); uc(a0, b1, b0, n0, n0, n0, sr, sr, sr, 0, 0.2, 0.2);
-    const ac = olu ? 0.95 : 2.25, h = (ac / dilim) * 1.04, katla = olu ? 0.55 : 0.2, tab = olu ? OLU[(r() * 3) | 0] : YESIL[(r() * 3) | 0], kuru = olu ? 1 : r() < 0.25 ? 0.75 : 0.35;
+    const ac = inis ? 0.5 : olu ? 0.95 : 2.25, h = (ac / dilim) * 1.04, katla = olu ? 0.55 : 0.2, tab = olu ? OLU[(r() * 3) | 0] : YESIL[(r() * 3) | 0], kuru = olu ? 1 : r() < 0.25 ? 0.75 : 0.35;
     const nok = (w, m, kal, sark) => { const v = son.clone().addScaledVector(k, Math.cos(w) * m).addScaledVector(yan, Math.sin(w) * m).addScaledVector(ust, Math.abs(Math.sin(w)) * m * katla + kal); v.y -= sark; return v; };
     for (let i = 0; i < dilim; i++) {
       const w = -ac + (i + 0.5) * 2 * h / 1.04, L = R * (0.8 + 0.2 * Math.cos(w * 0.75)) * (0.9 + r() * 0.16), dw = (r() - 0.5) * h * 0.7, sk = (olu ? 0.1 : 0.12 + r() * 0.2) * R;
@@ -46,14 +46,16 @@ function tepe(tohum, dilim, seyrek) {
   };
   const canli = seyrek ? 22 : 34, kuruS = seyrek ? 9 : 17;
   for (let i = 0; i < canli; i++) { const t = i / canli; yaprak(i * 2.39996 + r() * 0.3, 1.42 - t * 1.75 + (r() - 0.5) * 0.16, 0.75 + 0.45 * Math.sin(0.5 + t * 2), (0.78 + r() * 0.14) * (seyrek ? 1.12 : 1), false, 0.8 + 0.35 * (1 - t)); }
-  for (let i = 0; i < kuruS; i++) yaprak(i * 2.39996 + 0.7 + r() * 0.4, -0.95 - (i / kuruS) * 0.45 - r() * 0.1, 0.5 + r() * 0.35, 0.6 + r() * 0.2, true, 0.7 + r() * 0.35);
+  for (let i = 0; i < kuruS; i++) yaprak(i * 2.39996 + 0.7 + r() * 0.4, (etek ? -1.12 : -0.95) - (i / kuruS) * 0.45 - r() * 0.1, 0.5 + r() * 0.35, 0.6 + r() * 0.2, true, 0.7 + r() * 0.35);
+  // Budanmamış palmiye: kuru yapraklar gövdeye yapışık, kat kat aşağı sarkar
+  if (etek) for (let i = 0, n = seyrek ? 20 : 64; i < n; i++) yaprak(i * 2.39996 + r() * 0.5, -1.3 - r() * 0.16, 0.2 + r() * 0.14, 0.6 + r() * 0.34, true, 1.3 + r() * 0.75, 0.05 + (i / n) * 1.5);
   // Eski sap dipleri: tepeye yakın gövdeyi örten çapraz lif
   if (!seyrek) for (let i = 0; i < 90; i++) { const t = i / 90, a = i * 2.39996, y = H - 1.15 + t * 1.35, rr = 0.19 + t * 0.05, d = V(Math.cos(a), 0, Math.sin(a)), s = V(-d.z, 0, d.x), o = V(0.1, y, 0).addScaledVector(d, rr - 0.03), c = LIF[i % 3], n = [d.x, 0.35, d.z], k = o.clone().addScaledVector(d, 0.09); k.y += 0.24; uc(o.clone().addScaledVector(s, 0.085), k, o.clone().addScaledVector(s, -0.085), n, n, n, c, kar(c, OLU[0], 0.7), c, 0, 0, 0); }
   const g = new THREE.BufferGeometry(); for (const [ad, d, b] of [["position", P, 3], ["normal", N, 3], ["color", C, 3], ["sal", S, 1]]) g.setAttribute(ad, new THREE.Float32BufferAttribute(d, b)); return g;
 }
 
 /** [{ geo, mat }] yakın ve uzak: gövde ve tepe ayrı malzeme */
-export function palmiyeKur() {
+export function palmiyeKur(etek) {
   const kabuk = new THREE.MeshStandardMaterial({ map: doku("palmiye_renk"), normalMap: doku("palmiye_normal", false), roughness: 0.95, color: "#cfc6b8" });
   const yap = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   yap.onBeforeCompile = (s) => {
@@ -63,7 +65,7 @@ export function palmiyeKur() {
     s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n normal = normalize(vNormal);").replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = (dotNL * .85 + .1 + vec3(1.05, 1., .45) * pow(saturate(dot(-geometryViewDir, directLight.direction)), 3.) * .6) * directLight.color;"));
   };
   yap.customProgramCacheKey = () => "palmiye";
-  return { yakin: [{ geo: govde(16, 40), mat: kabuk }, { geo: tepe(5, 30, false), mat: yap }], uzak: [{ geo: govde(7, 6), mat: kabuk }, { geo: tepe(5, 11, true), mat: yap }] };
+  return { yakin: [{ geo: govde(16, 40), mat: kabuk }, { geo: tepe(5, etek ? 24 : 30, false, etek), mat: yap }], uzak: [{ geo: govde(7, 6), mat: kabuk }, { geo: tepe(5, 11, true, etek), mat: yap }] };
 }
 
 /** Refüj çiti: siyah demir, iki yatay kayıt, uçları sivri çubuklar kemer gibi yükselir (Commons "Atakum.jpg"). 2 m'lik parça, +X yönünde */

@@ -20,7 +20,7 @@ export function cubuk(a, b, r0, r1, c, s = 8) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), g = R(sil(r1, r0, L, s), c);
   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UST, d.normalize())).setPosition(A.add(B).multiplyScalar(0.5))); return g;
 }
-function boru(noktalar, r, c, n = 14, s = 6) { return R(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(noktalar.map((p) => new THREE.Vector3(...p))), n, r, s), c); }
+export function boru(noktalar, r, c, n = 14, s = 6) { return R(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(noktalar.map((p) => new THREE.Vector3(...p))), n, r, s), c); }
 
 /** 2 m korkuluk: üstte kemer, altta halka dizisi, başlıklı dikme */
 function korkulukYakin() {

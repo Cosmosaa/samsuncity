@@ -5,6 +5,8 @@ import { tabelaRenk, logoYukle, logoCiz, logoVar, markaRenk, tabelaMetin } from 
 import { palmiyeKur, citKur } from "./palmiye.js";
 import { iskeleKur } from "./iskele.js";
 import { plajKur } from "./plaj.js";
+import { bulvarKur } from "./bulvar.js";
+import { onyuzKur } from "./onyuz.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
 async function model(ad, sirt) {
@@ -83,8 +85,8 @@ export async function sahilKur(scene, sehir) {
   const KLIMA = cokla([{ geo: klimaG(), mat: boya }], 220);
   // Renk belleği baştan açılır: sonradan, gölgesiz bir karede açılırsa three.js onu karta bağlamıyor ve boyalı yüzler siyah kalıyor
   const renkAc = (m) => m.setColorAt(0, new THREE.Color(1, 1, 1));
-  const PALM = palmiyeKur(), demir = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
-  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [PALM.uzak, 0, 260, 520, PALM.yakin, 60], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [mMasa, 0, 24, 50], [tente(), kumas, 120, 240], [[{ geo: citKur(true), mat: demir }], 0, 420, 260, [{ geo: citKur(false), mat: demir }], 55]].map(([g, m, n, uz, yakin, ys]) => {
+  const PALM = palmiyeKur(), ETEK = palmiyeKur(true), demir = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
+  const TUR = [[lamba(), boya, 420, 280], [direk(), boya, 160, 300], [bank(), boya, 160, 130], [semsiye(), kumas, 500, 260], [PALM.uzak, 0, 260, 520, PALM.yakin, 60], [durak(), boya, 12, 420], [otobus(), boya, 20, 300], [cop(), boya, 60, 120], [isik(), boya, 40, 260], [ciftLamba(true), boya, 60, 420], [ciftLamba(false), boya, 60, 420], [kova(), boya, 30, 110], [mMasa, 0, 24, 50], [tente(), kumas, 120, 240], [[{ geo: citKur(true), mat: demir }], 0, 420, 260, [{ geo: citKur(false), mat: demir }], 55], [ETEK.uzak, 0, 120, 520, ETEK.yakin, 60]].map(([g, m, n, uz, yakin, ys]) => {
     if (Array.isArray(g)) { const l = cokla(g, n); if (yakin) for (const m of l) m.castShadow = uz > 300; return { im: l[0], kardes: l.slice(1), n, uz, yk: yakin && cokla(yakin, 90), ys }; }
     const im = new THREE.InstancedMesh(g, m, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.count = 0; if (m === kumas) renkAc(im); scene.add(im); return { im, n, uz };
   });
@@ -103,11 +105,11 @@ export async function sahilKur(scene, sehir) {
     { const l = []; for (const t of sehir.parca.values()) { const d = t.klima; if (!d || x < t.i * T - 75 || x > t.i * T + T + 75 || z < t.j * T - 75 || z > t.j * T + T + 75) continue; for (let i = 0; i < d.length; i += 4) { const X = d[i] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < 75) l.push([u, X, d[i + 1], Z, d[i + 3]]); } }
       if (l.length > 220) l.sort((a, b) => a[0] - b[0]); const n = Math.min(220, l.length); for (let i = 0; i < n; i++) KLIMA[0].setMatrixAt(i, M.compose(V.set(l[i][1], l[i][2], l[i][3]), Q.setFromAxisAngle(U, l[i][4]), B1)); for (const m of KLIMA) (m.count = n), (m.visible = n > 0); KLIMA[0].instanceMatrix.needsUpdate = true; }
     const l = TUR.map(() => []);
-    for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i]].push(d[i] === 13 ? [u, X, Z, d[i + 3], tenteRenk(t, d, i)] : [u, X, Z, d[i + 3]]); } }
+    for (const t of sehir.parca.values()) { for (const d of [t.veri?.n, tahmini && t.veri?.m]) if (d) for (let i = 0; i < d.length; i += 4) { const X = d[i + 1] + t.i * T, Z = d[i + 2] + t.j * T, u = Math.hypot(X - x, Z - z); if (u < TUR[d[i]].uz) l[d[i] === 4 && d[i + 3] >= 100 ? 15 : d[i]].push(d[i] === 13 ? [u, X, Z, d[i + 3], tenteRenk(t, d, i)] : [u, X, Z, d[i + 3]]); } }
     TUR.forEach((t, k) => {
       const q = l[k]; let yn = 0; if (t.yk || q.length > t.n) q.sort((a, b) => a[0] - b[0]);
       if (t.yk) { while (yn < q.length && yn < 90 && q[yn][0] < t.ys) yn++; for (const m of t.yk) (m.count = yn), (m.visible = yn > 0); }
-      const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 ? 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b)); };
+      const yer = (i) => { const [, X, Z, yon] = q[i], b = k === 4 || k === 15 ? yon >= 100 ? yon - 100 : 0.58 + (Math.abs(X * 7.3 + Z * 3.1) % 1) * 0.5 : 1; return M.compose(V.set(X, sehir.yer(X, Z) + 0.2, Z), Q.setFromAxisAngle(U, yon >= 100 ? X * 3.7 + Z : yon), B1.setScalar(b)); };
       if (t.yk) { for (let i = 0; i < yn; i++) t.yk[0].setMatrixAt(i, yer(i)); t.yk[0].instanceMatrix.needsUpdate = true; q.splice(0, yn); }
       t.im.count = Math.min(q.length, t.n); t.im.visible = t.im.count > 0;
       for (let i = 0; i < t.im.count; i++) { const [, X, Z, yon] = q[i], b = 1; t.im.setMatrixAt(i, t.yk ? yer(i) : M.compose(V.set(X, sehir.yer(X, Z) + (k === 3 || k === 5 || k === 12 ? 0.05 : k === 2 || k === 9 || k === 11 ? 0.08 : 0.2), Z), Q.setFromAxisAngle(U, yon), B1.setScalar(b))); if (k === 3) t.im.setColorAt(i, SEM[Math.abs(Math.round(X / 25 + Z / 25)) % 5]); if (k === 13) t.im.setColorAt(i, q[i][4] || TEN[Math.abs(Math.round(X * 3 + Z * 7)) % 6]); }
@@ -125,7 +127,7 @@ export async function sahilKur(scene, sehir) {
     g.position.set(y.x, sehir.yer(y.x, y.z), y.z); g.rotation.y = y.yon; scene.add(g); (sehir.yazilar ||= []).push(g);
   }
 
-  const iskeleler = iskeleKur(scene, sehir), plajlar = plajKur(scene, sehir);
+  const iskeleler = iskeleKur(scene, sehir), plajlar = plajKur(scene, sehir), bulvarlar = bulvarKur(scene, sehir), onyuz = onyuzKur(scene, sehir);
 
   // ---- Mekân tabelaları: parça başına tek doku, tek çizim ----
   function tabela(t) {
@@ -192,5 +194,5 @@ export async function sahilKur(scene, sehir) {
     }
     for (const m of [uc, orta]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   }
-  return { /** Yeri doğrulanmamış lamba, bank, palmiye ve şemsiyeler (geliştirici modunda açılır) */ tahmin(v) { tahmini = v; sx = 1e9; }, guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); for (const k of [...iskeleler, ...plajlar]) k.guncelle(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR, iskeleler, plajlar, balikci: [...iskeleler.balikci, ...plajlar.insan] };
+  return { /** Yeri doğrulanmamış lamba, bank, palmiye ve şemsiyeler (geliştirici modunda açılır) */ tahmin(v) { tahmini = v; sx = 1e9; }, guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); for (const k of [...iskeleler, ...plajlar, ...bulvarlar, onyuz]) k.guncelle(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR, iskeleler, plajlar, balikci: [...iskeleler.balikci, ...plajlar.insan] };
 }

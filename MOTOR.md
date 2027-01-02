@@ -40,6 +40,10 @@ Küçük bir alanla başla (3 x 3 km), sonra kutuyu büyüt.
 | `veri/dukkan-cephe.json` | Fotoğrafa bakılarak düzeltilen dükkânlar |
 | `veri/uydu-okuma.json` | Uydudan gözle okunan şerit, kaplama ve sahil bilgisi |
 
+Bulvar kesiti (`veri/uydu-okuma.json` > `sahil.bulvar`, çizen `src/bulvar.js`): yeni bir sahil bölümü için listeye bir kayıt eklenir. `yol` ve `bisiklet` OSM hat numarası, `x` aralık; palmiye ve lamba `[x0, x1, yoldan uzaklık, aralık]`. Park bandı, bisiklet yolu, beton set ve trafiğin şeridi kendiliğinden kurulur. `arac/harita.mjs` yeniden çalıştırılır. Karşılaştırma karesi: `arac/sokak-bak.mjs`.
+
+Üç boyutlu ön yüz (`veri/cephe/<ilçe>.json` > `onyuz`, çizen `src/onyuz.js`): kat kat `bant` (boydan cam), `balkon`, `dikme` (ahşap) ve `tente`. Biçimi dosyanın başında.
+
 `cephe` oranı `[tür, pay, en az metre, en çok metre]`. Türler `src/doku.js` ve `arac/yuzey.html` içinde; 12 tuğla, 13 ahşap, 14 mozaik.
 
 `veri/sehir.json` içindeki isteğe bağlı alanlar:
