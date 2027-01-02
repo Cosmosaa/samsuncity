@@ -20,4 +20,17 @@ export const SAHNE = [
   { ad: "sudayan", sn: 4, yer: "41.3419,36.2640", isin: 45, kur: SUDA(.2), kam: `(c,t,o)=>{const s=Math.sin(o.yon),k=Math.cos(o.yon),y=5.5;c.position.set(o.x+s*3.5+k*y,Math.max(.7,o.y+1),o.z+k*3.5-s*y);c.lookAt(o.x,o.y+.5,o.z);c.fov=62}` },
   { ad: "dalis", sn: 3, yer: "41.3419,36.2640", isin: 1, kur: SUDA(.05)+";{const r=sc.sur,Y=sc.sehir.yer,q=Math.atan2(-(Y(r.x+6,r.z)-Y(r.x-6,r.z)),-(Y(r.x,r.z+6)-Y(r.x,r.z-6)));r.x-=Math.sin(q)*16;r.z-=Math.cos(q)*16;r.y=Y(r.x,r.z);r.yon=q;r.vx=Math.sin(q)*12;r.vz=Math.cos(q)*12;window.surucu=()=>({gaz:true,yon:0});window.DK=[r.x+Math.sin(q)*26+Math.cos(q)*7,r.z+Math.cos(q)*26-Math.sin(q)*7]}", kam: `(c,t,o)=>{c.position.set(DK[0],1.5,DK[1]);c.lookAt(o.x,o.y+.6,o.z);c.fov=62}`, bilgi: "JSON.stringify([sc.sur.hiz,sc.sur.su])" },
   { ad: "yayasu", sn: 3, yer: "41.3419,36.2640", isin: 60, kur: SUDA(.22)+";dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));window.surucu=()=>({gaz:true,kos:false,yon:0})", kam: `(c,t,o)=>{const s=Math.sin(o.yon),k=Math.cos(o.yon);c.position.set(o.x-s*3-k*1.6,o.y+1.7,o.z-k*3+s*1.6);c.lookAt(o.x+s,o.y+.8,o.z+k);c.fov=58}` },
+  // Çobanlı İskelesi'ni kullanıcının fotoğraflarıyla aynı açıdan sınamak için
+  { ad: "isk1", sn: 1, yer: "41.3458,36.2619", kam: `(c)=>{c.position.set(-5882.9,2.75,-6305.3);c.lookAt(-5888.6,3.6,-6315);c.fov=66}` },
+  { ad: "isk2", sn: 1, yer: "41.3458,36.2619", kam: `(c)=>{c.position.set(-5893,24,-6362);c.lookAt(-5886,0,-6290);c.fov=60}` },
+  { ad: "isk4", sn: 1, yer: "41.3446,36.2619", kam: `(c)=>{c.position.set(-5884.6,2.8,-6090);c.lookAt(-5884.6,4.0,-6110);c.fov=62}` },
+  { ad: "isk5", sn: 1, yer: "41.3428,36.2616", kam: `(c)=>{c.position.set(-5922,sc.sehir.yer(-5922,-5918)+1.6,-5918);c.lookAt(-5908,3.2,-5952);c.fov=60}` },
+  { ad: "isk7", sn: 1, yer: "41.3428,36.2616", kam: `(c)=>{c.position.set(-5886,sc.sehir.yer(-5886,-5922)+1.7,-5922);c.lookAt(-5884.8,2.7,-5945);c.fov=62}` },
+  { ad: "isk6", sn: 1, yer: "41.3458,36.2619", kam: `(c)=>{c.position.set(-5858,8,-6252);c.lookAt(-5876,1,-6274);c.fov=60}` },
+  { ad: "isk8", sn: 1, yer: "41.3446,36.2619", kam: `(c)=>{c.position.set(-5884.6,2.2,-5927.5);c.lookAt(-5884.6,3.3,-5945);c.fov=64}` },
+  { ad: "isk9", sn: 1, yer: "41.3446,36.2619", kam: `(c)=>{c.position.set(-5885.6,8.5,-6212);c.lookAt(-5885.5,2,-6275);c.fov=62}` },
+  { ad: "isk10", sn: 1, yer: "41.3446,36.2619", kam: `(c)=>{c.position.set(-5886,2.9,-6000);c.lookAt(-5882.5,1.9,-6012);c.fov=62}` },
+  // Plaj: kullanıcının hava fotoğrafıyla aynı yön
+  { ad: "plaj1", sn: 1, yer: "41.3414,36.2640", kam: `(c)=>{c.position.set(-5690,15,-5757);c.lookAt(-5764,0,-5806);c.fov=66}` },
+  { ad: "plaj2", sn: 1, yer: "41.3414,36.2640", kam: `(c)=>{c.position.set(-5716,2.6,-5800);c.lookAt(-5745,1.2,-5815);c.fov=62}` },
 ];

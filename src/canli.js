@@ -356,8 +356,10 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
     for (const l of park.values()) for (const a of l) { if (Math.abs(a.x - C.x) > 330 || Math.abs(a.z - C.z) > 330) continue; const D = gor(a, 3.5); if (D >= 0) AM.ciz(a, D); }
     if (ben) IM.ciz(ben, 0);
     for (const a of insan) { const D = gor(a, 1.6); if (D >= 0) IM.ciz(a, D); }
+    for (const a of duran) { if (Math.abs(a.x - C.x) > 150 || Math.abs(a.z - C.z) > 150) continue; a.faz = (a.faz + dt / 5) % 1; const D = gor(a, 1.6); if (D >= 0) IM.ciz(a, D); }
     AM.bitir(); IM.bitir();
   }
+  const duran = []; // yerinde duran insanlar: iskeledeki balıkçılar
   const ek = []; // tramvay bölümleri
   function* yakinlar(x, z, R) { for (const a of ek) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; for (const a of trafik) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; for (const [k, l] of park) { const [i, j] = k.split("_"); if (x < i * T - R || x > i * T + T + R || z < j * T - R || z > j * T + T + R) continue; for (const a of l) if (Math.abs(a.x - x) < R && Math.abs(a.z - z) < R) yield a; } }
   /** Daireyi araçlardan dışarı iter */
@@ -382,5 +384,5 @@ export async function canliKur(scene, sehir, { arac = 46, yaya = 90 } = {}) {
   }
   const birak = (a) => { const k = `${Math.floor(a.x / T)}_${Math.floor(a.z / T)}`; park.get(k)?.push({ ...a, park: true, bos: true, fren: 0 }); };
   const bosalt = () => { trafik.length = insan.length = 0; isindi = false; };
-  return { AM, IM, ek, trafik, insan, park, guncelle, carp, bin, birak, bosalt, dugum };
+  return { AM, IM, ek, duran, trafik, insan, park, guncelle, carp, bin, birak, bosalt, dugum };
 }

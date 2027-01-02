@@ -83,3 +83,17 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Kütüphane yazısının cephedeki yeri ve Medical Park'ın ön cephesinin yönü doğrulanmadı. CityMall'un bugün açık olup olmadığı doğrulanmadı; cephesindeki mağaza adları okunamadığı için yazılmadı.
 - Ondokuz Mayıs Üniversitesi hastanesi yapılmadı: bina izi OpenStreetMap'te yok, Microsoft izi kuleleri ayırmıyor.
 - Sokaktaki yaya sayısı (130) ve yürüdükleri yerler temsilîdir.
+
+## Çobanlı İskelesi
+
+- Gövde ve uç tabla OpenStreetMap 942831445'ten. OSM'de olmayan yan platformun, yelkenlerin ve kafenin yeri Esri uydu görüntüsüne bakılarak okundu (16.07.2025, 0,34 m; görüntü oyuna konmadı).
+- Korkuluk, lamba, şemsiye, yelken, kafe, ay-yıldız takı, siyah çerçeve, bayrak dairesi ve SAMSUN harflerinin görünümü kullanıcının verdiği sekiz fotoğrafa bakılarak modellendi. Yalnız harf fotoğrafının tarihi yazılı (1 Kasım 2022). Fotoğraflar oyuna ve depoya konmadı.
+- Tahmin: tabla (1,2 m), direk, yelken ve kafe yükseklikleri; lamba ve şemsiye aralığı; masa sayısı; harflerin meydandaki tam yeri ve boyu; kafenin yelken altında kalan batı kenarı; meydana inen 7 m'lik rampa; yan platformdaki alçak zeminin kotu.
+- Şemsiyeler mevsimlik olabilir: fotoğrafların bir kısmında yok. Kafe ve harflerin bugün yerinde olduğu doğrulanmadı.
+- Fotoğraflar aynı günden değil: tak, şemsiye ve balıkçılar ayrı karelerden birleştirildi. Balıkçıların sayısı ve yeri temsilîdir. Bir karede gövdenin ortasında görünen beyaz çerçeve konmadı.
+
+## İskelenin doğusundaki plaj
+
+- Kafenin, teras tentelerinin ve kıyının yeri uydudan okundu (29.05.2025, 0,34 m). O kare sezon dışı: şemsiyeler görünmüyor.
+- Hasır şemsiye, şezlong, koyu çatı, bej tente, zakkum ve kaya dolgu kullanıcının verdiği hava fotoğrafından (tarihi bilinmiyor). Kafenin adı okunmadığı için yazılmadı.
+- Tahmin: şemsiye sayısı ve aralığı, alanın doğu ve batı sınırı, bütün yükseklikler, kayaların tek tek yeri.

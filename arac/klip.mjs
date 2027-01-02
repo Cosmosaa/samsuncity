@@ -19,7 +19,7 @@ export default async ({ send, js, sleep }) => {
     for (let i = 0; i < N; i++) {
       const f = `${D}/${String(i).padStart(4, "0")}.jpg`, al = ist ? ist.includes(i) : true;
       const r = await js(`kt=${(i / 30) * (s.hiz || 1)};adim(${33.333 * (s.hiz || 1)});${al ? "sc.renderer.domElement.toDataURL('image/jpeg',.95)" : "1"}`);
-      if (al) { if (!/^data:image/.test(r || "")) throw new Error(s.ad + " kare alınamadı " + i); fs.writeFileSync(f, Buffer.from(r.slice(23), "base64")); n++; }
+      if (al) { if (!/^data:image/.test(r || "")) throw new Error(s.ad + " kare alınamadı " + i + " " + (await js("(()=>{try{adim(33);return \"adım tamam, bağlam kayıp: \"+sc.renderer.getContext().isContextLost()}catch(e){return e.stack.slice(0,300)}})()"))); fs.writeFileSync(f, Buffer.from(r.slice(23), "base64")); n++; }
     }
     console.log(s.ad, n, "kare", ((Date.now() - t0) / 1000).toFixed(0), "sn", s.bilgi ? await js(s.bilgi) : "");
     if (Date.now() > son) { console.log("süre doldu"); break; }

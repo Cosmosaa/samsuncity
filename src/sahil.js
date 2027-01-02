@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { tabelaRenk, logoYukle, logoCiz, logoVar, markaRenk, tabelaMetin } from "./isyeri.js";
 import { palmiyeKur, citKur } from "./palmiye.js";
+import { iskeleKur } from "./iskele.js";
+import { plajKur } from "./plaj.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Hazır model: her malzeme için tek geometri, düğüm yerleri işlenmiş; ortalanır, tabanı (ya da sırtı) sıfıra oturur */
 async function model(ad, sirt) {
@@ -123,24 +125,7 @@ export async function sahilKur(scene, sehir) {
     g.position.set(y.x, sehir.yer(y.x, y.z), y.z); g.rotation.y = y.yon; scene.add(g); (sehir.yazilar ||= []).push(g);
   }
 
-  // ---- Çobanlı İskelesi: siyah korkuluk, bordo direkler, baş üstünde renkli şemsiyeler, sekizgen desenli taş ----
-  const iskeleler = [];
-  for (const k of sehir.M.iskele || []) {
-    const Y = 1.2, g = new THREE.Group(), [ax, az, bx, bz] = k.bas, D = new THREE.Object3D(), yaz = (im, l) => { l.forEach(([x, y, z, a, sx = 1], i) => { D.position.set(x, y, z); D.rotation.set(0, a, 0); D.scale.set(sx, 1, 1); D.updateMatrix(); im.setMatrixAt(i, D.matrix); }); im.count = l.length; im.computeBoundingSphere(); im.castShadow = true; g.add(im); return im; };
-    const hat = [[k.x0, k.z1], [k.x0, k.z0], [ax, k.z0], [ax, az], [bx, az], [bx, k.z0], [k.x1, k.z0], [k.x1, k.z1]], kor = [];
-    for (let i = 0; i < hat.length - 1; i++) { const [a, b] = [hat[i], hat[i + 1]], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.5) continue; const n = Math.max(1, Math.round(L / 2)), yon = Math.atan2(-dz, dx); for (let q = 0; q < n; q++) { const t = (q + 0.5) / n; kor.push([a[0] + dx * t, Y, a[1] + dz * t, yon, L / n / 2]); } }
-    const P = [R(kutu(2, 0.06, 0.07), "#17191b", 0, 1.08), R(kutu(2, 0.04, 0.04), "#17191b", 0, 0.86), R(kutu(2, 0.04, 0.04), "#17191b", 0, 0.14), R(kutu(0.09, 1.2, 0.09), "#17191b", -1, 0.6)]; for (let i = 0; i < 9; i++) P.push(R(kutu(0.022, 0.74, 0.022), "#17191b", -0.8 + i * 0.2, 0.5)); for (let i = 0; i < 4; i++) P.push(R(new THREE.TorusGeometry(0.09, 0.012, 4, 10), "#17191b", -0.7 + i * 0.47, 0.97));
-    yaz(new THREE.InstancedMesh(mergeGeometries(P), boya, kor.length), kor);
-    const dir = [], sem = [], orta = (k.x0 + k.x1) / 2, en = k.x1 - k.x0; for (let z = k.z1 - 6; z > k.z0 + 2; z -= 12) dir.push([k.x0 + 0.3, Y, z, 0], [k.x1 - 0.3, Y, z, 0]); for (let z = k.z1 - 7, s = 0; z > k.z0 + 3; z -= 1.75, s++) for (const u of [-1, 0, 1]) sem.push([orta + u * en * 0.3, Y + 4.05 + ((s + u) % 2 ? 0.12 : 0), z, s * 0.7]);
-    yaz(new THREE.InstancedMesh(mergeGeometries([R(sil(0.06, 0.08, 4.9), "#6b1626", 0, 2.45), R(sil(0.14, 0.17, 0.35), "#57111e", 0, 0.17), R(new THREE.SphereGeometry(0.11, 8, 6), "#d9b25a", 0, 4.98)]), boya, dir.length), dir);
-    const ip = []; for (const u of [-1, 0, 1]) ip.push(R(kutu(0.015, 0.015, k.z1 - k.z0 - 10), "#2a2a2a", orta + u * en * 0.3, Y + 4.8, (k.z0 + k.z1) / 2)); for (let i = 0; i < dir.length; i += 2) ip.push(R(kutu(en - 0.6, 0.02, 0.02), "#2a2a2a", orta, Y + 4.82, dir[i][2])); g.add(new THREE.Mesh(mergeGeometries(ip), boya));
-    const kon = []; for (let i = 0; i < 8; i++) { const v = new THREE.BufferGeometry(), a = (i / 8) * 6.2832, b = ((i + 1) / 8) * 6.2832; v.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.62, 0, Math.sin(a) * 0.72, 0.3, Math.cos(a) * 0.72, Math.sin(b) * 0.72, 0.3, Math.cos(b) * 0.72], 3)); v.computeVertexNormals(); v.setAttribute("uv", new THREE.Float32BufferAttribute(6, 2)); kon.push(R(v, "#ffffff")); } kon.push(R(sil(0.012, 0.012, 0.75, 5), "#444444", 0, 0.37));
-    const si = yaz(new THREE.InstancedMesh(mergeGeometries(kon), kumas, sem.length), sem), IR = ["#d3202e", "#f5f3ee", "#2466b8", "#f08a24"].map((c) => new THREE.Color(c)); sem.forEach((_, i) => si.setColorAt(i, IR[(Math.floor(i / 3) + (i % 3)) % 4]));
-    const c = document.createElement("canvas"); c.width = c.height = 256; const q = c.getContext("2d"); q.fillStyle = "#c9b591"; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { q.fillStyle = `rgba(${i % 2 ? "255,240,210" : "90,70,45"},.07)`; q.fillRect((i * 97) % 256, (i * 61.7) % 256, 5, 3); } q.strokeStyle = "#4d4038"; q.lineWidth = 15; q.beginPath(); for (let i = 0; i <= 8; i++) q.lineTo(128 + Math.cos((i + 0.5) * 0.7854) * 118, 128 + Math.sin((i + 0.5) * 0.7854) * 118); q.stroke(); q.fillStyle = "#6a5748"; for (const x of [0, 256]) for (const y of [0, 256]) { q.beginPath(); q.moveTo(x - 34, y); q.lineTo(x, y - 34); q.lineTo(x + 34, y); q.lineTo(x, y + 34); q.fill(); }
-    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; const tas = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 });
-    for (const [x0, z0, x1, z1] of [[k.x0, k.z0, k.x1, k.z1], [ax, az, bx, bz]]) { const w = x1 - x0, h = z1 - z0, p = new THREE.PlaneGeometry(w, h); p.rotateX(-Math.PI / 2); const uv = p.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.round(w / 1.75), uv.getY(i) * Math.round(h / 1.75)); const m = new THREE.Mesh(p, tas); m.position.set((x0 + x1) / 2, Y + 0.06, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); }
-    scene.add(g); iskeleler.push({ g, x: orta, z: (k.z0 + k.z1) / 2, kor: kor.length, semsiye: sem.length });
-  }
+  const iskeleler = iskeleKur(scene, sehir), plajlar = plajKur(scene, sehir);
 
   // ---- Mekân tabelaları: parça başına tek doku, tek çizim ----
   function tabela(t) {
@@ -207,5 +192,5 @@ export async function sahilKur(scene, sehir) {
     }
     for (const m of [uc, orta]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   }
-  return { /** Yeri doğrulanmamış lamba, bank, palmiye ve şemsiyeler (geliştirici modunda açılır) */ tahmin(v) { tahmini = v; sx = 1e9; }, guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); for (const k of iskeleler) k.g.visible = Math.hypot(k.x - x, k.z - z) < 900; surTram(dt, x, z, o); }, parcalar, tram, TUR, iskeleler };
+  return { /** Yeri doğrulanmamış lamba, bank, palmiye ve şemsiyeler (geliştirici modunda açılır) */ tahmin(v) { tahmini = v; sx = 1e9; }, guncelle(dt, x, z, o) { donat(x, z); tabelalar(x, z); for (const k of [...iskeleler, ...plajlar]) k.guncelle(x, z); surTram(dt, x, z, o); }, parcalar, tram, TUR, iskeleler, plajlar, balikci: [...iskeleler.balikci, ...plajlar.insan] };
 }

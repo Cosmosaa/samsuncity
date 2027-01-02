@@ -6,8 +6,8 @@ export function surus(sehir, canli) {
     const s = Math.sin(a.yon), c = Math.cos(a.yon);
     let ileri = a.vx * s + a.vz * c, yan = a.vx * c - a.vz * s;
     const cadde = sehir.yol(a.x, a.z, 14), asfalt = cadde && cadde.d < cadde.w / 2 + 1.5, tut = asfalt ? 1 : 0.55;
-    const suDer = Math.max(0, -sehir.yer(a.x, a.z));
-    const egim = (sehir.yer(a.x + s * 1.5, a.z + c * 1.5) - sehir.yer(a.x - s * 1.5, a.z - c * 1.5)) / 3;
+    const tabla = sehir.iskelede(a.x, a.z), suDer = tabla ? 0 : Math.max(0, -sehir.yer(a.x, a.z)); // iskelenin üstü kuru ve düz
+    const egim = tabla ? 0 : (sehir.yer(a.x + s * 1.5, a.z + c * 1.5) - sehir.yer(a.x - s * 1.5, a.z - c * 1.5)) / 3;
     const v = Math.abs(ileri), azami = asfalt ? 50 : 19, dal = Math.min(1, suDer / 0.9), yuz = Math.max(0, Math.min(1, (suDer - 0.6) / 0.45)), cekis = 1 - 0.8 * yuz; // yuz: gövde yüzmeye başlar, tekerlek dibe zor basar
     let iv = 0;
     if (gir.gaz) iv += ileri < -0.5 ? 11 : 6.4 * cekis * Math.max(0, 1 - v / azami);

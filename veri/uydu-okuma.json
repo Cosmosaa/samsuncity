@@ -1026,19 +1026,26 @@
    }
   ],
   "fotograf": "Duvar, lamba, bank, çöp kovası, palmiye ve refüj düzeni Commons fotoğraflarından (Atakum.jpg, Atakum İnci Beach (1).jpg, Samsun Feb 2020 10 58 01 553000.jpeg) okundu. Varlıkları gerçek, aralıkları yaklaşıktır.",
+  "plaj": [{"ad":"İskelenin doğusundaki plaj","kafe":{"merkez":[-5739.85,-5778.35],"yon":0.5236,"en":24,"der":9.7,"boy":3.4,"teras":[[12.3,-4.4,19.3,4.6,1],[10.4,5.6,19.6,14.2,0],[-0.6,5.6,8.6,14.2,0],[-11.6,5.6,-2.4,14.2,0]]},"zakkum":[[23.5,1,1.15],[24.5,-3,0.8]],"alan":[-44,52],"kaya":[[-5874,-5934],[-5858,-5920],[-5846,-5905],[-5838,-5893]],"kaynak":"Yer uydudan (29.05.2025, 0,34 m). Hasır şemsiye, şezlong, bej tente, koyu çatı, zakkum ve kaya dolgu kullanıcının verdiği hava fotoğrafından (tarihi bilinmiyor). Şemsiye sayısı ve aralığı, yükseklikler ve yan sınırlar tahmin."}],
   "iskele": [
    {
     "ad": "Çobanlı İskelesi",
     "x0": -5887.2,
     "x1": -5882,
     "z0": -6312.4,
-    "z1": -6000,
+    "z1": -5938,
     "bas": [
      -5914.8,
      -6328.2,
      -5882,
      -6312.4
     ],
+    "yan": [-5882, -6278.5, -5866.9, -6262.6],
+    "havuz": [-5880.5, -6277, -5868.4, -6270],
+    "kafe": [-5890.3, -6325.5, -5884, -6318.9],
+    "yelken": [-5912.3, -6325.5, -5887.8, -6312.2],
+    "harf": { "metin": "SAMSUN", "renk": ["#d4202c", "#3fae3a", "#1f6fc4", "#f07f1e", "#16213a", "#f4f4f2"], "x": -5912.6, "z": -5945.6, "yon": -0.34, "en": 10, "boy": 2 },
+    "not": "Kullanıcının verdiği 8 fotoğraf yalnız bakılarak kullanıldı. Yan platform ve yelkenlerin yeri uydudan (16.07.2025, 0,34 m) okundu. Direk, yelken ve kafe yükseklikleri, lamba aralığı, masa sayısı ve SAMSUN harflerinin tam yeri tahmindir.",
     "kaynak": "Yer OSM 942831445. Renkli şemsiyeler, bordo direkler, siyah ferforje korkuluk ve sekizgen taş deseni Ağustos 2026 haber fotoğrafından; sayıları yaklaşık."
    }
   ]
