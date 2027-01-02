@@ -105,4 +105,4 @@ Son inceleme: 31 Aralık 2026. "Oyunda" sütunu, verinin oyun dosyalarına girip
 - Gözle okundu, ölçülmedi: şerit genişlikleri, palmiye ve lamba aralığı, pergola ile ekranın boyu, kat yükseklikleri, cephe bölmeleri. Ekran, taksi durağı ve martının yeri iki kareden kesiştirildi; martı, park cebindeki araçlarla çakışmaması için 2,6 m denize kaydırıldı.
 - Temsilî: park eden araçlar, çalıların tek tek yeri, çimin aşınmış yerleri, binaların yan ve arka cepheleri, dükkânların iç düzeni.
 - Pergola afişindeki kulüp arması ve siyasetçi adı, ekrandaki reklam ve reklam panosunun içeriği konmadı.
-- Yapılmadı: kamera direği, 5. Sokak girişindeki kırmızı bariyer, deniz tarafındaki şantiye perdesi (geçici olabilir).
+- Kamera direği, kırmızı bariyerler, baz istasyonu, yeşil büfe, çamlar ve park ağaçları aynı kayda bakılarak kondu; yerleri gözle. Yapılmadı: deniz tarafındaki şantiye perdesi (geçici olabilir).
