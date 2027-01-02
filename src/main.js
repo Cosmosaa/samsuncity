@@ -51,11 +51,11 @@ function inBin() {
 }
 function yuru(dt, gir) {
   ben.yon += gir.yon * dt * 2.6;
-  const suY = sehir.yer(ben.x, ben.z), suD = Math.max(0, -suY), yavas = 1 - Math.min(0.48, suD * 1.1);
+  const suY = sehir.yer(ben.x, ben.z), suD = Math.max(0, -suY), yavas = 1 / (1 + suD * (gir.kos ? 4.2 : 2));
   const v = (gir.gaz ? (gir.kos ? 4.6 : 1.7) : gir.fren ? -1 : 0) * yavas; ben.hiz += (v - ben.hiz) * Math.min(1, dt * 9);
   let x = ben.x + Math.sin(ben.yon) * ben.hiz * dt, z = ben.z + Math.cos(ben.yon) * ben.hiz * dt;
   for (const kim of [sehir, canli, { carp: sehir.engel }]) { const k = kim.carp(x, z, 0.32); if (k) { x += k.nx * k.it; z += k.nz * k.it; } }
-  if (sehir.yer(x, z) > -0.45 || sehir.iskelede(x, z)) { ben.x = x; ben.z = z; }
+  if (sehir.yer(x, z) > -1.05 || sehir.iskelede(x, z)) { ben.x = x; ben.z = z; }
   const y = sehir.yol(ben.x, ben.z, 12); ben.y += (sehir.yuzey(ben.x, ben.z, y) - ben.y) * Math.min(1, dt * 14);
   ben.dur = Math.abs(ben.hiz) < 0.15; ben.faz = (ben.faz + (ben.dur ? dt / 4 : (ben.hiz * dt) / (gir.kos ? 2.2 : 1.55)) + 1) % 1;
 }
@@ -211,7 +211,7 @@ renderer.setAnimationLoop((t) => {
     for (let i = 0; i < n; i++) sur.adim(dt / n, gir);
     // Son güvenli yol: denize düşünce oraya dönülür
     if (sur.asfalt && t > guvenli) { son = { x: sur.x, z: sur.z, yon: sur.yon }; guvenli = t + 1500; }
-    if (sur.y < -1 && son) { Object.assign(sur, { ...son, vx: 0, vz: 0, y: sehir.yer(son.x, son.z) + 0.2 }); ilk = true; duyur("Denize düştün, yola geri kondun"); }
+    if (sur.su > 1.4 && son) { Object.assign(sur, { ...son, vx: 0, vz: 0, y: sehir.yer(son.x, son.z) + 0.2 }); ilk = true; duyur("Denize düştün, yola geri kondun"); }
     benim.fren = gir.el || (gir.fren && sur.hiz > 0.3) ? 1 : 0;
     }
   }

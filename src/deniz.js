@@ -56,9 +56,9 @@ export function denizKur(scene, sehir) {
         float ag1 = abs(dq(mat2(.8,.6,-.6,.8) * vYer * .9 + uZaman * .05)), ag2 = abs(dq(mat2(.5,-.87,.87,.5) * vYer * 2.1 - uZaman * .08)), ag = ag1 + ag2 * .7; // köpüğün ağ dokusu
         if (kiyi < 75.) {
           float g2 = .6 * dn(mat2(.8,.6,-.6,.8) * vYer * .55 - uZaman * .2) + .4 * dn(mat2(.36,-.93,.93,.36) * vYer * 1.7 + uZaman * .3);
-          float fz = evre(vYer, kiyi) + (g2 - .5) * .05, no = floor(fz), f = fz - no, gu = guc(kiyi);
+          float fz = evre(vYer, kiyi) + (g2 - .5) * .016, no = floor(fz), f = fz - no, gu = guc(kiyi);
           float kir = smoothstep(.47, .66, dn(vYer * .031 + no * 17.3) + .1 * smoothstep(30., 8., kiyi)) * smoothstep(46., 20., kiyi);
-          yamac = gu * (smoothstep(.62, .95, f) * smoothstep(1., .985, f) * .2 - smoothstep(0., .05, f) * smoothstep(.4, .1, f) * .08);
+          yamac = gu * (smoothstep(.62, .95, f) * smoothstep(1., .92, f) * .2 - smoothstep(0., .05, f) * smoothstep(.4, .1, f) * .08);
           float yas = f / (.25 + .5 * g1), on = smoothstep(0., .012, f) * smoothstep(.11, .02, f) * smoothstep(.2, .55, g2 + .12), ar = smoothstep(0., .03, f) * smoothstep(1., .1, yas) * smoothstep(.34 - .26 * yas, .05, ag);
           // Su çizgisi: gelgit eden ince su tabakasının ucunda dar köpük, gerisinde seyrek ağ
           float uc = smoothstep(.0, .012, der) * smoothstep(.055, .018, der), ince = smoothstep(.2, .04, der) * smoothstep(.2, .05, ag);
@@ -66,11 +66,11 @@ export function denizKur(scene, sehir) {
         }
         // Araç veya yayanın çevresinde halka dalga; geçtiği yolda yavaş yavaş dağılan köpük izi
         if (uOyuncu.w > 0.) { vec2 dp = vYer - uOyuncu.xy; float m = length(dp);
-          if (m < 60.) { float hz = min(1., uOyuncu.z / 7.); izEgim = dp / max(m, .3) * sin(m * 3.6 - uZaman * 7.) * exp(-m * .3) * (.1 + hz * .2) * smoothstep(.6, 1.6, m); } }
+          if (m < 60.) { float hz = min(1., uOyuncu.z / 7.); izEgim = dp / max(m, .3) * sin(m * (uOyuncu.w > 1.5 ? 11. : 3.6) - uZaman * (uOyuncu.w > 1.5 ? 9. : 7.)) * exp(-m * (uOyuncu.w > 1.5 ? .9 : .3)) * (.1 + hz * .2) * smoothstep(uOyuncu.w > 1.5 ? .1 : .6, uOyuncu.w > 1.5 ? .4 : 1.6, m); } }
         { float t = 0.; for (int i = 0; i < ${IZ}; i++) { vec4 q = uIz[i], o = uIz[i == 0 ? ${IZ - 1} : i - 1]; if (q.w <= 0.) continue; vec2 a = vYer - q.xy, b = o.xy - q.xy; if (o.w <= 0. || dot(b, b) > 9.) b = vec2(0.);
             float h = clamp(dot(a, b) / max(dot(b, b), 1e-4), 0., 1.), w = mix(q.w, o.w, h), m = length(a - b * h), R = q.z + (1. - w) * 2.; t = max(t, (1. - smoothstep(R * .55, R, m)) * (.5 + .5 * smoothstep(.1, R * .6, m)) * w); } // iki tekerlek hattı ortadan yoğun
-          if (t > 0.) { vec2 k = vYer + .22 * vec2(dq(vYer * 1.1), dq(vYer.yx * 1.1 + 9.)), h1 = hucre(k * 1.5), h2 = hucre(mat2(.8,.6,-.6,.8) * k * 3.7); // açıldıkça incelen köpük ağı
-            float ag3 = min(h1.y - h1.x, (h2.y - h2.x) * .8 + .08), es = .04 + t * .34; kopuk = max(kopuk, (1. - smoothstep(es * .45, es + .1, ag3)) * smoothstep(0., .3, t) * (.5 + .35 * dn(vYer * 1.3))); } }
+          if (t > 0.) { vec2 k = vYer + .5 * vec2(dq(vYer * 1.3), dq(vYer.yx * 1.3 + 9.)) + .2 * vec2(dq(vYer * 3.7 + 2.), dq(vYer.yx * 3.7 + 5.)), h1 = hucre(k * 2.1), h2 = hucre(mat2(.8,.6,-.6,.8) * k * 5.3); // açıldıkça incelen köpük ağı
+            float ag3 = min(h1.y - h1.x, (h2.y - h2.x) * .8 + .08), par = dn(vYer * .9 + 4.), es = (.02 + t * .36) * (.35 + par); kopuk = max(kopuk, (1. - smoothstep(es * .3, es + .12, ag3)) * smoothstep(0., .45, t) * smoothstep(.12, .5, par + t * .35) * .8); } }
         { float yk = 1. - smoothstep(5., 26., length(vViewPosition)); if (yk > 0. && kopuk > .01) { float b = hucre(vYer * 11.).x, c = hucre(mat2(.6,.8,-.8,.6) * vYer * 23.).x; kopuk *= mix(1., clamp(1.25 - b * .75 - c * .35, .25, 1.) , yk); } } // yakında köpük kabarcık kabarcık görünür
         kopuk *= smoothstep(0., .012, der); diffuseColor.rgb = vec3(.74, .78, .77) * kopuk;`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(.13, .36, smoothstep(20., 600., length(vViewPosition))), .9, kopuk);")
@@ -90,8 +90,9 @@ export function denizKur(scene, sehir) {
           float yol = der / max(sqrt(1. - (1. - dik * dik) * .565), .3); gec = exp(-yol * 1.55) * (1. - fr) * (1. - kopuk * .92);
           vec3 su = mix(vec3(.075, .128, .1), vec3(.012, .054, .066), smoothstep(.2, 4., der)) * (.88 + .24 * g1);
           su += vec3(.03, .075, .06) * smoothstep(.02, .16, yamac) * smoothstep(160., 20., uz); // ince dalga sırtından geçen ışık
-          float isil = (1. - smoothstep(.0, .1, abs(dq(vYer * 2.3 + uZaman * .22)) * .6 + abs(dq(vYer.yx * 3.9 - uZaman * .27)) * .45)) * smoothstep(.05, .25, der) * smoothstep(1.1, .3, der) * smoothstep(45., 10., uz); // dipte oynayan güneş ağı
-          totalEmissiveRadiance += su * (1. - fr) * (1. - exp(-yol * 1.55)) * (1. - kopuk) + vec3(.1, .097, .07) * isil * gec;
+          float gunes = 0.; if (der < 1.1 && uz < 45.) { vec2 w = .16 * vec2(dq(vYer * 1.7 + uZaman * .3), dq(vYer.yx * 1.7 - uZaman * .26)), a = hucre((vYer + w) * 1.9 + uZaman * vec2(.11, .07)), b = hucre(mat2(.6,.8,-.8,.6) * (vYer - w) * 2.6 - uZaman * vec2(.09, .12)); gunes = pow(1. - clamp((a.y - a.x) * 1.5, 0., 1.), 4.) * .6 + pow(1. - clamp((b.y - b.x) * 1.5, 0., 1.), 4.) * .6; gunes *= gunes; }
+          float isil = gunes * smoothstep(.05, .25, der) * smoothstep(1.1, .3, der) * smoothstep(45., 10., uz); // dipte oynayan güneş ağı
+          totalEmissiveRadiance += su * (1. - fr) * (1. - exp(-yol * 1.55)) * (1. - kopuk) + vec3(.13, .125, .095) * isil * gec;
           diffuseColor.a = 1. - gec; }`)
       // Gök yansıması pürüzlü okunur: bulutlar denizde keskin kenarlı leke bırakmaz; güneş parıltısı kendi pürüzüyle kalır
       .replace("#include <lights_fragment_maps>", THREE.ShaderChunk.lights_fragment_maps.replace("getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )", "getIBLRadiance( geometryViewDir, geometryNormal, max(material.roughness, .46) )"))
@@ -146,18 +147,18 @@ export function denizKur(scene, sehir) {
   function guncelle(t, dt, kam, o, suDer, yaya, dur) {
     zaman.value = t / 1000; yuz.position.set(kam.position.x, 0, kam.position.z);
     const hiz = Math.abs(o.hiz), suda = suDer > 0.02, S = Math.sin(o.yon), C = Math.cos(o.yon), ileri = Math.sign(o.hiz) || 1;
-    oyuncu.value.set(o.x, o.z, hiz, suda ? 1 : 0);
+    oyuncu.value.set(o.x, o.z, yaya ? hiz * 2.5 : hiz, suda ? (yaya ? 2 : 1) : 0);
     for (const q of iz.value) if (q.w > 0) q.w = Math.max(0, q.w - dt / (yaya ? 2.6 : 5));
     if (suda && !dur) {
-      const ara = yaya ? 0.55 : 1.15; if (Math.hypot(o.x - son[0], o.z - son[1]) > ara) { son = [o.x, o.z]; iz.value[izT].set(o.x - (yaya ? 0 : S * 1.2 * ileri), o.z - (yaya ? 0 : C * 1.2 * ileri), yaya ? 0.35 : 1.15, Math.min(1, 0.45 + hiz * 0.09)); izT = (izT + 1) % IZ; }
-      const dal = Math.min(1, suDer / 0.3), R = Math.random;
+      const ara = yaya ? 0.55 : 1.15; if (Math.hypot(o.x - son[0], o.z - son[1]) > ara) { son = [o.x, o.z]; iz.value[izT].set(o.x - (yaya ? 0 : S * 1.2 * ileri), o.z - (yaya ? 0 : C * 1.2 * ileri), yaya ? 0.16 : 1.15, yaya ? Math.min(0.3, hiz * 0.09) : Math.min(1, 0.4 + hiz * 0.09)); izT = (izT + 1) % IZ; }
+      const dal = Math.min(1, suDer / 0.3), derinlik = Math.max(0, Math.min(1, (suDer - 0.35) / 0.4)), R = Math.random;
       if (hiz > 0.7) {
-        birikim += dt * (yaya ? 22 * Math.min(1.6, hiz) : Math.min(1900, 190 * hiz) * (0.35 + 0.65 * dal)); let n = Math.min(190, birikim | 0); birikim -= birikim | 0;
-        while (n--) { const yan = R() < 0.5 ? 1 : -1, on = yaya ? 0.15 : R() < 0.7 ? 1.35 * ileri : -1.25 * ileri, g = yaya ? 0.16 : 0.86, x = o.x + S * on + C * yan * g, z = o.z + C * on - S * yan * g;
+        birikim += dt * (yaya ? 22 * Math.min(1.6, hiz) : Math.min(1900, 190 * hiz) * (0.35 + 0.65 * dal) * (1 - 0.7 * derinlik)); let n = Math.min(190, birikim | 0); birikim -= birikim | 0;
+        while (n--) { const yan = R() < 0.5 ? 1 : -1, on = yaya ? 0.15 : R() < 0.7 ? 1.35 * ileri : -1.25 * ileri, g = yaya ? 0.16 : 0.86, x = o.x + S * (on + (on * o.hiz > 0 ? 0.55 * derinlik * ileri : 0)) + C * yan * g * (1 - 0.5 * derinlik * R()), z = o.z + C * on - S * yan * g;
           // Tekerlek suyu yana ve geriye iner kalkar bir yelpaze olarak atar
           const y = yaya ? 0.5 + R() * 0.8 : (0.9 + hiz * 0.34) * (0.5 + R() * 0.8), i = yaya ? hiz * 0.6 : hiz * (0.25 + R() * 0.4), u = yaya ? 0.8 + R() : (1.3 + hiz * 0.24) * (0.25 + R());
           damla.ekle(x, 0.04, z, S * i * ileri + C * yan * y, u, C * i * ileri - S * yan * y, 0.5 + R() * 0.6);
-          if (!yaya && hiz > 2.5 && R() < 0.24) sis.ekle(x, 0.25, z, S * i * 0.6 * ileri + C * yan * y * 0.7, u * 0.9, C * i * 0.6 * ileri - S * yan * y * 0.7, 0.5 + R() * 0.45); }
+          if (!yaya && hiz > 2.5 && R() < 0.24 - 0.12 * derinlik) sis.ekle(x, 0.25, z, S * i * 0.6 * ileri + C * yan * y * 0.7, u * 0.9, C * i * 0.6 * ileri - S * yan * y * 0.7, 0.5 + R() * 0.45); }
       }
       // Suya ilk çarpış: önde iki yana açılan büyük sıçrama
       if (!yaya && onceki <= 0.06 && suDer > 0.06 && hiz > 5) for (let i = 0; i < 170; i++) { const a = (R() - 0.5) * 2.6, v = hiz * (0.3 + R() * 0.45), q = o.yon + a, x = o.x + S * 1.9 * ileri + C * a * 0.6, z = o.z + C * 1.9 * ileri - S * a * 0.6; damla.ekle(x, 0.05, z, Math.sin(q) * v * ileri, 1 + R() * hiz * 0.32, Math.cos(q) * v * ileri, 0.7 + R() * 0.6); if (i % 7 === 0) sis.ekle(x, 0.4, z, Math.sin(q) * v * 0.6 * ileri, 1 + R(), Math.cos(q) * v * 0.6 * ileri, 1 + R() * 0.7); }

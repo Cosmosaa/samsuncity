@@ -8,7 +8,7 @@ export default async ({ send, js, sleep }) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 1080, height: 1920, deviceScaleFactor: 1, mobile: false });
   let ilk = true;
   for (const s of SAHNE.filter((q) => sec.includes(q.ad))) {
-    const N = Math.round(s.sn * 30), D = K + s.ad + (bak ? "-bak" : ""); fs.mkdirSync(D, { recursive: true }); const ist = bak ? [0, N >> 1, N - 1] : null;
+    const N = Math.round(s.sn * 30), D = K + s.ad + (bak ? "-bak" : ""); fs.mkdirSync(D, { recursive: true }); const ist = bak ? [0, N >> 2, N >> 1, N - 1] : null;
     if (!bak && fs.readdirSync(D).length >= N) { console.log(s.ad, "hazır"); continue; }
     if (ilk) { await send("Page.navigate", { url: "http://localhost:4400/?x=-5180&z=-4760" }); for (let i = 0; i < 200 && !(await js("!!window.hazir&&!!(window.sc&&sc.gel)")); i++) await sleep(250); ilk = false; } else await js("serbest();1");
     await js(`window.kameraEl=null;window.surucu=null;(()=>{const a=sc.gel.xz(${s.yer});sc.git(a[0],a[1]);window.hazir=false})();1`); for (let i = 0; i < 120 && !(await js("!!window.hazir&&!sc.sehir.mesgul()")); i++) await sleep(250);
