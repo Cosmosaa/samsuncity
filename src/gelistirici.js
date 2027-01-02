@@ -1,4 +1,5 @@
-// Geliştirici modu (yalnız localhost): F1 kuş bakışı, F2 uydu, F3 ham OSM yolları, F4 ham bina izleri, F5 yükseklik, F6 konum, F7 uydu + oyun bindirme.
+// Geliştirici modu (yalnız localhost): F1 kuş bakışı, F2 uydu, F3 ham OSM yolları, F4 ham bina izleri, F5 yükseklik, F6 konum, F7 uydu + oyun bindirme, F8 aynı noktanın Google Street View'ı (ayrı pencere), F9 yol boyunca 30 m ilerle ve aç.
+// Street View Google'ın kendi sitesinde açılır: görüntü indirilmez, oyuna konmaz, oyunun haritasıyla aynı ekranda gösterilmez (Google Maps şartları 3.2.3).
 // Uydu görüntüsü yalnız ekrana akar (Esri World Imagery); dosyaya yazılmaz, oyun paketine girmez.
 import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -11,6 +12,9 @@ export const xz = (la, lo) => [(lo - LON0) * KX, (LAT0 - la) * KZ], ll = (x, z) 
 /** WGS84 elipsoidinde iki nokta arası [doğu, kuzey] metre: oyun ölçeğinden bağımsız */
 export function gercekMetre([a, b], [c, d]) { const f = (((a + c) / 2) * Math.PI) / 180; return [(d - b) * (111412.84 * Math.cos(f) - 93.5 * Math.cos(3 * f)), (c - a) * (111132.92 - 559.82 * Math.cos(2 * f) + 1.175 * Math.cos(4 * f))]; }
 const el = (tag, ozel = {}, ...ic) => { const e = Object.assign(document.createElement(tag), ozel); e.append(...ic); return e; };
+
+/** Google Maps bağlantısı; oyunda yon 0 güneye bakar, Google'da 0 kuzeydir */
+export function sokakAdres(x, z, yon) { const [la, lo] = ll(x, z), h = (((180 - (yon * 180) / Math.PI) % 360) + 360) % 360; return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la.toFixed(6)},${lo.toFixed(6)}&heading=${h.toFixed(0)}&pitch=0&fov=80`; }
 
 export function gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu, duyur }) {
   const D = { kus: false, uydu: false, yol: false, bina: false, yukseklik: false, bilgi: false, saydam: 1, tahmin: false, olc: false };
@@ -118,12 +122,24 @@ export function gelistiriciKur({ scene, renderer, sehir, sahil, oyuncu, duyur })
       try { const r = await fetch("/gel/duzeltme", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(g) }); if (!r.ok) throw new Error(await r.text()); Object.assign(duz, await r.json()); ciz(); duyur("Kaydedildi. Harita yeniden üretilince oyuna girer"); } catch (h) { duyur("Kaydedilemedi: " + h.message); } };
   }
 
+  function sokakAc() { const o = oyuncu(), u = sokakAdres(o.x, o.z, o.yon); if (!window.open(u, "sokakGorunumu", `popup,width=${Math.round(screen.availWidth / 2)},height=${screen.availHeight},left=${Math.round(screen.availWidth / 2)},top=0`)) duyur("Tarayıcı pencereyi engelledi; bu site için açılır pencereye izin ver"); return u; }
+  /** Yol boyunca m metre ilerler; yol ekseninden uzaklığını korur */
+  function ilerle(m = 30) {
+    const o = oyuncu(); let y = sehir.yol(o.x, o.z, 40, true); if (!y) { duyur("Yakında yol yok"); return false; }
+    const yx = Math.cos(y.yon), yz = -Math.sin(y.yon), yan = (o.x - y.x) * yx + (o.z - y.z) * yz; let ters = Math.cos(o.yon - y.yon) < 0, x = y.x, z = y.z, yon = y.yon + (ters ? Math.PI : 0), ad = y.ad;
+    for (let i = 0; i < m; i += 2) { const q = sehir.yol(x + Math.sin(yon) * 2, z + Math.cos(yon) * 2, 12, true); if (!q || (ad && q.ad && q.ad !== ad)) { x += Math.sin(yon) * 2; z += Math.cos(yon) * 2; continue; } x = q.x; z = q.z; yon = q.yon + (Math.cos(yon - q.yon) < 0 ? Math.PI : 0); }
+    const s = ters ? -yan : yan, X = x + Math.cos(yon) * s, Z = z - Math.sin(yon) * s; Object.assign(o, { x: X, z: Z, yon, vx: 0, vz: 0, hiz: 0, y: sehir.yer(X, Z) }); return true;
+  }
+  for (const [t, yazi, is] of [["F8", "Gerçek sokak görünümü (Google, ayrı pencere)", sokakAc], ["F9", "Yolda 30 m ilerle ve göster", () => ilerle() && sokakAc()]]) {
+    liste.append(el("button", { type: "button", onclick: is }, el("kbd", { textContent: t }), yazi));
+    addEventListener("keydown", (e) => { if (e.code !== t || e.ctrlKey || e.altKey || e.metaKey) return; e.preventDefault(); if (!e.repeat) is(); });
+  }
   addEventListener("keydown", (e) => { const t = TUS.find((q) => q[0] === e.code); if (!t || e.ctrlKey || e.altKey || e.metaKey) return; e.preventDefault(); if (!e.repeat) cevir(t[1]); });
   yaz();
   let bilgiAt = 0;
   const f6 = (v) => v.toFixed(6).replace(".", ",");
   return {
-    D, cevir, mrk, olcEkle, olcSonuc, ll, xz, bul, karo, get veri() { return veri; }, yukle,
+    D, cevir, mrk, ilerle, sokakAc, olcEkle, olcSonuc, ll, xz, bul, karo, get veri() { return veri; }, yukle,
     get kus() { return D.kus; },
     /** Kuş bakışında tuşlar haritayı kaydırır; sahne merkezi harita merkezidir */
     guncelle(dt, tus, kamera, o) {
